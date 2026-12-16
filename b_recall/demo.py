@@ -186,7 +186,7 @@ def run_scenario(name: str, threads: int = 4, out_root: Path | None = None, tts:
         ip = out / "annotated" / f"step{i:02d}_{st['wav']}.jpg"
         ip.parent.mkdir(exist_ok=True)
         cv2.imwrite(str(ip), panel, [cv2.IMWRITE_JPEG_QUALITY, 85])
-        rec["annotated"] = str(ip.relative_to(REPO_ROOT))
+        rec["annotated"] = str(ip.relative_to(REPO_ROOT, walk_up=True))
         if verbose:
             mark = "PASS" if passed else "FAIL"
             print(f"[{mark}] {st['wav']:<17s} heard='{tr.transcript}' -> {tr.intent} | models={tr.models_invoked} "
