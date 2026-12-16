@@ -42,15 +42,14 @@ def select_target(dets, name: str, img_shape, ignore: set[str]):
         same = [d for d in pool if d.label in classes]
         if same:
             return max(same, key=lambda d: d.score * (d.area ** 0.25)), "detector:class_match"
-        return None, "no_matching_class"
-    if classes is None and pool:
+    if pool:
         # unknown/non-COCO noun: only trust a detection that sits in the centre of the view
         def centrality(d):
             cx, cy = (d.box[0] + d.box[2]) / 2 / W, (d.box[1] + d.box[3]) / 2 / H
             return 1 - ((cx - 0.5) ** 2 + (cy - 0.5) ** 2) ** 0.5
         best = max(pool, key=lambda d: centrality(d) * d.score)
         if centrality(best) > 0.8:
-            return best, "detector:central_object"
+            return best, "detector:central_object" + ("(class_mismatch:" + best.label + ")" if classes else "")
     return None, "no_detection"
 
 

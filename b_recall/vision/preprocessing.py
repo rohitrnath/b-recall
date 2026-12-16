@@ -88,3 +88,17 @@ def crop_box(img: np.ndarray, box, pad: float = 0.08) -> np.ndarray:
     x1 = int(max(0, x1 - pad * bw)); y1 = int(max(0, y1 - pad * bh))
     x2 = int(min(w, x2 + pad * bw)); y2 = int(min(h, y2 + pad * bh))
     return img[y1:y2, x1:x2].copy()
+
+
+def object_crop(img: np.ndarray, box) -> np.ndarray:
+    """Crop used for embedding: the detector box shrunk inwards (12 % sides, 8 % top, 4 % bottom) so the
+    crop is dominated by the object rather than the surrounding background (measured on the story samples:
+    target-vs-distractor separation improved vs. the padded box)."""
+    h, w = img.shape[:2]
+    x1, y1, x2, y2 = [float(v) for v in box]
+    bw, bh = x2 - x1, y2 - y1
+    xa, xb = int(max(0, x1 + 0.12 * bw)), int(min(w, x2 - 0.12 * bw))
+    ya, yb = int(max(0, y1 + 0.08 * bh)), int(min(h, y2 - 0.04 * bh))
+    if xb - xa < 8 or yb - ya < 8:
+        return crop_box(img, box, 0.0)
+    return img[ya:yb, xa:xb].copy()

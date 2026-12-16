@@ -1,0 +1,22 @@
+{
+ "object_matching": {
+  "min_similarity": 0.54,
+  "margin": 0.0,
+  "criterion": "min balanced error (FAR+FRR)/2 on calibration split",
+  "calibration_split": {
+   "gallery_objects": 8,
+   "queries": 108,
+   "known_queries": 48,
+   "unknown_queries": 60
+  },
+  "at_selected": {
+   "FAR": 0.0,
+   "FRR": 0.4375,
+   "accuracy": 0.8055555555555556,
+   "balanced_error": 0.21875
+  },
+  "encoder": "mediapipe/mobilenet_v3_small/float32/1",
+  "crop": "yolo object_crop + centre fallback"
+ },
+ "_note": "Selected on calibration objects only; validated separately on the test split by 'python -m b_recall evaluate'."
+}

@@ -82,6 +82,7 @@ def extract_product(rows: list[Row]) -> ProductReading:
                 break
     # prices
     cands: list[PriceCandidate] = []
+    price_rows: list = []
     for row, t in zip(rows, texts):
         tq = QTY_RE.sub(" ", t)
         kind = "unknown"
@@ -106,6 +107,7 @@ def extract_product(rows: list[Row]) -> ProductReading:
                 before = tq[:m.start()]
                 k = "offer" if re.search(KW_SELL, before.split("MRP")[-1]) else "mrp"
             cands.append(PriceCandidate(amt, cur, k, row.height, m.group(0).strip()))
+            price_rows.append(row)
     price = mrp = None
     currency = None
     reasons = []
@@ -137,7 +139,14 @@ def extract_product(rows: list[Row]) -> ProductReading:
     # product name: most prominent row that is not a price / quantity / pure label
     name = None
     best_h = -1.0
-    for row, t in zip(rows, texts):
+    # the product name is read from the same label as the price (same column, above it); fall back to all rows
+    pool = list(zip(rows, texts))
+    if price_rows:
+        pr = price_rows[0]
+        same_label = [(r_, t_) for r_, t_ in pool if abs(r_.cx - pr.cx) < 6 * pr.height and r_.cy <= pr.cy + 1]
+        if any(not re.search(CUR, t_) and len(re.sub(r"[^A-Z]", "", t_)) >= 3 for _, t_ in same_label):
+            pool = same_label
+    for row, t in pool:
         if re.search(CUR, t) or re.search(KW_MRP + "|" + KW_SELL, t) or re.fullmatch(r"[\d\W]+", t):
             continue
         tt = LABEL_WORDS.sub("", t)

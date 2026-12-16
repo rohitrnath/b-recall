@@ -15,7 +15,7 @@ from b_recall.skills import parking_memory as pm
 from b_recall.skills import product_memory as prm
 from b_recall.skills.text_utils import group_rows
 from b_recall.utils.logger import get_logger
-from b_recall.vision.preprocessing import assess_quality, center_crop, crop_box
+from b_recall.vision.preprocessing import assess_quality, center_crop, crop_box, object_crop
 from b_recall.vision.tracker import dedup_embeddings
 
 log = get_logger("b_recall.tools")
@@ -150,13 +150,14 @@ class AgentTools:
                 for d in dets:
                     if d.label in self.ignore:
                         continue
-                    crops.append((crop_box(frame.image, d.box), d.box, d.label, "detector"))
-                c, box = center_crop(frame.image, 0.5)
-                crops.append((c, box, None, "guided_center_crop"))
+                    crops.append((object_crop(frame.image, d.box), d.box, d.label, "detector"))
+                if not crops:      # nothing usable detected (e.g. non-COCO object): guided centre crop
+                    c, box = center_crop(frame.image, 0.5)
+                    crops.append((c, box, None, "guided_center_crop"))
             else:
                 target, how = om.select_target(dets, name or "", frame.image.shape, self.ignore)
                 if target is not None:
-                    crops.append((crop_box(frame.image, target.box), target.box, target.label, how))
+                    crops.append((object_crop(frame.image, target.box), target.box, target.label, how))
                 else:
                     c, box = center_crop(frame.image, 0.5)
                     crops.append((c, box, None, "guided_center_crop"))
@@ -251,7 +252,11 @@ class AgentTools:
         existing = self.repo.find_object(name)
         cat = om.category_of(name)
         label = next((l for l in labels if l), None)
-        seen = f"I see {'a ' + label if label else 'an object in the centre of your view'}."
+        expected = om.coco_classes_for(name)
+        if label and expected and label not in expected:
+            seen = f"I found the object in front of you (the detector labels it '{label}')."
+        else:
+            seen = f"I see {'a ' + label if label else 'an object in the centre of your view'}."
         loc_txt = f" {location}" if location else ""
         payload = {"name": name, "location": location, "refs": len(kv), "crop_method": hows,
                    "duplicate_of": dup.object_id, "dup_score": round(dup.best, 4)}
