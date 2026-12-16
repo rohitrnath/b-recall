@@ -1,0 +1,27 @@
+{
+ "scenarios": [
+  {
+   "scenario": "object_memory",
+   "turns": 11,
+   "passed": 11,
+   "db_checks": 3,
+   "incorrect_memory_updates": 0
+  },
+  {
+   "scenario": "parking",
+   "turns": 7,
+   "passed": 7,
+   "db_checks": 2,
+   "incorrect_memory_updates": 0
+  },
+  {
+   "scenario": "price_comparison",
+   "turns": 7,
+   "passed": 7,
+   "db_checks": 2,
+   "incorrect_memory_updates": 0
+  }
+ ],
+ "task_success_rate": 1.0,
+ "n_turns": 25
+}

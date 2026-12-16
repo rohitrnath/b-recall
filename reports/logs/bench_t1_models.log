@@ -1,0 +1,9 @@
+CPU: Intel(R) Xeon(R) Processor  logical=8  threads=1
+  complexity table written
+  yolov8n              mean 76.16 ms  p95 132.14  +RSS 83 MB  (9s)
+  mobilenet_v3_small   mean 2.32 ms  p95 5.30  +RSS 45 MB  (1s)
+  ppocrv5_det          mean 289.40 ms  p95 432.46  +RSS 81 MB  (32s)
+  ppocrv5_rec          mean 7.59 ms  p95 7.83  +RSS 86 MB  (2s)
+  vosk_restricted      mean 66.39 ms  p95 100.11  +RSS 99 MB  (4s)
+  vosk_unrestricted    mean 333.55 ms  p95 403.94  +RSS 99 MB  (15s)
+  piper                mean 267.46 ms  p95 360.44  +RSS 118 MB  (12s)

@@ -3,7 +3,7 @@
  "physical_cores": 8,
  "logical_cores": 8,
  "ram_total_gb": 16.78,
- "ram_available_gb": 11.24,
+ "ram_available_gb": 14.33,
  "os": "Linux-6.12.115+-x86_64-with-glibc2.41",
  "python": "3.12.16",
  "threads": 4,
@@ -18,5 +18,11 @@
   "psutil": "7.2.2",
   "piper-tts": "1.9.2",
   "ai-edge-litert": "2.4.1"
- }
+ },
+ "load_average_1_5_15": [
+  12.4189453125,
+  11.17138671875,
+  6.03271484375
+ ],
+ "note": "shared VM: other workloads may run concurrently; load average recorded at benchmark start"
 }

@@ -13,8 +13,8 @@
   "architecture": "MobileNetV3-Small feature extractor (MediaPipe)",
   "parameters": 1012039,
   "param_method": "sum of element counts of TFLite tensors backed by constant buffers",
-  "macs": 1003880,
-  "mac_method": "CONV_2D/DEPTHWISE_CONV_2D/FULLY_CONNECTED MACs from TFLite graph",
+  "macs": 42375344,
+  "mac_method": "CONV_2D/DEPTHWISE_CONV_2D/FULLY_CONNECTED MACs, static shape propagation at 1x224x224x3",
   "file_bytes": 4117670,
   "file_mb": 4.12
  },
@@ -42,9 +42,8 @@
   "architecture": "Piper VITS (medium)",
   "parameters": 15650556,
   "param_method": "sum of ONNX initializer element counts",
-  "macs": 0,
-  "mac_method": "Conv/ConvTranspose/MatMul/Gemm MACs via ONNX shape inference at None",
-  "unresolved_nodes": 158,
+  "macs": null,
+  "mac_method": "not measurable: ValueError: 158 conv/matmul nodes with dynamic shapes",
   "file_bytes": 63201294,
   "file_mb": 63.2
  },

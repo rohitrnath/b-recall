@@ -1,0 +1,969 @@
+{
+ "summary": {
+  "all": {
+   "n_labels": 28,
+   "price_accuracy": 0.9285714285714286,
+   "name_accuracy": 0.9285714285714286,
+   "quantity_accuracy": 0.9285714285714286,
+   "currency_accuracy": 0.9166666666666666,
+   "mrp_accuracy": 0.9285714285714286
+  },
+  "normal": {
+   "n_labels": 14,
+   "price_accuracy": 1.0,
+   "name_accuracy": 1.0,
+   "quantity_accuracy": 1.0,
+   "currency_accuracy": 1.0,
+   "mrp_accuracy": 0.9285714285714286
+  },
+  "hard_blur_dark": {
+   "n_labels": 14,
+   "price_accuracy": 0.8571428571428571,
+   "name_accuracy": 0.8571428571428571,
+   "quantity_accuracy": 0.8571428571428571,
+   "currency_accuracy": 0.8333333333333334,
+   "mrp_accuracy": 0.9285714285714286
+  },
+  "_note": "Synthetic labels. price_ok for 'multiple prices' requires the ambiguity flag; for 'missing price' requires no price."
+ },
+ "rows": [
+  {
+   "id": "pr01_coffee_500_499",
+   "hard": false,
+   "expect": "read",
+   "pred": {
+    "name": "Example Coffee",
+    "name_norm": "example coffee",
+    "quantity_value": "5E+2",
+    "quantity_unit": "g",
+    "quantity_raw": "500 G",
+    "price": "499",
+    "currency": "INR",
+    "mrp": null,
+    "candidates": [
+     {
+      "amount": "499",
+      "currency": "INR",
+      "kind": "unknown",
+      "prominence": 48.9705810546875,
+      "raw": "INR 499"
+     }
+    ],
+    "ambiguous": false,
+    "reasons": [],
+    "raw_text": "EXAMPLE | EXAMPLE COFFEE | 500 G | INR 499",
+    "confidence": 0.998
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": true,
+   "currency_ok": true,
+   "mrp_ok": true
+  },
+  {
+   "id": "pr01_coffee_500_499_hard",
+   "hard": true,
+   "expect": "read",
+   "pred": {
+    "name": "Example Coffee",
+    "name_norm": "example coffee",
+    "quantity_value": "5E+2",
+    "quantity_unit": "g",
+    "quantity_raw": "500 G",
+    "price": "499",
+    "currency": "INR",
+    "mrp": null,
+    "candidates": [
+     {
+      "amount": "499",
+      "currency": "INR",
+      "kind": "unknown",
+      "prominence": 41.0294189453125,
+      "raw": "INR 499"
+     }
+    ],
+    "ambiguous": false,
+    "reasons": [],
+    "raw_text": "EXAMPLE | EXAMPLE COFFEE | 500 G | INR 499",
+    "confidence": 0.979
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": true,
+   "currency_ok": true,
+   "mrp_ok": true
+  },
+  {
+   "id": "pr02_coffee_500_449",
+   "hard": false,
+   "expect": "read",
+   "pred": {
+    "name": "Example Coffee",
+    "name_norm": "example coffee",
+    "quantity_value": "5E+2",
+    "quantity_unit": "g",
+    "quantity_raw": "500 G",
+    "price": "449",
+    "currency": "INR",
+    "mrp": null,
+    "candidates": [
+     {
+      "amount": "449",
+      "currency": "INR",
+      "kind": "unknown",
+      "prominence": 48.9705810546875,
+      "raw": "INR 449"
+     }
+    ],
+    "ambiguous": false,
+    "reasons": [],
+    "raw_text": "EXAMPLE | EXAMPLE COFFEE | 500 G | INR 449",
+    "confidence": 0.998
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": true,
+   "currency_ok": true,
+   "mrp_ok": true
+  },
+  {
+   "id": "pr02_coffee_500_449_hard",
+   "hard": true,
+   "expect": "read",
+   "pred": {
+    "name": "Example Coffee",
+    "name_norm": "example coffee",
+    "quantity_value": "5E+2",
+    "quantity_unit": "g",
+    "quantity_raw": "500G",
+    "price": "449",
+    "currency": "INR",
+    "mrp": null,
+    "candidates": [
+     {
+      "amount": "449",
+      "currency": "INR",
+      "kind": "unknown",
+      "prominence": 41.0294189453125,
+      "raw": "INR 449"
+     }
+    ],
+    "ambiguous": false,
+    "reasons": [],
+    "raw_text": "EXAMPLE | EXAMPLE COFFEE | 500G | INR 449",
+    "confidence": 0.986
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": true,
+   "currency_ok": true,
+   "mrp_ok": true
+  },
+  {
+   "id": "pr03_coffee_decaf_500_520",
+   "hard": false,
+   "expect": "read",
+   "pred": {
+    "name": "Example Coffee Decaf",
+    "name_norm": "example coffee decaf",
+    "quantity_value": "5E+2",
+    "quantity_unit": "g",
+    "quantity_raw": "500 G",
+    "price": "520",
+    "currency": "INR",
+    "mrp": null,
+    "candidates": [
+     {
+      "amount": "520",
+      "currency": "INR",
+      "kind": "unknown",
+      "prominence": 48.9705810546875,
+      "raw": "INR 520"
+     }
+    ],
+    "ambiguous": false,
+    "reasons": [],
+    "raw_text": "EXAMPLE | EXAMPLE COFFEE DECAF | 500 G | INR 520",
+    "confidence": 0.993
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": true,
+   "currency_ok": true,
+   "mrp_ok": true
+  },
+  {
+   "id": "pr03_coffee_decaf_500_520_hard",
+   "hard": true,
+   "expect": "read",
+   "pred": {
+    "name": "Example Coffee Decaf",
+    "name_norm": "example coffee decaf",
+    "quantity_value": "5E+2",
+    "quantity_unit": "g",
+    "quantity_raw": "500G",
+    "price": "520",
+    "currency": "INR",
+    "mrp": null,
+    "candidates": [
+     {
+      "amount": "520",
+      "currency": "INR",
+      "kind": "unknown",
+      "prominence": 39.7059326171875,
+      "raw": "INR 520"
+     }
+    ],
+    "ambiguous": false,
+    "reasons": [],
+    "raw_text": "EXAMPLE | EXAMPLE COFFEE DECAF | 500G | INR 520",
+    "confidence": 0.985
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": true,
+   "currency_ok": true,
+   "mrp_ok": true
+  },
+  {
+   "id": "pr04_coffee_250_260",
+   "hard": false,
+   "expect": "read",
+   "pred": {
+    "name": "Example Coffee",
+    "name_norm": "example coffee",
+    "quantity_value": "2.5E+2",
+    "quantity_unit": "g",
+    "quantity_raw": "250 G",
+    "price": "260",
+    "currency": "INR",
+    "mrp": null,
+    "candidates": [
+     {
+      "amount": "260",
+      "currency": "INR",
+      "kind": "unknown",
+      "prominence": 48.9705810546875,
+      "raw": "INR 260"
+     }
+    ],
+    "ambiguous": false,
+    "reasons": [],
+    "raw_text": "EXAMPLE | EXAMPLE COFFEE | 250 G | INR 260",
+    "confidence": 0.999
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": true,
+   "currency_ok": true,
+   "mrp_ok": true
+  },
+  {
+   "id": "pr04_coffee_250_260_hard",
+   "hard": true,
+   "expect": "read",
+   "pred": {
+    "name": "Example Coffee",
+    "name_norm": "example coffee",
+    "quantity_value": "2.5E+2",
+    "quantity_unit": "g",
+    "quantity_raw": "250 G",
+    "price": "260",
+    "currency": "INR",
+    "mrp": null,
+    "candidates": [
+     {
+      "amount": "260",
+      "currency": "INR",
+      "kind": "unknown",
+      "prominence": 41.0294189453125,
+      "raw": "INR 260"
+     }
+    ],
+    "ambiguous": false,
+    "reasons": [],
+    "raw_text": "EXAMPLE | EXAMPLE COFFEE | 250 G | INR 260",
+    "confidence": 0.962
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": true,
+   "currency_ok": true,
+   "mrp_ok": true
+  },
+  {
+   "id": "pr05_coffee_mrp_offer",
+   "hard": false,
+   "expect": "read",
+   "pred": {
+    "name": "Example Coffee",
+    "name_norm": "example coffee",
+    "quantity_value": "5E+2",
+    "quantity_unit": "g",
+    "quantity_raw": "500 G",
+    "price": "449",
+    "currency": "INR",
+    "mrp": "3550",
+    "candidates": [
+     {
+      "amount": "3550",
+      "currency": null,
+      "kind": "mrp",
+      "prominence": 45.000030517578125,
+      "raw": "3550"
+     },
+     {
+      "amount": "449",
+      "currency": null,
+      "kind": "offer",
+      "prominence": 43.676513671875,
+      "raw": "449"
+     }
+    ],
+    "ambiguous": false,
+    "reasons": [
+     "currency_inferred_from_MRP_label"
+    ],
+    "raw_text": "EXAMPLE | EXAMPLE COFFEE | 500 G | MRP 3550 | OFFER 449",
+    "confidence": 0.975
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": true,
+   "currency_ok": true,
+   "mrp_ok": false
+  },
+  {
+   "id": "pr05_coffee_mrp_offer_hard",
+   "hard": true,
+   "expect": "read",
+   "pred": {
+    "name": "Example Coffee",
+    "name_norm": "example coffee",
+    "quantity_value": "5E+2",
+    "quantity_unit": "g",
+    "quantity_raw": "500 G",
+    "price": "449",
+    "currency": "INR",
+    "mrp": "7550",
+    "candidates": [
+     {
+      "amount": "7550",
+      "currency": null,
+      "kind": "mrp",
+      "prominence": 37.058837890625,
+      "raw": "7550"
+     },
+     {
+      "amount": "449",
+      "currency": "INR",
+      "kind": "offer",
+      "prominence": 39.70587158203125,
+      "raw": "\u20b9449"
+     }
+    ],
+    "ambiguous": false,
+    "reasons": [],
+    "raw_text": "EXAMPLE | EXAMPLE COFFEE | 500 G | MRP 7550 | OFFER F449",
+    "confidence": 0.939
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": true,
+   "currency_ok": true,
+   "mrp_ok": false
+  },
+  {
+   "id": "pr06_coffee_multi_price",
+   "hard": false,
+   "expect": "ambiguous",
+   "pred": {
+    "name": "Example Coffee",
+    "name_norm": "example coffee",
+    "quantity_value": "5E+2",
+    "quantity_unit": "g",
+    "quantity_raw": "500 G",
+    "price": "499",
+    "currency": "INR",
+    "mrp": null,
+    "candidates": [
+     {
+      "amount": "499",
+      "currency": "INR",
+      "kind": "unknown",
+      "prominence": 47.64703369140625,
+      "raw": "RS 499"
+     },
+     {
+      "amount": "449",
+      "currency": "INR",
+      "kind": "unknown",
+      "prominence": 47.64703369140625,
+      "raw": "RS 449"
+     }
+    ],
+    "ambiguous": true,
+    "reasons": [
+     "multiple_prices"
+    ],
+    "raw_text": "EXAMPLE | EXAMPLE COFFEE | 500 G | RS 499 RS 449",
+    "confidence": 0.996
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": true,
+   "currency_ok": null,
+   "mrp_ok": true
+  },
+  {
+   "id": "pr06_coffee_multi_price_hard",
+   "hard": true,
+   "expect": "ambiguous",
+   "pred": {
+    "name": "Example Coffee",
+    "name_norm": "example coffee",
+    "quantity_value": "5E+2",
+    "quantity_unit": "g",
+    "quantity_raw": "500G",
+    "price": "499",
+    "currency": "INR",
+    "mrp": null,
+    "candidates": [
+     {
+      "amount": "499",
+      "currency": "INR",
+      "kind": "unknown",
+      "prominence": 41.0294189453125,
+      "raw": "RS 499"
+     },
+     {
+      "amount": "449",
+      "currency": "INR",
+      "kind": "unknown",
+      "prominence": 41.0294189453125,
+      "raw": "RS 449"
+     }
+    ],
+    "ambiguous": true,
+    "reasons": [
+     "multiple_prices"
+    ],
+    "raw_text": "EXAMPLE | EXAMPLE COFFEE | 500G | RS 499 RS 449",
+    "confidence": 0.968
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": true,
+   "currency_ok": null,
+   "mrp_ok": true
+  },
+  {
+   "id": "pr07_coffee_missing_price",
+   "hard": false,
+   "expect": "missing_price",
+   "pred": {
+    "name": "Example Coffee",
+    "name_norm": "example coffee",
+    "quantity_value": "5E+2",
+    "quantity_unit": "g",
+    "quantity_raw": "500 G",
+    "price": null,
+    "currency": null,
+    "mrp": null,
+    "candidates": [],
+    "ambiguous": false,
+    "reasons": [
+     "missing_price"
+    ],
+    "raw_text": "EXAMPLE | EXAMPLE COFFEE | 500 G",
+    "confidence": 0.998
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": true,
+   "currency_ok": null,
+   "mrp_ok": true
+  },
+  {
+   "id": "pr07_coffee_missing_price_hard",
+   "hard": true,
+   "expect": "missing_price",
+   "pred": {
+    "name": "Example Coffee",
+    "name_norm": "example coffee",
+    "quantity_value": "5E+2",
+    "quantity_unit": "g",
+    "quantity_raw": "500 G",
+    "price": null,
+    "currency": null,
+    "mrp": null,
+    "candidates": [],
+    "ambiguous": false,
+    "reasons": [
+     "missing_price"
+    ],
+    "raw_text": "EXAMPLE | EXAMPLE COFFEE | 500 G",
+    "confidence": 0.944
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": true,
+   "currency_ok": null,
+   "mrp_ok": true
+  },
+  {
+   "id": "pr08_coffee_missing_currency",
+   "hard": false,
+   "expect": "read",
+   "pred": {
+    "name": "Example Coffee",
+    "name_norm": "example coffee",
+    "quantity_value": "5E+2",
+    "quantity_unit": "g",
+    "quantity_raw": "500 G",
+    "price": "449",
+    "currency": null,
+    "mrp": null,
+    "candidates": [
+     {
+      "amount": "449",
+      "currency": null,
+      "kind": "price",
+      "prominence": 45.0,
+      "raw": ": 449"
+     }
+    ],
+    "ambiguous": false,
+    "reasons": [
+     "missing_currency"
+    ],
+    "raw_text": "EXAMPLE | EXAMPLE COFFEE | 500 G | PRICE: 449",
+    "confidence": 0.998
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": true,
+   "currency_ok": true,
+   "mrp_ok": true
+  },
+  {
+   "id": "pr08_coffee_missing_currency_hard",
+   "hard": true,
+   "expect": "read",
+   "pred": {
+    "name": "Example Coffee",
+    "name_norm": "example coffee",
+    "quantity_value": "5E+2",
+    "quantity_unit": "g",
+    "quantity_raw": "500 G",
+    "price": "449",
+    "currency": null,
+    "mrp": null,
+    "candidates": [
+     {
+      "amount": "449",
+      "currency": null,
+      "kind": "price",
+      "prominence": 45.0,
+      "raw": ": 449"
+     }
+    ],
+    "ambiguous": false,
+    "reasons": [
+     "missing_currency"
+    ],
+    "raw_text": "EXAMPLE | EXAMPLE COFFEE | 500 G | PRICE: 449",
+    "confidence": 0.958
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": true,
+   "currency_ok": true,
+   "mrp_ok": true
+  },
+  {
+   "id": "pr09_sample_tea_zero",
+   "hard": false,
+   "expect": "read",
+   "pred": {
+    "name": "Sample Tea",
+    "name_norm": "sample tea",
+    "quantity_value": "1E+2",
+    "quantity_unit": "g",
+    "quantity_raw": "100 G",
+    "price": "0",
+    "currency": "INR",
+    "mrp": null,
+    "candidates": [
+     {
+      "amount": "0",
+      "currency": "INR",
+      "kind": "unknown",
+      "prominence": 51.61761474609375,
+      "raw": "INR 0"
+     }
+    ],
+    "ambiguous": false,
+    "reasons": [],
+    "raw_text": "SAMPLE | SAMPLE TEA | 100 G | INR O",
+    "confidence": 0.98
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": true,
+   "currency_ok": true,
+   "mrp_ok": true
+  },
+  {
+   "id": "pr09_sample_tea_zero_hard",
+   "hard": true,
+   "expect": "read",
+   "pred": {
+    "name": "Sample Tea",
+    "name_norm": "sample tea",
+    "quantity_value": "1E+2",
+    "quantity_unit": "g",
+    "quantity_raw": "100 G",
+    "price": "0",
+    "currency": "INR",
+    "mrp": null,
+    "candidates": [
+     {
+      "amount": "0",
+      "currency": "INR",
+      "kind": "unknown",
+      "prominence": 45.0,
+      "raw": "INR 0"
+     }
+    ],
+    "ambiguous": false,
+    "reasons": [],
+    "raw_text": "SAMPLE | SAMPLE TEA | 100 G | INRO",
+    "confidence": 0.974
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": true,
+   "currency_ok": true,
+   "mrp_ok": true
+  },
+  {
+   "id": "pr10_sample_tea_50",
+   "hard": false,
+   "expect": "read",
+   "pred": {
+    "name": "Sample Tea",
+    "name_norm": "sample tea",
+    "quantity_value": "1E+2",
+    "quantity_unit": "g",
+    "quantity_raw": "100 G",
+    "price": "50",
+    "currency": "INR",
+    "mrp": null,
+    "candidates": [
+     {
+      "amount": "50",
+      "currency": "INR",
+      "kind": "unknown",
+      "prominence": 46.32354736328125,
+      "raw": "INR 50"
+     }
+    ],
+    "ambiguous": false,
+    "reasons": [],
+    "raw_text": "SAMPLE | SAMPLE TEA | 100 G | INR 50",
+    "confidence": 0.999
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": true,
+   "currency_ok": true,
+   "mrp_ok": true
+  },
+  {
+   "id": "pr10_sample_tea_50_hard",
+   "hard": true,
+   "expect": "read",
+   "pred": {
+    "name": "Sample Tea",
+    "name_norm": "sample tea",
+    "quantity_value": "1E+2",
+    "quantity_unit": "g",
+    "quantity_raw": "100 G",
+    "price": "50",
+    "currency": "INR",
+    "mrp": null,
+    "candidates": [
+     {
+      "amount": "50",
+      "currency": "INR",
+      "kind": "unknown",
+      "prominence": 39.7059326171875,
+      "raw": "INR 50"
+     }
+    ],
+    "ambiguous": false,
+    "reasons": [],
+    "raw_text": "SAMPLE | SAMPLE TEA | 100 G | INR 50",
+    "confidence": 0.977
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": true,
+   "currency_ok": true,
+   "mrp_ok": true
+  },
+  {
+   "id": "pr11_sunrise_tea_180",
+   "hard": false,
+   "expect": "read",
+   "pred": {
+    "name": "Sunrise Tea",
+    "name_norm": "sunrise tea",
+    "quantity_value": "2.5E+2",
+    "quantity_unit": "g",
+    "quantity_raw": "250 G",
+    "price": "180",
+    "currency": "INR",
+    "mrp": null,
+    "candidates": [
+     {
+      "amount": "180",
+      "currency": "INR",
+      "kind": "unknown",
+      "prominence": 47.64703369140625,
+      "raw": "\u20b9180"
+     }
+    ],
+    "ambiguous": false,
+    "reasons": [],
+    "raw_text": "SUNRISE | SUNRISE TEA | 250 G | F180",
+    "confidence": 0.942
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": true,
+   "currency_ok": true,
+   "mrp_ok": true
+  },
+  {
+   "id": "pr11_sunrise_tea_180_hard",
+   "hard": true,
+   "expect": "read",
+   "pred": {
+    "name": "Sunrise",
+    "name_norm": "sunrise",
+    "quantity_value": "2.5E+2",
+    "quantity_unit": "g",
+    "quantity_raw": "250 G",
+    "price": null,
+    "currency": null,
+    "mrp": null,
+    "candidates": [],
+    "ambiguous": false,
+    "reasons": [
+     "missing_price"
+    ],
+    "raw_text": "SUNRISE | SUNRISE TEA | 250 G | 1180",
+    "confidence": 0.938
+   },
+   "price_ok": false,
+   "name_ok": false,
+   "qty_ok": true,
+   "currency_ok": false,
+   "mrp_ok": true
+  },
+  {
+   "id": "pr12_sunrise_tea_195",
+   "hard": false,
+   "expect": "read",
+   "pred": {
+    "name": "Sunrise Tea",
+    "name_norm": "sunrise tea",
+    "quantity_value": "2.5E+2",
+    "quantity_unit": "g",
+    "quantity_raw": "250 G",
+    "price": "195",
+    "currency": "INR",
+    "mrp": null,
+    "candidates": [
+     {
+      "amount": "195",
+      "currency": "INR",
+      "kind": "unknown",
+      "prominence": 47.64703369140625,
+      "raw": "\u20b9195"
+     }
+    ],
+    "ambiguous": false,
+    "reasons": [],
+    "raw_text": "SUNRISE | SUNRISE TEA | 250 G | F195",
+    "confidence": 0.954
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": true,
+   "currency_ok": true,
+   "mrp_ok": true
+  },
+  {
+   "id": "pr12_sunrise_tea_195_hard",
+   "hard": true,
+   "expect": "read",
+   "pred": {
+    "name": "Sunrise",
+    "name_norm": "sunrise",
+    "quantity_value": "2.5E+2",
+    "quantity_unit": "g",
+    "quantity_raw": "250 G",
+    "price": null,
+    "currency": null,
+    "mrp": null,
+    "candidates": [],
+    "ambiguous": false,
+    "reasons": [
+     "missing_price"
+    ],
+    "raw_text": "SUNRISE | SUNRISE TEA | 250 G | 7195",
+    "confidence": 0.951
+   },
+   "price_ok": false,
+   "name_ok": false,
+   "qty_ok": true,
+   "currency_ok": false,
+   "mrp_ok": true
+  },
+  {
+   "id": "pr13_daily_milk",
+   "hard": false,
+   "expect": "read",
+   "pred": {
+    "name": "Daily Milk",
+    "name_norm": "daily milk",
+    "quantity_value": "1E+3",
+    "quantity_unit": "ml",
+    "quantity_raw": "1L",
+    "price": "68",
+    "currency": "INR",
+    "mrp": null,
+    "candidates": [
+     {
+      "amount": "68",
+      "currency": "INR",
+      "kind": "unknown",
+      "prominence": 46.32354736328125,
+      "raw": "RS. 68"
+     }
+    ],
+    "ambiguous": false,
+    "reasons": [],
+    "raw_text": "DAILY | DAILY MILK | 1L | RS. 68",
+    "confidence": 0.965
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": true,
+   "currency_ok": true,
+   "mrp_ok": true
+  },
+  {
+   "id": "pr13_daily_milk_hard",
+   "hard": true,
+   "expect": "read",
+   "pred": {
+    "name": "Daily Milk",
+    "name_norm": "daily milk",
+    "quantity_value": null,
+    "quantity_unit": null,
+    "quantity_raw": null,
+    "price": "68",
+    "currency": "INR",
+    "mrp": null,
+    "candidates": [
+     {
+      "amount": "68",
+      "currency": "INR",
+      "kind": "unknown",
+      "prominence": 45.0,
+      "raw": "RS  68"
+     }
+    ],
+    "ambiguous": false,
+    "reasons": [],
+    "raw_text": "DAILY | DAILY MILK | 11 | R.S. 68",
+    "confidence": 0.92
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": false,
+   "currency_ok": true,
+   "mrp_ok": true
+  },
+  {
+   "id": "pr14_crunchy_oats",
+   "hard": false,
+   "expect": "read",
+   "pred": {
+    "name": "Crunchy Oats",
+    "name_norm": "crunchy oats",
+    "quantity_value": "1E+3",
+    "quantity_unit": "g",
+    "quantity_raw": "1 KG",
+    "price": "349.50",
+    "currency": "INR",
+    "mrp": null,
+    "candidates": [
+     {
+      "amount": "349.50",
+      "currency": "INR",
+      "kind": "unknown",
+      "prominence": 45.0,
+      "raw": "INR 349.50"
+     }
+    ],
+    "ambiguous": false,
+    "reasons": [],
+    "raw_text": "CRUNCHY | CRUNCHY OATS | 1 KG | INR 349.50",
+    "confidence": 0.968
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": true,
+   "currency_ok": true,
+   "mrp_ok": true
+  },
+  {
+   "id": "pr14_crunchy_oats_hard",
+   "hard": true,
+   "expect": "read",
+   "pred": {
+    "name": "Crunchy Oats",
+    "name_norm": "crunchy oats",
+    "quantity_value": null,
+    "quantity_unit": null,
+    "quantity_raw": null,
+    "price": "349.50",
+    "currency": "INR",
+    "mrp": null,
+    "candidates": [
+     {
+      "amount": "349.50",
+      "currency": "INR",
+      "kind": "unknown",
+      "prominence": 43.67645263671875,
+      "raw": "INR 349.50"
+     }
+    ],
+    "ambiguous": false,
+    "reasons": [],
+    "raw_text": "CRUNCHY | CRUNCHY OATS | LKG | INR 349.50",
+    "confidence": 0.956
+   },
+   "price_ok": true,
+   "name_ok": true,
+   "qty_ok": false,
+   "currency_ok": true,
+   "mrp_ok": true
+  }
+ ]
+}

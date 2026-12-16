@@ -44,17 +44,14 @@ class VectorStore:
         self.mat, self.owners = self.mat[m], self.owners[m]
 
     def owner_scores(self, q: np.ndarray) -> dict[int, float]:
+        """Best cosine per owner (max over that owner's reference embeddings), vectorised."""
         if len(self) == 0:
             return {}
         s = self.mat @ q.astype(np.float32)
-        out: dict[int, float] = {}
-        # max over references per owner (multiple-reference matching)
-        order = np.argsort(-s)
-        for i in order:
-            o = int(self.owners[i])
-            if o not in out:
-                out[o] = float(s[i])
-        return out
+        uniq, inv = np.unique(self.owners, return_inverse=True)
+        best = np.full(len(uniq), -np.inf, np.float32)
+        np.maximum.at(best, inv, s)
+        return {int(o): float(v) for o, v in zip(uniq, best)}
 
     def search(self, q: np.ndarray, k: int = 5) -> list[Match]:
         sc = self.owner_scores(q)

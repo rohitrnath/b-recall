@@ -1,0 +1,12 @@
+CPU: Intel(R) Xeon(R) Processor  logical=8  threads=4
+  yolov8n              mean 47.33 ms  p95 99.05  +RSS 83 MB  (6s)
+  mobilenet_v3_small   mean 1.50 ms  p95 2.78  +RSS 45 MB  (0s)
+  ppocrv5_det          mean 134.44 ms  p95 252.44  +RSS 81 MB  (15s)
+  ppocrv5_rec          mean 10.05 ms  p95 18.87  +RSS 86 MB  (2s)
+  vosk_restricted      mean 76.78 ms  p95 121.61  +RSS 99 MB  (5s)
+  vosk_unrestricted    mean 359.90 ms  p95 543.63  +RSS 99 MB  (16s)
+  piper                mean 218.88 ms  p95 352.10  +RSS 118 MB  (10s)
+  db scale     10 objects: search median 0.011 ms, load 1 ms
+  db scale    100 objects: search median 0.071 ms, load 4 ms
+  db scale   1000 objects: search median 8.031 ms, load 42 ms
+  db scale  10000 objects: search median 8.353 ms, load 1062 ms

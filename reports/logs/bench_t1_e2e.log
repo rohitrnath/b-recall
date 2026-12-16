@@ -1,0 +1,9 @@
+CPU: Intel(R) Xeon(R) Processor  logical=8  threads=1
+  e2e remember_parking         median 1854 ms  models=['embedder', 'ocr_det', 'ocr_rec']
+  e2e recall_parking           median 449 ms  models=[]
+  e2e verify_parking           median 1915 ms  models=['ocr_det', 'ocr_rec']
+  e2e register_object          median 710 ms  models=['detector', 'embedder']
+  e2e recognize_object         median 253 ms  models=['detector', 'embedder']
+  e2e recall_object            median 335 ms  models=[]
+  e2e remember_product_price   median 642 ms  models=['embedder', 'ocr_det', 'ocr_rec']
+  e2e compare_product_price    median 579 ms  models=['embedder', 'ocr_det', 'ocr_rec']

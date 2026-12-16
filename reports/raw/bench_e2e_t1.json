@@ -1,0 +1,375 @@
+{
+ "threads": 1,
+ "runs": 30,
+ "warmup": 3,
+ "peak_rss_mb_process": 946.42176,
+ "measurement": "perf_counter_ns from end of voice command (complete WAV available) to first playable TTS chunk; human confirmation time excluded (separate turns).",
+ "stories": {
+  "remember_parking": {
+   "command_wav": "samples/audio/story/remember_parking.wav",
+   "frames": 5,
+   "response": "You parked on basement level two, zone C, near bay 047. This will replace your previous parking location. Should I remember this?",
+   "models_invoked": [
+    "embedder",
+    "ocr_det",
+    "ocr_rec"
+   ],
+   "camera_activated": true,
+   "to_first_audio": {
+    "n": 30,
+    "mean_ms": 1900.8463339000002,
+    "median_ms": 1853.713369,
+    "p90_ms": 2060.2437034,
+    "p95_ms": 2095.323472,
+    "p99_ms": 2526.422158900001,
+    "min_ms": 1685.682684,
+    "max_ms": 2692.06453,
+    "std_ms": 185.35980905076272,
+    "throughput_per_s": 0.5260814523330154
+   },
+   "incl_full_tts": {
+    "n": 30,
+    "mean_ms": 2111.0557934000003,
+    "median_ms": 2040.9594975,
+    "p90_ms": 2361.6810148,
+    "p95_ms": 2389.8633884,
+    "p99_ms": 2966.6979410200006,
+    "min_ms": 1791.90936,
+    "max_ms": 3197.120562,
+    "std_ms": 255.21698491561727,
+    "throughput_per_s": 0.47369662285875985
+   },
+   "stages_mean_ms": {
+    "ocr_text_detection": 1373.7533451000006,
+    "speech_synthesis": 425.3319413333333,
+    "ocr_text_recognition": 177.04726863333335,
+    "speech_recognition": 80.89571079999999,
+    "camera_capture": 19.895473133333333,
+    "image_decoding": 18.92924303333333,
+    "ocr_postprocessing": 12.760615399999999,
+    "image_preprocessing": 10.425106633333334,
+    "scene_embedding": 7.912946600000001,
+    "embedding_extraction": 1.8829111333333333,
+    "image_acquisition": 0.8997556333333334,
+    "agent_decision": 0.2292642666666666
+   }
+  },
+  "recall_parking": {
+   "command_wav": "samples/audio/story/recall_parking.wav",
+   "frames": 0,
+   "response": "You parked on basement level two, zone C, near bay 047, at 3:51 AM.",
+   "models_invoked": [],
+   "camera_activated": false,
+   "to_first_audio": {
+    "n": 30,
+    "mean_ms": 457.56366203333323,
+    "median_ms": 449.0157005,
+    "p90_ms": 623.9108786,
+    "p95_ms": 656.5845142499999,
+    "p99_ms": 698.02193062,
+    "min_ms": 244.570261,
+    "max_ms": 707.670092,
+    "std_ms": 131.9606896153794,
+    "throughput_per_s": 2.1854882346997884
+   },
+   "incl_full_tts": {
+    "n": 30,
+    "mean_ms": 459.2018878666667,
+    "median_ms": 449.748523,
+    "p90_ms": 628.3625356,
+    "p95_ms": 657.3117533499999,
+    "p99_ms": 698.82441024,
+    "min_ms": 245.286473,
+    "max_ms": 708.484004,
+    "std_ms": 132.03966433398344,
+    "throughput_per_s": 2.1776913954899912
+   },
+   "stages_mean_ms": {
+    "speech_synthesis": 358.9575727666668,
+    "speech_recognition": 99.92115423333331,
+    "sqlite_read": 0.0749235,
+    "agent_decision": 0.054365199999999995
+   }
+  },
+  "verify_parking": {
+   "command_wav": "samples/audio/story/verify_parking.wav",
+   "frames": 5,
+   "response": "This is C-042. Your saved parking location is C-047.",
+   "models_invoked": [
+    "ocr_det",
+    "ocr_rec"
+   ],
+   "camera_activated": true,
+   "to_first_audio": {
+    "n": 30,
+    "mean_ms": 1961.1032565000003,
+    "median_ms": 1914.775018,
+    "p90_ms": 2251.3249818,
+    "p95_ms": 2595.6710227499984,
+    "p99_ms": 2908.3425738600004,
+    "min_ms": 1539.775625,
+    "max_ms": 2933.278533,
+    "std_ms": 302.2591098490376,
+    "throughput_per_s": 0.5099170564760112
+   },
+   "incl_full_tts": {
+    "n": 30,
+    "mean_ms": 2197.3750062666663,
+    "median_ms": 2171.9741875,
+    "p90_ms": 2579.7566847,
+    "p95_ms": 2912.4562342499985,
+    "p99_ms": 3254.0164595,
+    "min_ms": 1626.963478,
+    "max_ms": 3285.946576,
+    "std_ms": 356.7469725755879,
+    "throughput_per_s": 0.4550884565211275
+   },
+   "stages_mean_ms": {
+    "ocr_text_detection": 1551.7194603333335,
+    "speech_synthesis": 395.9152595333334,
+    "speech_recognition": 99.78292663333332,
+    "ocr_text_recognition": 99.14383846666666,
+    "camera_capture": 20.692089266666674,
+    "image_decoding": 19.732006033333338,
+    "image_preprocessing": 13.283650900000001,
+    "ocr_postprocessing": 12.127404566666666,
+    "image_acquisition": 0.8952840000000001,
+    "sqlite_read": 0.07992723333333333,
+    "agent_decision": 0.05735406666666666
+   }
+  },
+  "register_object": {
+   "command_wav": "samples/audio/story/register_bottle.wav",
+   "frames": 3,
+   "response": "I found the object in front of you (the detector labels it 'cell phone'). You already have a work bottle. Should I add these views to it and set its location to your study desk?",
+   "models_invoked": [
+    "detector",
+    "embedder"
+   ],
+   "camera_activated": true,
+   "to_first_audio": {
+    "n": 30,
+    "mean_ms": 712.2348663666666,
+    "median_ms": 710.054424,
+    "p90_ms": 951.5228154,
+    "p95_ms": 955.7686526,
+    "p99_ms": 1022.5152890500001,
+    "min_ms": 450.444397,
+    "max_ms": 1048.602777,
+    "std_ms": 184.89669731684768,
+    "throughput_per_s": 1.4040312363550995
+   },
+   "incl_full_tts": {
+    "n": 30,
+    "mean_ms": 1082.9123430666668,
+    "median_ms": 1172.959113,
+    "p90_ms": 1438.0256399,
+    "p95_ms": 1462.7597967499999,
+    "p99_ms": 1762.4848273000002,
+    "min_ms": 622.290399,
+    "max_ms": 1884.649395,
+    "std_ms": 327.60875136561503,
+    "throughput_per_s": 0.9234357761295159
+   },
+   "stages_mean_ms": {
+    "speech_synthesis": 614.4577833666667,
+    "object_detection": 268.4215461,
+    "speech_recognition": 121.26288036666665,
+    "camera_capture": 19.2365328,
+    "image_decoding": 18.2633517,
+    "det_preprocess": 11.99728166666667,
+    "nms": 6.4263121666666665,
+    "embedding_extraction": 6.0016563666666665,
+    "image_acquisition": 0.9251903333333333,
+    "agent_decision": 0.255839,
+    "object_cropping": 0.2288519333333333,
+    "vector_search": 0.1396829666666667,
+    "image_preprocessing": 0.005884233333333334
+   }
+  },
+  "recognize_object": {
+   "command_wav": "samples/audio/story/is_this_bottle.wav",
+   "frames": 1,
+   "response": "Yes, this looks like your work bottle.",
+   "models_invoked": [
+    "detector",
+    "embedder"
+   ],
+   "camera_activated": true,
+   "to_first_audio": {
+    "n": 30,
+    "mean_ms": 249.0450509,
+    "median_ms": 252.7942705,
+    "p90_ms": 281.7096755,
+    "p95_ms": 291.50590255,
+    "p99_ms": 303.83461966000004,
+    "min_ms": 197.215483,
+    "max_ms": 307.072396,
+    "std_ms": 29.221611381515523,
+    "throughput_per_s": 4.0153377727692074
+   },
+   "incl_full_tts": {
+    "n": 30,
+    "mean_ms": 249.60016233333332,
+    "median_ms": 253.308074,
+    "p90_ms": 282.2543632,
+    "p95_ms": 292.0659329,
+    "p99_ms": 304.36988111000005,
+    "min_ms": 197.673858,
+    "max_ms": 307.624766,
+    "std_ms": 29.23807195962863,
+    "throughput_per_s": 4.006407650747161
+   },
+   "stages_mean_ms": {
+    "speech_synthesis": 102.75580983333333,
+    "object_detection": 71.83235966666668,
+    "speech_recognition": 62.17944539999999,
+    "camera_capture": 4.501956399999999,
+    "image_decoding": 4.272564533333333,
+    "det_preprocess": 3.2482995999999997,
+    "embedding_extraction": 1.7990438333333332,
+    "nms": 1.5687675000000003,
+    "image_acquisition": 0.20328843333333335,
+    "vector_search": 0.13294506666666667,
+    "sqlite_write": 0.12280226666666669,
+    "agent_decision": 0.07558826666666665,
+    "object_cropping": 0.0675374,
+    "image_preprocessing": 0.0006191666666666666
+   }
+  },
+  "recall_object": {
+   "command_wav": "samples/audio/story/recall_bottle.wav",
+   "frames": 0,
+   "response": "You last confirmed your work bottle on your study desk at 3:51 AM.",
+   "models_invoked": [],
+   "camera_activated": false,
+   "to_first_audio": {
+    "n": 30,
+    "mean_ms": 344.43954263333336,
+    "median_ms": 334.68593450000003,
+    "p90_ms": 456.01547720000013,
+    "p95_ms": 584.3350126499998,
+    "p99_ms": 616.29670367,
+    "min_ms": 207.188106,
+    "max_ms": 621.529312,
+    "std_ms": 99.13694134003299,
+    "throughput_per_s": 2.903267123033348
+   },
+   "incl_full_tts": {
+    "n": 30,
+    "mean_ms": 345.49379346666666,
+    "median_ms": 335.432037,
+    "p90_ms": 463.8789136000002,
+    "p95_ms": 585.0190675999999,
+    "p99_ms": 616.97562937,
+    "min_ms": 207.755359,
+    "max_ms": 622.189698,
+    "std_ms": 99.4611922619812,
+    "throughput_per_s": 2.894408000693883
+   },
+   "stages_mean_ms": {
+    "speech_synthesis": 257.5057832666667,
+    "speech_recognition": 87.63473019999999,
+    "agent_decision": 0.08715323333333333,
+    "sqlite_read": 0.0844817
+   }
+  },
+  "remember_product_price": {
+   "command_wav": "samples/audio/story/remember_price.wav",
+   "frames": 2,
+   "response": "Example Coffee, 500 g, 499 rupees. Should I remember this price?",
+   "models_invoked": [
+    "embedder",
+    "ocr_det",
+    "ocr_rec"
+   ],
+   "camera_activated": true,
+   "to_first_audio": {
+    "n": 30,
+    "mean_ms": 686.1295896,
+    "median_ms": 641.89141,
+    "p90_ms": 989.1340108,
+    "p95_ms": 1014.4896149,
+    "p99_ms": 1066.0667738900001,
+    "min_ms": 510.790004,
+    "max_ms": 1086.368444,
+    "std_ms": 147.14361999317663,
+    "throughput_per_s": 1.457450626175414
+   },
+   "incl_full_tts": {
+    "n": 30,
+    "mean_ms": 779.2936972333334,
+    "median_ms": 735.2100419999999,
+    "p90_ms": 1114.2730195000001,
+    "p95_ms": 1174.38578375,
+    "p99_ms": 1203.99122875,
+    "min_ms": 552.065641,
+    "max_ms": 1205.146248,
+    "std_ms": 170.0061101890618,
+    "throughput_per_s": 1.283213252654581
+   },
+   "stages_mean_ms": {
+    "speech_synthesis": 316.00065406666664,
+    "ocr_text_detection": 289.6734662666667,
+    "speech_recognition": 88.3961327,
+    "ocr_text_recognition": 62.67054320000001,
+    "camera_capture": 11.277676166666664,
+    "image_decoding": 10.626554066666666,
+    "ocr_postprocessing": 2.7627529,
+    "image_preprocessing": 2.4959657666666666,
+    "embedding_extraction": 1.8955418333333334,
+    "image_acquisition": 0.6068272666666666,
+    "agent_decision": 0.2434014333333333
+   }
+  },
+  "compare_product_price": {
+   "command_wav": "samples/audio/story/compare_price.wav",
+   "frames": 2,
+   "response": "The previous price was 499 rupees. The current price is 449 rupees. You can save 50 rupees, approximately 10.02 percent.",
+   "models_invoked": [
+    "embedder",
+    "ocr_det",
+    "ocr_rec"
+   ],
+   "camera_activated": true,
+   "to_first_audio": {
+    "n": 30,
+    "mean_ms": 562.5682287666666,
+    "median_ms": 578.8635115,
+    "p90_ms": 644.3756534,
+    "p95_ms": 659.72718185,
+    "p99_ms": 698.3370853700001,
+    "min_ms": 476.521451,
+    "max_ms": 710.535398,
+    "std_ms": 63.47142492278186,
+    "throughput_per_s": 1.7775621673344881
+   },
+   "incl_full_tts": {
+    "n": 30,
+    "mean_ms": 809.1317087666666,
+    "median_ms": 783.413707,
+    "p90_ms": 1007.39789,
+    "p95_ms": 1060.1640968499999,
+    "p99_ms": 1140.74099623,
+    "min_ms": 613.888538,
+    "max_ms": 1157.959837,
+    "std_ms": 151.01374882959558,
+    "throughput_per_s": 1.2358927343538022
+   },
+   "stages_mean_ms": {
+    "speech_synthesis": 369.2845059,
+    "ocr_text_detection": 270.61627093333334,
+    "speech_recognition": 85.15102630000001,
+    "ocr_text_recognition": 63.973180733333336,
+    "camera_capture": 9.692938333333332,
+    "image_decoding": 9.197030299999998,
+    "ocr_postprocessing": 2.5040951333333337,
+    "embedding_extraction": 2.0036150999999998,
+    "image_preprocessing": 2.0036142000000003,
+    "image_acquisition": 0.45478076666666667,
+    "sqlite_read": 0.28780833333333333,
+    "agent_decision": 0.0623234
+   }
+  }
+ }
+}

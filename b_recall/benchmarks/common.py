@@ -90,6 +90,11 @@ def env_info(threads=None) -> dict:
     except Exception:
         pass
     info["libraries"] = vers
+    try:
+        info["load_average_1_5_15"] = os.getloadavg()
+        info["note"] = "shared VM: other workloads may run concurrently; load average recorded at benchmark start"
+    except OSError:
+        pass
     return info
 
 

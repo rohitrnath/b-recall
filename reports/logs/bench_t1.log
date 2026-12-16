@@ -1,0 +1,22 @@
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+CPU: Intel(R) Xeon(R) Processor  logical=8  threads=1
+  complexity table written
+  yolov8n              mean 68.38 ms  p95 69.82  +RSS 83 MB  (8s)
+  mobilenet_v3_small   mean 1.26 ms  p95 1.41  +RSS 45 MB  (0s)
+  ppocrv5_det          mean 240.35 ms  p95 245.92  +RSS 81 MB  (27s)
+  ppocrv5_rec          mean 7.48 ms  p95 7.54  +RSS 87 MB  (1s)
+  vosk_restricted      mean 56.37 ms  p95 56.64  +RSS 99 MB  (3s)
+  vosk_unrestricted    mean 289.77 ms  p95 296.37  +RSS 99 MB  (13s)
+  piper                mean 104.17 ms  p95 138.10  +RSS 118 MB  (5s)
+  e2e remember_parking         median 1683 ms  models=['embedder', 'ocr_det', 'ocr_rec']
+  e2e recall_parking           median 224 ms  models=[]
+  e2e verify_parking           median 1579 ms  models=['ocr_det', 'ocr_rec']
+  e2e register_object          median 566 ms  models=['detector', 'embedder']
+  e2e recognize_object         median 283 ms  models=['detector', 'embedder']
+  e2e recall_object            median 184 ms  models=[]
+  e2e remember_product_price   median 551 ms  models=['embedder', 'ocr_det', 'ocr_rec']
+  e2e compare_product_price    median 523 ms  models=['embedder', 'ocr_det', 'ocr_rec']
+  db scale     10 objects: search median 0.011 ms, load 0 ms
+  db scale    100 objects: search median 0.073 ms, load 3 ms
+  db scale   1000 objects: search median 4.063 ms, load 30 ms
+  db scale  10000 objects: search median 10.897 ms, load 527 ms

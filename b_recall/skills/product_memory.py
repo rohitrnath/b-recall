@@ -66,6 +66,16 @@ def norm_name(name: str) -> str:
     return " ".join(s.split())
 
 
+def fix_currency_glyphs(t: str) -> str:
+    """Repair common OCR misreads of currency marks. The PP-OCRv5 recogniser often renders the rupee sign as 'F';
+    'R.S.' and 'INR O' (letter O for zero) are also normalised. Misreads of the rupee sign as a digit ('7195')
+    cannot be told apart from real digits and are NOT repaired."""
+    t = re.sub(r"\bR\.S\.?(?=\s|\d|$)", "RS ", t)
+    t = re.sub(r"\b(INR|RS)\s*O\b", r"\1 0", t)
+    t = re.sub(r"(?<![A-Z0-9])F(?=\d{1,6}(?:[.,]\d{1,2})?\b)", "\u20b9", t)
+    return t
+
+
 def extract_product(rows: list[Row]) -> ProductReading:
     texts = [normalize_text(r.text) for r in rows]
     raw = " | ".join(texts)
@@ -84,7 +94,7 @@ def extract_product(rows: list[Row]) -> ProductReading:
     cands: list[PriceCandidate] = []
     price_rows: list = []
     for row, t in zip(rows, texts):
-        tq = QTY_RE.sub(" ", t)
+        tq = fix_currency_glyphs(QTY_RE.sub(" ", t))
         kind = "unknown"
         if re.search(KW_MRP, tq):
             kind = "mrp"
@@ -134,6 +144,9 @@ def extract_product(rows: list[Row]) -> ProductReading:
         reasons.append("missing_price")
     elif currency is None:
         currency = (mrps[0].currency if mrps else None)
+        if currency is None and re.search(KW_MRP, raw):
+            currency = "INR"   # 'MRP' is an Indian Legal Metrology label; documented inference
+            reasons.append("currency_inferred_from_MRP_label")
         if currency is None:
             reasons.append("missing_currency")
     # product name: most prominent row that is not a price / quantity / pure label
