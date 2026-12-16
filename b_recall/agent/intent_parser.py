@@ -94,7 +94,7 @@ RULES: list[tuple[str, str]] = [
     ("clear_parking", r"\b(?:clear|delete|forget|reset|remove|end)\b.*\bpark(?:ing|ed)?\b"),
     ("verify_parking", r"\b(?:is this|is that|am i at|this is)\b.*\b(?:where i parked|my (?:parking|car|spot)|where my car)\b"),
     ("remember_parking", r"\b(?:remember|save|note|mark|store)\b.*\b(?:park|parked|parking|my car|spot)\b"),
-    ("recall_parking", r"\bwhere\b.*\b(?:park|parked|parking|my car)\b|\b(?:find|locate)\s+my\s+car\b"),
+    ("recall_parking", r"\bwhere\b.*\b(?:park|parked|parking|my car)\b|\b(?:find|locate)\s+my\s+car\b|\bdid i park\b|\bmy car (?:parked|is)\b"),
     ("compare_product_price", r"\b(?:cheaper|costlier|more expensive|price (?:drop|change)|compare (?:the )?price|than last time|price went)\b"),
     ("remember_product_price", r"\b(?:remember|save|note|store)\b.*\b(?:price|cost)\b"),
     ("list_memories", r"\bwhat\b.*\b(?:objects|things|items)\b.*\b(?:remember|know|saved)\b|\blist\b.*\b(?:memories|objects|things)\b|\bwhat do you remember\b"),
