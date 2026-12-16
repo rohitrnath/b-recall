@@ -1,0 +1,149 @@
+"""Generate performance charts from reports/raw/*.json into reports/charts/. All values are measured."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+RAW = ROOT / "reports" / "raw"
+OUT = ROOT / "reports" / "charts"
+OUT.mkdir(parents=True, exist_ok=True)
+
+
+def load(name):
+    return json.loads((RAW / name).read_text())
+
+
+def grouped(ax, labels, series, ylabel, title, rot=20):
+    x = np.arange(len(labels))
+    w = 0.8 / len(series)
+    for i, (name, vals) in enumerate(series.items()):
+        b = ax.bar(x + (i - (len(series) - 1) / 2) * w, vals, w, label=name)
+        ax.bar_label(b, fmt="%.0f" if max(vals) > 20 else "%.2f", fontsize=7)
+    ax.set_xticks(x, labels, rotation=rot, ha="right")
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    ax.legend()
+    ax.grid(axis="y", alpha=0.3)
+
+
+def model_latency():
+    t1 = {m["model"]: m for m in load("bench_models_t1.json")}
+    t4 = {m["model"]: m for m in load("bench_models_t4.json")}
+    names = list(t1)
+    fig, ax = plt.subplots(figsize=(10, 5))
+    grouped(ax, names, {"1 thread mean": [t1[n]["mean_ms"] for n in names],
+                        "4 threads mean": [t4[n]["mean_ms"] for n in names],
+                        "1 thread p95": [t1[n]["p95_ms"] for n in names],
+                        "4 threads p95": [t4[n]["p95_ms"] for n in names]},
+            "latency per inference (ms)", "Individual model latency, desktop x86 CPU (shared VM)")
+    fig.tight_layout(); fig.savefig(OUT / "model_latency.png", dpi=130); plt.close(fig)
+
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    grouped(ax, names, {"RSS increase after load (MB)": [t4[n]["incremental_mb"] for n in names]},
+            "MB", "Memory added by loading each model (isolated process, 4 threads)")
+    fig.tight_layout(); fig.savefig(OUT / "model_memory.png", dpi=130); plt.close(fig)
+
+
+def e2e():
+    e1 = load("bench_e2e_t1.json")["stories"]
+    e4 = load("bench_e2e_t4.json")["stories"]
+    names = list(e1)
+    fig, ax = plt.subplots(figsize=(10, 5))
+    grouped(ax, names, {"1 thread median": [e1[n]["to_first_audio"]["median_ms"] for n in names],
+                        "4 threads median": [e4[n]["to_first_audio"]["median_ms"] for n in names],
+                        "4 threads p95": [e4[n]["to_first_audio"]["p95_ms"] for n in names]},
+            "ms from end of voice command to first playable audio", "End-to-end latency per user story (30 runs)")
+    fig.tight_layout(); fig.savefig(OUT / "e2e_latency.png", dpi=130); plt.close(fig)
+
+    # stage breakdown, 4 threads
+    stories = names
+    stages = {}
+    for s in stories:
+        for k, v in e4[s]["stages_mean_ms"].items():
+            stages.setdefault(k, {})[s] = v
+    order = sorted(stages, key=lambda k: -sum(stages[k].values()))
+    fig, ax = plt.subplots(figsize=(10, 5.5))
+    bottom = np.zeros(len(stories))
+    for k in order:
+        vals = np.array([stages[k].get(s, 0) for s in stories])
+        ax.bar(stories, vals, bottom=bottom, label=k)
+        bottom += vals
+    ax.set_ylabel("mean stage time (ms)")
+    ax.set_title("Stage breakdown per story, 4 threads")
+    ax.set_xticks(range(len(stories)), stories, rotation=20, ha="right")
+    ax.legend(fontsize=7, ncol=2)
+    fig.tight_layout(); fig.savefig(OUT / "e2e_stage_breakdown.png", dpi=130); plt.close(fig)
+
+
+def complexity():
+    c = load("complexity.json")
+    names = list(c)
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 4.5))
+    grouped(a1, names, {"file size (MB)": [c[n]["file_mb"] for n in names]}, "MB", "Model file size", 25)
+    macs = [(n, c[n]["macs"] / 1e6) for n in names if c[n].get("macs")]
+    grouped(a2, [m[0] for m in macs], {"MMACs": [m[1] for m in macs]}, "MMACs",
+            "Compute per inference (Piper, Vosk: not measurable)", 25)
+    fig.tight_layout(); fig.savefig(OUT / "model_complexity.png", dpi=130); plt.close(fig)
+
+
+def objects():
+    o = load("eval_objects.json")
+    cfgs = [("test_yolo_3refs", "YOLO crop\n3 refs"), ("exp2_center_crop_3refs", "centre crop\n3 refs"),
+            ("exp3_yolo_1ref", "YOLO crop\n1 ref"), ("exp3_center_1ref", "centre crop\n1 ref")]
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    grouped(ax, [c[1] for c in cfgs], {
+        "known-object recognition": [100 * o[c[0]]["recognition_accuracy_known"] for c in cfgs],
+        "false acceptance (unknowns)": [100 * o[c[0]]["FAR"] for c in cfgs],
+        "false rejection (known)": [100 * o[c[0]]["FRR"] for c in cfgs]},
+        "%", "Object matching ablations, test split (132 queries, threshold 0.54)", 0)
+    fig.tight_layout(); fig.savefig(OUT / "object_ablation.png", dpi=130); plt.close(fig)
+
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    for mg, style in ((0.0, "-"), (0.04, "--"), (0.08, ":")):
+        rows = [r for r in o["exp6_threshold_sweep_test"] if r["margin"] == mg]
+        ax.plot([r["min_similarity"] for r in rows], [100 * r["FAR"] for r in rows], style, marker="o",
+                label=f"FAR, margin {mg}")
+        ax.plot([r["min_similarity"] for r in rows], [100 * r["FRR"] for r in rows], style, marker="s",
+                label=f"FRR, margin {mg}")
+    ax.axvline(0.54, color="k", lw=1, label="calibrated 0.54")
+    ax.set_xlabel("min_similarity"); ax.set_ylabel("%")
+    ax.set_title("Threshold sweep on the TEST split (for illustration; selection used calibration split)")
+    ax.legend(fontsize=7); ax.grid(alpha=0.3)
+    fig.tight_layout(); fig.savefig(OUT / "threshold_sweep.png", dpi=130); plt.close(fig)
+
+
+def speech():
+    s = load("eval_speech.json")["summary"]
+    splits = ["all", "dev", "heldout", "snr_clean", "snr_20", "snr_10"]
+    fig, ax = plt.subplots(figsize=(8.5, 4.5))
+    grouped(ax, splits, {"restricted WER %": [100 * s["restricted"][k]["WER"] for k in splits],
+                         "unrestricted WER %": [100 * s["unrestricted"][k]["WER"] for k in splits],
+                         "restricted intent acc %": [100 * s["restricted"][k]["intent_accuracy"] for k in splits],
+                         "unrestricted intent acc %": [100 * s["unrestricted"][k]["intent_accuracy"] for k in splits]},
+            "%", "Vosk speech recognition: restricted command grammar vs unrestricted (310 TTS utterances)", 0)
+    fig.tight_layout(); fig.savefig(OUT / "speech_modes.png", dpi=130); plt.close(fig)
+
+
+def dbscale():
+    d = load("bench_dbscale_t4.json")
+    fig, ax = plt.subplots(figsize=(7, 4.2))
+    n = [r["objects"] for r in d]
+    ax.plot(n, [r["search"]["median_ms"] for r in d], "o-", label="cosine search median (ms)")
+    ax.plot(n, [r["sqlite_load_ms"] for r in d], "s-", label="SQLite index load (ms)")
+    ax.set_xscale("log"); ax.set_yscale("log")
+    ax.set_xlabel("objects (3 synthetic embeddings each)"); ax.set_ylabel("ms (log)")
+    ax.set_title("Memory database scalability (synthetic embeddings)")
+    ax.legend(); ax.grid(alpha=0.3, which="both")
+    fig.tight_layout(); fig.savefig(OUT / "db_scale.png", dpi=130); plt.close(fig)
+
+
+if __name__ == "__main__":
+    for f in (model_latency, e2e, complexity, objects, speech, dbscale):
+        f()
+    print("charts:", sorted(p.name for p in OUT.glob("*.png")))

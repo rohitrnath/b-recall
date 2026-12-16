@@ -1,0 +1,403 @@
+{
+ "scenario": "parking",
+ "threads": 4,
+ "asr_mode": "restricted",
+ "restarts": 1,
+ "passed": true,
+ "n_turns": 7,
+ "n_passed": 7,
+ "peak_rss_mb": 794.7,
+ "clock": "SimClock (simulated wall-clock for deterministic timestamps)",
+ "turns": [
+  {
+   "step": 0,
+   "wav": "remember_parking",
+   "transcript": "remember where i parked",
+   "intent": "remember_parking",
+   "entities": {},
+   "tool": "remember_parking",
+   "models_invoked": [
+    "embedder",
+    "ocr_det",
+    "ocr_rec"
+   ],
+   "camera_activated": true,
+   "response": "You parked on basement level two, zone C, near bay 047. Should I remember this?",
+   "expected": "You parked on basement level two, zone C, near bay 047. Should I remember this?",
+   "response_ok": true,
+   "db_ok": null,
+   "no_camera_ok": null,
+   "passed": true,
+   "compute_ms_to_first_audio": 1308.7,
+   "total_ms": 1672.2,
+   "stages_ms": {
+    "speech_recognition": 319.1,
+    "agent_decision": 0.79,
+    "camera_capture": 26.34,
+    "image_acquisition": 1.26,
+    "image_decoding": 25.02,
+    "image_preprocessing": 10.27,
+    "ocr_text_detection": 511.81,
+    "ocr_postprocessing": 13.4,
+    "ocr_text_recognition": 129.06,
+    "embedding_extraction": 1.3,
+    "scene_embedding": 14.46,
+    "speech_synthesis": 531.26
+   },
+   "asr": {
+    "text": "remember where i parked",
+    "audio_s": 1.94675,
+    "processing_ms": 62.715644,
+    "rtf": 0.03221556132014897,
+    "first_partial_ms": 28.23423,
+    "endpoint_ms": 16.182725,
+    "mode": "restricted"
+   },
+   "tts": {
+    "wav_path": "/workspace/b-recall/outputs/demo/parking/wav/turn_001_00_remember_parking.wav",
+    "audio_s": 5.526349206349207,
+    "first_audio_ms": 167.820925,
+    "total_ms": 215.582172,
+    "rtf": 0.039009871426930146,
+    "backend": "piper-onnxruntime-cpu"
+   },
+   "output_wav": "/workspace/b-recall/outputs/demo/parking/wav/turn_001_00_remember_parking.wav",
+   "state": {
+    "state": "AWAITING_CONFIRMATION",
+    "pending": "remember_parking"
+   },
+   "note": null,
+   "sim_time": "14:35:00",
+   "annotated": "outputs/demo/parking/annotated/step00_remember_parking.jpg"
+  },
+  {
+   "step": 1,
+   "wav": "yes",
+   "transcript": "yes",
+   "intent": "confirm",
+   "entities": {},
+   "tool": "confirm_action",
+   "models_invoked": [],
+   "camera_activated": false,
+   "response": "Okay, I saved your parking location.",
+   "expected": "saved your parking location",
+   "response_ok": true,
+   "db_ok": true,
+   "no_camera_ok": null,
+   "passed": true,
+   "compute_ms_to_first_audio": 94.5,
+   "total_ms": 94.9,
+   "stages_ms": {
+    "speech_recognition": 46.47,
+    "agent_decision": 0.04,
+    "sqlite_write": 0.3,
+    "speech_synthesis": 47.94
+   },
+   "asr": {
+    "text": "yes",
+    "audio_s": 1.250125,
+    "processing_ms": 42.36301,
+    "rtf": 0.0338870192980702,
+    "first_partial_ms": 26.141864,
+    "endpoint_ms": 16.131374,
+    "mode": "restricted"
+   },
+   "tts": {
+    "wav_path": "/workspace/b-recall/outputs/demo/parking/wav/turn_002_01_yes.wav",
+    "audio_s": 2.391655328798186,
+    "first_audio_ms": 47.548296,
+    "total_ms": 47.609738,
+    "rtf": 0.019906605030719053,
+    "backend": "piper-onnxruntime-cpu"
+   },
+   "output_wav": "/workspace/b-recall/outputs/demo/parking/wav/turn_002_01_yes.wav",
+   "state": {
+    "state": "IDLE",
+    "pending": null
+   },
+   "note": null,
+   "sim_time": "14:35:03",
+   "annotated": "outputs/demo/parking/annotated/step01_yes.jpg"
+  },
+  {
+   "step": 2,
+   "restart": true
+  },
+  {
+   "step": 3,
+   "wav": "recall_parking",
+   "transcript": "where did i park my car",
+   "intent": "recall_parking",
+   "entities": {},
+   "tool": "recall_parking",
+   "models_invoked": [],
+   "camera_activated": false,
+   "response": "You parked on basement level two, zone C, near bay 047, at 2:35 PM.",
+   "expected": "You parked on basement level two, zone C, near bay 047, at 2:35 PM.",
+   "response_ok": true,
+   "db_ok": null,
+   "no_camera_ok": true,
+   "passed": true,
+   "compute_ms_to_first_audio": 385.2,
+   "total_ms": 654.3,
+   "stages_ms": {
+    "speech_recognition": 268.75,
+    "agent_decision": 0.28,
+    "sqlite_read": 0.14,
+    "speech_synthesis": 384.98
+   },
+   "asr": {
+    "text": "where did i park my car",
+    "audio_s": 2.179,
+    "processing_ms": 62.08836,
+    "rtf": 0.028493969710876553,
+    "first_partial_ms": 27.653035,
+    "endpoint_ms": 10.636074,
+    "mode": "restricted"
+   },
+   "tts": {
+    "wav_path": "/workspace/b-recall/outputs/demo/parking/wav/turn_001_03_recall_parking.wav",
+    "audio_s": 5.979138321995465,
+    "first_audio_ms": 115.921288,
+    "total_ms": 116.046898,
+    "rtf": 0.01940863244007888,
+    "backend": "piper-onnxruntime-cpu"
+   },
+   "output_wav": "/workspace/b-recall/outputs/demo/parking/wav/turn_001_03_recall_parking.wav",
+   "state": {
+    "state": "IDLE",
+    "pending": null
+   },
+   "note": null,
+   "sim_time": "15:35:03",
+   "annotated": "outputs/demo/parking/annotated/step03_recall_parking.jpg"
+  },
+  {
+   "step": 4,
+   "wav": "verify_parking",
+   "transcript": "is this where i parked",
+   "intent": "verify_parking",
+   "entities": {},
+   "tool": "verify_parking",
+   "models_invoked": [
+    "ocr_det",
+    "ocr_rec"
+   ],
+   "camera_activated": true,
+   "response": "This is C-042. Your saved parking location is C-047.",
+   "expected": "This is C-042. Your saved parking location is C-047.",
+   "response_ok": true,
+   "db_ok": null,
+   "no_camera_ok": null,
+   "passed": true,
+   "compute_ms_to_first_audio": 852.2,
+   "total_ms": 917.4,
+   "stages_ms": {
+    "speech_recognition": 68.72,
+    "agent_decision": 0.04,
+    "sqlite_read": 0.07,
+    "camera_capture": 19.98,
+    "image_acquisition": 1.23,
+    "image_decoding": 18.68,
+    "image_preprocessing": 10.94,
+    "ocr_text_detection": 529.12,
+    "ocr_postprocessing": 8.55,
+    "ocr_text_recognition": 61.14,
+    "speech_synthesis": 139.98
+   },
+   "asr": {
+    "text": "is this where i parked",
+    "audio_s": 1.97,
+    "processing_ms": 64.874394,
+    "rtf": 0.03293116446700508,
+    "first_partial_ms": 25.415413,
+    "endpoint_ms": 15.337358,
+    "mode": "restricted"
+   },
+   "tts": {
+    "wav_path": "/workspace/b-recall/outputs/demo/parking/wav/turn_002_04_verify_parking.wav",
+    "audio_s": 4.841360544217687,
+    "first_audio_ms": 74.883507,
+    "total_ms": 139.557737,
+    "rtf": 0.028826140033442003,
+    "backend": "piper-onnxruntime-cpu"
+   },
+   "output_wav": "/workspace/b-recall/outputs/demo/parking/wav/turn_002_04_verify_parking.wav",
+   "state": {
+    "state": "IDLE",
+    "pending": null
+   },
+   "note": null,
+   "sim_time": "15:36:03",
+   "annotated": "outputs/demo/parking/annotated/step04_verify_parking.jpg"
+  },
+  {
+   "step": 5,
+   "wav": "verify_parking",
+   "transcript": "is this where i parked",
+   "intent": "verify_parking",
+   "entities": {},
+   "tool": "verify_parking",
+   "models_invoked": [
+    "ocr_det",
+    "ocr_rec"
+   ],
+   "camera_activated": true,
+   "response": "Yes. This is C-047, your saved parking location.",
+   "expected": "Yes. This is C-047, your saved parking location.",
+   "response_ok": true,
+   "db_ok": null,
+   "no_camera_ok": null,
+   "passed": true,
+   "compute_ms_to_first_audio": 756.6,
+   "total_ms": 837.4,
+   "stages_ms": {
+    "speech_recognition": 65.25,
+    "agent_decision": 0.04,
+    "sqlite_read": 0.07,
+    "camera_capture": 18.49,
+    "image_acquisition": 1.21,
+    "image_decoding": 17.21,
+    "image_preprocessing": 9.83,
+    "ocr_text_detection": 505.44,
+    "ocr_postprocessing": 12.13,
+    "ocr_text_recognition": 120.13,
+    "speech_synthesis": 105.48
+   },
+   "asr": {
+    "text": "is this where i parked",
+    "audio_s": 1.97,
+    "processing_ms": 61.545433,
+    "rtf": 0.031241336548223354,
+    "first_partial_ms": 22.27688,
+    "endpoint_ms": 15.358215,
+    "mode": "restricted"
+   },
+   "tts": {
+    "wav_path": "/workspace/b-recall/outputs/demo/parking/wav/turn_003_05_verify_parking.wav",
+    "audio_s": 4.179591836734694,
+    "first_audio_ms": 24.73702,
+    "total_ms": 105.068414,
+    "rtf": 0.025138438896484372,
+    "backend": "piper-onnxruntime-cpu"
+   },
+   "output_wav": "/workspace/b-recall/outputs/demo/parking/wav/turn_003_05_verify_parking.wav",
+   "state": {
+    "state": "IDLE",
+    "pending": null
+   },
+   "note": null,
+   "sim_time": "15:37:03",
+   "annotated": "outputs/demo/parking/annotated/step05_verify_parking.jpg"
+  },
+  {
+   "step": 6,
+   "wav": "remember_parking",
+   "transcript": "remember where i parked",
+   "intent": "remember_parking",
+   "entities": {},
+   "tool": "remember_parking",
+   "models_invoked": [
+    "embedder",
+    "ocr_det",
+    "ocr_rec"
+   ],
+   "camera_activated": true,
+   "response": "You parked on basement level one, zone A, near bay 012. This will replace your previous parking location. Should I remember this?",
+   "expected": "You parked on basement level one, zone A, near bay 012. This will replace your previous parking location. Should I remember this?",
+   "response_ok": true,
+   "db_ok": null,
+   "no_camera_ok": null,
+   "passed": true,
+   "compute_ms_to_first_audio": 802.2,
+   "total_ms": 887.7,
+   "stages_ms": {
+    "speech_recognition": 65.64,
+    "agent_decision": 0.04,
+    "camera_capture": 18.97,
+    "image_acquisition": 1.31,
+    "image_decoding": 17.6,
+    "image_preprocessing": 10.51,
+    "ocr_text_detection": 483.48,
+    "ocr_postprocessing": 9.51,
+    "ocr_text_recognition": 108.65,
+    "embedding_extraction": 1.0,
+    "scene_embedding": 9.79,
+    "speech_synthesis": 180.39
+   },
+   "asr": {
+    "text": "remember where i parked",
+    "audio_s": 1.94675,
+    "processing_ms": 61.945151,
+    "rtf": 0.031819777064338,
+    "first_partial_ms": 27.61056,
+    "endpoint_ms": 15.444171,
+    "mode": "restricted"
+   },
+   "tts": {
+    "wav_path": "/workspace/b-recall/outputs/demo/parking/wav/turn_004_06_remember_parking.wav",
+    "audio_s": 7.859954648526077,
+    "first_audio_ms": 94.993341,
+    "total_ms": 179.812608,
+    "rtf": 0.022877054135893648,
+    "backend": "piper-onnxruntime-cpu"
+   },
+   "output_wav": "/workspace/b-recall/outputs/demo/parking/wav/turn_004_06_remember_parking.wav",
+   "state": {
+    "state": "AWAITING_CONFIRMATION",
+    "pending": "remember_parking"
+   },
+   "note": null,
+   "sim_time": "15:38:03",
+   "annotated": "outputs/demo/parking/annotated/step06_remember_parking.jpg"
+  },
+  {
+   "step": 7,
+   "wav": "yes",
+   "transcript": "yes",
+   "intent": "confirm",
+   "entities": {},
+   "tool": "confirm_action",
+   "models_invoked": [],
+   "camera_activated": false,
+   "response": "That request timed out, so I didn't change anything. Please ask again.",
+   "expected": "timed out",
+   "response_ok": true,
+   "db_ok": true,
+   "no_camera_ok": null,
+   "passed": true,
+   "compute_ms_to_first_audio": 106.0,
+   "total_ms": 129.8,
+   "stages_ms": {
+    "speech_recognition": 46.81,
+    "agent_decision": 0.04,
+    "speech_synthesis": 82.27
+   },
+   "asr": {
+    "text": "yes",
+    "audio_s": 1.250125,
+    "processing_ms": 42.943548,
+    "rtf": 0.034351403259674035,
+    "first_partial_ms": 27.413529,
+    "endpoint_ms": 15.462497,
+    "mode": "restricted"
+   },
+   "tts": {
+    "wav_path": "/workspace/b-recall/outputs/demo/parking/wav/turn_005_07_yes.wav",
+    "audio_s": 4.35374149659864,
+    "first_audio_ms": 58.516634,
+    "total_ms": 81.858425,
+    "rtf": 0.018801856992187498,
+    "backend": "piper-onnxruntime-cpu"
+   },
+   "output_wav": "/workspace/b-recall/outputs/demo/parking/wav/turn_005_07_yes.wav",
+   "state": {
+    "state": "IDLE",
+    "pending": null
+   },
+   "note": "confirmation after 12 s > 10 s timeout: memory must not change",
+   "sim_time": "15:38:15",
+   "annotated": "outputs/demo/parking/annotated/step07_yes.jpg"
+  }
+ ]
+}

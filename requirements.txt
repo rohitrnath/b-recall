@@ -1,0 +1,20 @@
+# B Recall - pinned versions actually installed and tested (Python 3.12.16, uv venv)
+numpy==2.5.5
+onnxruntime==1.32.0
+opencv-python-headless==5.1.0.95
+ai-edge-litert==2.4.1
+vosk==0.3.45
+piper-tts==1.9.2
+rapidocr==3.10.1          # only for its model download URLs; OCR pre/post-processing is in b_recall.vision.ocr
+pyclipper==1.4.0          # DB text-detection box unclip
+shapely==2.2.0
+soundfile==0.14.0
+scipy==1.18.1
+psutil==7.2.2
+pyyaml==6.0.5
+pillow==13.0.0
+matplotlib==3.11.2        # charts (scripts/make_charts.py)
+onnx==1.23.2              # parameter / MAC counting (benchmarks/complexity.py)
+tflite==2.18.0            # TFLite flatbuffer inspection (benchmarks/complexity.py)
+pytest==9.2.0
+# optional, live microphone only: sounddevice

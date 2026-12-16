@@ -1,0 +1,77 @@
+# B Recall — offline visual memory agent for smart glasses
+
+B Recall is a fully offline, CPU-only (batch size 1) Python 3.12 agent that lets a wearer of smart glasses
+**remember where they parked**, **remember personal objects and where they were last seen**, and
+**remember and compare product prices** — by voice, with spoken answers, and with explicit confirmation
+before anything is written to memory.
+
+Eventual target device: Lenskart B on Qualcomm Snapdragon AR1 Gen 1. Everything in this repository was
+measured on a desktop x86 CPU; nothing has been run on AR1 hardware (see [docs/AR1_Deployment_Plan.md](docs/AR1_Deployment_Plan.md)).
+
+## Features
+- Voice commands → Vosk speech recognition (restricted command grammar by default) → deterministic intent parser → agent state machine with 10 s confirmation timeout → tools → Piper text-to-speech.
+- Parking: multi-frame PP-OCRv5 reading of floor / zone / bay with consensus, recall without camera, "is this where I parked" verification, replace and clear (both confirmed).
+- Objects: YOLOv8n target selection, MobileNetV3-small 1024-d embeddings, cosine matching with a calibrated threshold, registration, scene scan, recognition, recall, list, last-seen, forget (confirmed).
+- Prices: PP-OCRv5 reading of name / quantity / price / MRP / currency, Decimal comparison, package-size normalisation (per 100 g), ambiguity disclosure for multiple prices.
+- Memory: SQLite (WAL, transactional) + exact NumPy cosine search; embeddings stored with encoder id, version and dimension.
+- Camera is only opened when a tool needs frames; recall commands use no camera and no vision model.
+- Replay (headless) camera and live webcam / push-to-talk modes; HUD overlay, annotated images, demo videos, WAV answers, JSONL execution log.
+- The offline flag blocks socket connections for the process.
+
+## Setup
+~~~bash
+cd b-recall
+uv venv --python 3.12 venv            # or: python3.12 -m venv venv
+uv pip install --python venv/bin/python -r requirements.txt
+venv/bin/python -m b_recall setup     # downloads models, verifies SHA-256 (b_recall/config/models.json)
+venv/bin/python -m b_recall doctor    # checks runtimes, model files, hashes
+~~~
+Weights live in models/ (gitignored, ~187 MB unpacked) and can always be re-downloaded with setup.
+COIL-100 and Wikimedia photos used for generating samples are cached in data_cache/; the generated
+samples themselves (647 images, 325 WAVs, ground truth) are committed under samples/.
+
+## Commands
+~~~bash
+venv/bin/python -m b_recall demo --all --headless --offline
+venv/bin/python -m b_recall demo --scenario parking
+venv/bin/python -m b_recall demo --scenario object_memory
+venv/bin/python -m b_recall demo --scenario price_comparison
+venv/bin/python -m b_recall ask --db outputs/demo/parking/demo.db --text "Where did I park my car?" --offline
+venv/bin/python -m b_recall live --camera 0 --push-to-talk --threads 4
+venv/bin/python -m b_recall benchmark --device cpu --threads 1 --warmup 10 --runs 100
+venv/bin/python -m b_recall benchmark --device cpu --threads 4 --warmup 10 --runs 100
+venv/bin/python -m b_recall calibrate
+venv/bin/python -m b_recall evaluate
+venv/bin/python -m pytest -q
+venv/bin/python scripts/make_tables.py    # regenerates reports/tables.md from reports/raw
+venv/bin/python scripts/make_charts.py    # regenerates reports/charts/*.png from reports/raw
+venv/bin/python scripts/generate_samples.py   # regenerates samples (needs data_cache; --skip-audio keeps audio)
+~~~
+Demo outputs go to outputs/demo/<scenario>/ (result.json, annotated/, wav/, execution_log.jsonl, <scenario>_demo.mp4).
+A copy of the demo outputs is committed in reports/demo_outputs/.
+
+## Results at a glance (desktop x86 CPU, shared VM — see Benchmark_Report for caveats)
+- All three demos pass every turn: parking 7/7, object memory 11/11, price comparison 7/7; 0 incorrect memory updates.
+- pytest: 48/48 passed.
+- End-to-end median (4 threads, end of speech → first playable audio): remember parking 854 ms, verify parking 763 ms, recall parking 166 ms, register object 339 ms, recognize object 172 ms, recall object 188 ms, remember price 349 ms, compare price 324 ms.
+- Peak RAM: 986 MB (benchmark process, 4 threads).
+
+## Documentation
+| Document | Content |
+|---|---|
+| [docs/Architecture.md](docs/Architecture.md) | components, data flow, agent FSM, memory schema (Mermaid) |
+| [docs/Model_Analysis.md](docs/Model_Analysis.md) | models, licences, sizes, formats, precision, AR1 suitability |
+| [docs/Benchmark_Report.md](docs/Benchmark_Report.md) | Tables 1–6, ablations, caveats |
+| [docs/Test_Report.md](docs/Test_Report.md) | test suite and results |
+| [docs/AR1_Deployment_Plan.md](docs/AR1_Deployment_Plan.md) | port to Snapdragon AR1 / HTP |
+| [docs/Reference_Repo_Comparison.md](docs/Reference_Repo_Comparison.md) | comparison with qdrant-glasses (commit a5c0327) |
+| [docs/Demo_Script_90s.md](docs/Demo_Script_90s.md) | 90-second hackathon demo script |
+
+## Known limitations
+- Optional advanced models TinyCLIP and FunctionGemma (spec §10) were **not attempted**.
+- QNN HTP / Adreno GPU / LiteRT GPU backends are declared but not executed (no Qualcomm hardware here); selecting them raises BackendUnavailable and falls back loudly to CPU.
+- Test audio is Piper TTS (clean or with synthetic noise) — optimistic versus real speech through glasses microphones.
+- Parking signs and price labels are synthetic; object samples are COIL-100 photos composited on backgrounds plus 22 Wikimedia photos.
+- Object matching false-rejection is high (31.7% on the test split at the calibrated threshold).
+- Latency was measured on a shared VM with other workloads running (load average 7.8–12.4 at benchmark start).
+- YOLOv8n weights are AGPL-3.0 (Ultralytics); check licensing before commercial use.

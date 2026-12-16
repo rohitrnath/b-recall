@@ -1,0 +1,35 @@
+[
+ {
+  "scenario": "parking",
+  "threads": 4,
+  "asr_mode": "restricted",
+  "restarts": 1,
+  "passed": true,
+  "n_turns": 7,
+  "n_passed": 7,
+  "peak_rss_mb": 794.7,
+  "clock": "SimClock (simulated wall-clock for deterministic timestamps)"
+ },
+ {
+  "scenario": "object_memory",
+  "threads": 4,
+  "asr_mode": "restricted",
+  "restarts": 1,
+  "passed": true,
+  "n_turns": 11,
+  "n_passed": 11,
+  "peak_rss_mb": 794.7,
+  "clock": "SimClock (simulated wall-clock for deterministic timestamps)"
+ },
+ {
+  "scenario": "price_comparison",
+  "threads": 4,
+  "asr_mode": "restricted",
+  "restarts": 1,
+  "passed": true,
+  "n_turns": 7,
+  "n_passed": 7,
+  "peak_rss_mb": 839.9,
+  "clock": "SimClock (simulated wall-clock for deterministic timestamps)"
+ }
+]
