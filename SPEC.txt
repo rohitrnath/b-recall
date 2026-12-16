@@ -1,0 +1,1039 @@
+     1|Build, run, test and CPU-benchmark a complete offline Python application
+     2|called B Recall for an eight-hour smart-glasses hackathon.
+     3|
+     4|Act as a senior AI architect, computer vision engineer and embedded AI
+     5|deployment specialist.
+     6|
+     7|Work directly in the current workspace. Deliver a runnable repository,
+     8|sample media, automated tests and measured results.
+     9|
+    10|Continue through implementation and verification without stopping at
+    11|a plan or pseudocode.
+    12|
+    13|==========================================================
+    14|1. REFERENCE IMPLEMENTATION AND OBJECTIVE
+    15|==========================================================
+    16|
+    17|First review the following GitHub repository:
+    18|
+    19|https://github.com/DenisovAV/qdrant-glasses
+    20|
+    21|Study its README and implementation, particularly:
+    22|
+    23|- YoloQnnDetector
+    24|- PerceptionPipeline
+    25|- Object tracking and deduplication
+    26|- Crop encoders
+    27|- ObjectStore
+    28|- Visual memory management
+    29|- Voice-based search
+    30|- Backend selection and fallback
+    31|- Application state management
+    32|
+    33|Understand its on-device object memory architecture and adapt the
+    34|relevant concepts into an independent Python implementation.
+    35|
+    36|Document the reference repository revision, components reused
+    37|conceptually, architectural improvements and differences.
+    38|
+    39|If repository access fails, document the limitation and continue
+    40|implementing the application independently.
+    41|
+    42|The primary objective is to develop a general-purpose offline visual
+    43|memory agent for smart glasses.
+    44|
+    45|The application should allow users to remember, recognize, verify
+    46|and retrieve information about physical objects, parking locations
+    47|and shopping products using voice commands and visual information.
+    48|
+    49|The eventual deployment target is Lenskart B smart glasses powered
+    50|by Qualcomm Snapdragon AR1 Gen 1.
+    51|
+    52|The initial implementation must run completely on a desktop CPU.
+    53|
+    54|Target environment:
+    55|
+    56|- Python 3.12
+    57|- Linux x86-64
+    58|- Windows support where possible
+    59|- CPU inference
+    60|- Batch size 1
+    61|- No GPU requirements
+    62|- No cloud APIs
+    63|- No external database services
+    64|- No internet dependency during inference
+    65|
+    66|==========================================================
+    67|2. USER STORIES TO IMPLEMENT AND DEMONSTRATE
+    68|==========================================================
+    69|
+    70|USER STORY 1 — PARKING MEMORY
+    71|
+    72|Scenario:
+    73|
+    74|The user parks a car inside an underground shopping mall.
+    75|
+    76|The parking pillar displays:
+    77|
+    78|B2
+    79|ZONE C
+    80|BAY 047
+    81|
+    82|User:
+    83|"Remember where I parked."
+    84|
+    85|Expected behavior:
+    86|
+    87|1. Capture 3–5 images when available.
+    88|2. Perform image quality assessment.
+    89|3. Detect text regions.
+    90|4. Perform OCR.
+    91|5. Extract floor, zone and parking number.
+    92|6. Perform multi-frame consensus.
+    93|7. Optionally extract a scene embedding.
+    94|8. Request user confirmation.
+    95|9. Save the confirmed information locally with a timestamp.
+    96|
+    97|Expected response:
+    98|"You parked on basement level two, zone C, near bay 047.
+    99|Should I remember this?"
+   100|
+   101|After user confirmation, save the parking record.
+   102|
+   103|Restart the application.
+   104|
+   105|User:
+   106|"Where did I park my car?"
+   107|
+   108|Expected response:
+   109|"You parked on basement level two, zone C, near bay 047,
+   110|at 2:35 PM."
+   111|
+   112|The recall operation must work without activating the camera.
+   113|
+   114|Additional test:
+   115|
+   116|The user looks at another pillar displaying C-042.
+   117|
+   118|User:
+   119|"Is this where I parked?"
+   120|
+   121|Expected response:
+   122|"This is C-042. Your saved parking location is C-047."
+   123|
+   124|Test the following conditions:
+   125|
+   126|- Blurred parking signs
+   127|- Different lighting
+   128|- Perspective distortion
+   129|- Leading zeros
+   130|- Ambiguous OCR characters
+   131|- Multiple visible parking numbers
+   132|- Conflicting frame predictions
+   133|- Incorrectly recognized parking numbers
+   134|- Replacing an existing parking record
+   135|- Clearing the current parking session
+   136|
+   137|Treat a pillar number as a landmark when a specific parking bay
+   138|cannot be determined. Never invent indoor navigation directions.
+   139|
+   140|----------------------------------------------------------
+   141|USER STORY 2 — PERSONAL OBJECT MEMORY
+   142|----------------------------------------------------------
+   143|
+   144|Scenario:
+   145|
+   146|The user places a distinctive water bottle on a study desk.
+   147|
+   148|User:
+   149|"Remember my work bottle on my study desk."
+   150|
+   151|Expected behavior:
+   152|
+   153|1. Capture the scene.
+   154|2. Detect candidate objects.
+   155|3. Identify the relevant object.
+   156|4. Crop the object.
+   157|5. Extract visual embeddings.
+   158|6. Store up to three distinct reference embeddings.
+   159|7. Associate the object with its spoken name and location.
+   160|8. Request confirmation before saving.
+   161|
+   162|Later, move the same bottle to a kitchen shelf.
+   163|
+   164|User:
+   165|"Scan the kitchen shelf."
+   166|
+   167|The user has not mentioned the bottle.
+   168|
+   169|The system must recognize the previously registered bottle using
+   170|visual similarity and respond:
+   171|
+   172|"This looks like your work bottle. Should I update its location
+   173|to the kitchen shelf?"
+   174|
+   175|Update the location only after confirmation.
+   176|
+   177|Restart the application.
+   178|
+   179|User:
+   180|"Where did I leave my work bottle?"
+   181|
+   182|Expected response:
+   183|"You last confirmed your work bottle on the kitchen shelf
+   184|at 6:30 PM."
+   185|
+   186|Additional commands:
+   187|
+   188|- Is this my bottle?
+   189|- What objects do you remember?
+   190|- Forget my work bottle.
+   191|- When did you last see my bottle?
+   192|
+   193|Test the following:
+   194|
+   195|- Same object from different viewpoints
+   196|- Same object at different distances
+   197|- Different lighting conditions
+   198|- Similar-looking bottles
+   199|- Unknown objects
+   200|- Multiple registered objects
+   201|- Objects outside COCO classes
+   202|- Rejected location updates
+   203|- Duplicate registrations
+   204|- Persistence after application restart
+   205|- Confirmed memory deletion
+   206|
+   207|----------------------------------------------------------
+   208|USER STORY 3 — PRODUCT PRICE MEMORY
+   209|----------------------------------------------------------
+   210|
+   211|Scenario:
+   212|
+   213|The user is shopping and looks at a product with the following
+   214|price label:
+   215|
+   216|Product: Example Coffee
+   217|Quantity: 500 g
+   218|Price: INR 499
+   219|
+   220|User:
+   221|"Remember the price of this product."
+   222|
+   223|The system must:
+   224|
+   225|1. Detect and crop the relevant product or label.
+   226|2. Extract the product identity and visual embedding.
+   227|3. Extract product name, quantity and price using OCR.
+   228|4. Confirm the information with the user.
+   229|5. Store the observation in the local database.
+   230|
+   231|Later, show the same product and quantity with a price of INR 449.
+   232|
+   233|User:
+   234|"Is this cheaper than last time?"
+   235|
+   236|Expected response:
+   237|"The previous price was 499 rupees. The current price is
+   238|449 rupees. You can save 50 rupees, approximately 10.02 percent."
+   239|
+   240|Use decimal arithmetic for monetary calculations.
+   241|
+   242|Test the following:
+   243|
+   244|- Different product variants
+   245|- Different package sizes
+   246|- Incorrect OCR results
+   247|- Missing prices
+   248|- Multiple prices on the same label
+   249|- MRP and discounted selling price
+   250|- Missing currency information
+   251|- Zero previous price
+   252|- Product without previous history
+   253|
+   254|Never compare unrelated products or incompatible package sizes
+   255|without appropriate normalization and confirmation.
+   256|
+   257|==========================================================
+   258|3. END-TO-END ARCHITECTURE
+   259|==========================================================
+   260|
+   261|Implement a modular architecture consisting of:
+   262|
+   263|1. Input management
+   264|2. Voice processing
+   265|3. Intent recognition
+   266|4. AI agent orchestration
+   267|5. Camera capture
+   268|6. Image preprocessing
+   269|7. Object detection
+   270|8. OCR
+   271|9. Visual embedding extraction
+   272|10. Context-specific information extraction
+   273|11. Similarity search
+   274|12. Persistent memory management
+   275|13. Response generation
+   276|14. Text-to-speech
+   277|15. Performance profiling
+   278|
+   279|Implement the system using separate Python modules and reusable
+   280|classes with well-defined interfaces.
+   281|
+   282|Suggested repository structure:
+   283|
+   284|b_recall/
+   285|    main.py
+   286|    config/
+   287|    agent/
+   288|        orchestrator.py
+   289|        intent_parser.py
+   290|        state_machine.py
+   291|        tools.py
+   292|    audio/
+   293|        speech_recognition.py
+   294|        speech_synthesis.py
+   295|        audio_capture.py
+   296|    vision/
+   297|        camera.py
+   298|        preprocessing.py
+   299|        detector.py
+   300|        embedder.py
+   301|        ocr.py
+   302|        tracker.py
+   303|    memory/
+   304|        database.py
+   305|        vector_store.py
+   306|        retrieval.py
+   307|    skills/
+   308|        parking_memory.py
+   309|        object_memory.py
+   310|        product_memory.py
+   311|    runtime/
+   312|        cpu_backend.py
+   313|        backend_interface.py
+   314|    utils/
+   315|        logger.py
+   316|        profiler.py
+   317|    tests/
+   318|    benchmarks/
+   319|    samples/
+   320|    scripts/
+   321|    reports/
+   322|    docs/
+   323|
+   324|Keep model execution independent of the application logic to
+   325|support future Qualcomm QNN HTP and GPU backends.
+   326|
+   327|==========================================================
+   328|4. MODEL SELECTION
+   329|==========================================================
+   330|
+   331|Use the following models as the initial baseline.
+   332|
+   333|4.1 Speech-to-text
+   334|
+   335|Model:
+   336|vosk-model-small-en-in-0.4
+   337|
+   338|Download:
+   339|https://alphacephei.com/vosk/models/vosk-model-small-en-in-0.4.zip
+   340|
+   341|Requirements:
+   342|
+   343|- Offline speech recognition
+   344|- Read the model's expected sample rate
+   345|- This release uses an 8 kHz feature configuration
+   346|- Resample microphone audio correctly
+   347|- Mono PCM16 audio
+   348|- Push-to-talk support
+   349|- WAV file support
+   350|- Restricted and unrestricted vocabulary modes
+   351|- Compare recognition accuracy and runtime of both modes
+   352|
+   353|4.2 Object detection
+   354|
+   355|Model:
+   356|YOLOv8n ONNX FP32
+   357|
+   358|Download:
+   359|https://huggingface.co/webml/yolov8n/resolve/main/onnx/yolov8n.onnx
+   360|
+   361|Requirements:
+   362|
+   363|- ONNX Runtime CPU Execution Provider
+   364|- Input resolution 640x640
+   365|- Batch size one
+   366|- RGB preprocessing
+   367|- Letterbox resizing
+   368|- Correct normalization
+   369|- NCHW tensor layout
+   370|- Confidence filtering
+   371|- Class-wise NMS
+   372|- Bounding box restoration
+   373|- Object cropping
+   374|
+   375|Inspect the actual tensor shapes and output format before
+   376|implementing postprocessing.
+   377|
+   378|Support guided center cropping when detection fails or the
+   379|object belongs to an unsupported category.
+   380|
+   381|4.3 Visual embedding
+   382|
+   383|Model:
+   384|MobileNetV3 Small Image Embedder
+   385|
+   386|Download:
+   387|https://storage.googleapis.com/mediapipe-models/image_embedder/mobilenet_v3_small/float32/1/mobilenet_v3_small.tflite
+   388|
+   389|Requirements:
+   390|
+   391|- LiteRT or compatible TFLite CPU runtime
+   392|- RGB input
+   393|- 224x224 resolution
+   394|- Float32 input in the expected range
+   395|- 1024-dimensional output for the supplied model
+   396|- L2 normalization
+   397|- Cosine similarity
+   398|- Multiple reference embeddings per object
+   399|
+   400|Implement object matching using:
+   401|
+   402|- Minimum similarity threshold
+   403|- Best versus second-best distinct object similarity margin
+   404|- Image quality checks
+   405|- Multiple-view comparison
+   406|- Unknown object rejection
+   407|
+   408|Calibrate thresholds using separate calibration samples.
+   409|Do not hardcode thresholds as validated accuracy values.
+   410|
+   411|4.4 Text detection
+   412|
+   413|Model:
+   414|PP-OCRv5_mobile_det
+   415|
+   416|4.5 Text recognition
+   417|
+   418|Model:
+   419|en_PP-OCRv5_mobile_rec
+   420|
+   421|Reference:
+   422|https://github.com/PaddlePaddle/PaddleOCR
+   423|
+   424|Requirements:
+   425|
+   426|- CPU execution
+   427|- Local model files
+   428|- Text bounding boxes
+   429|- Text recognition confidence
+   430|- Perspective correction
+   431|- Multi-frame consensus
+   432|- Parking number extraction
+   433|- Product name extraction
+   434|- Price and quantity extraction
+   435|
+   436|Store the original OCR text independently of normalized values.
+   437|
+   438|Handle common OCR ambiguities involving:
+   439|
+   440|- O and 0
+   441|- I and 1
+   442|- B and 8
+   443|- S and 5
+   444|- Missing spaces
+   445|- Hyphens
+   446|- Leading zeros
+   447|
+   448|Use context-sensitive correction and request confirmation when
+   449|the result remains ambiguous.
+   450|
+   451|4.6 Text-to-speech
+   452|
+   453|Model:
+   454|Piper en_US-lessac-medium
+   455|
+   456|Weights:
+   457|https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx
+   458|
+   459|Configuration:
+   460|https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json
+   461|
+   462|Requirements:
+   463|
+   464|- Offline speech synthesis
+   465|- CPU execution
+   466|- Speaker playback
+   467|- WAV output generation
+   468|- Text-only fallback
+   469|- Prevent microphone feedback during playback
+   470|
+   471|==========================================================
+   472|5. AI AGENT AND TOOL EXECUTION
+   473|==========================================================
+   474|
+   475|Initially implement a deterministic agent using an intent parser,
+   476|entity extraction and a finite-state machine.
+   477|
+   478|Do not require an LLM for the baseline.
+   479|
+   480|Implement the following agent tools:
+   481|
+   482|- remember_parking()
+   483|- recall_parking()
+   484|- verify_parking()
+   485|- clear_parking()
+   486|- register_object()
+   487|- recognize_object()
+   488|- update_object_location()
+   489|- recall_object()
+   490|- scan_scene()
+   491|- remember_product_price()
+   492|- compare_product_price()
+   493|- list_memories()
+   494|- forget_memory()
+   495|- confirm_action()
+   496|- cancel_action()
+   497|
+   498|The agent must decide which models are required for each command.
+   499|
+   500|Examples:
+   501|
+   502|"Remember where I parked"
+   503|    Execute OCR and parking information extraction.
+   504|
+   505|"Where did I park?"
+   506|    Execute database retrieval only.
+   507|
+   508|"Remember my wallet"
+   509|    Execute object detection or guided cropping and embedding.
+   510|
+   511|"Scan this shelf"
+   512|    Execute object detection, embedding and similarity search.
+   513|
+   514|"Is this cheaper?"
+   515|    Execute OCR, product identification and price comparison.
+   516|
+   517|Avoid executing every neural network for every command.
+   518|
+   519|Implement confirmation handling with the following rules:
+   520|
+   521|- Bind confirmation to the current pending action.
+   522|- Expire pending actions after 10 seconds.
+   523|- Cancel previous pending actions when a new command arrives.
+   524|- Never modify memory following rejection, timeout or uncertainty.
+   525|
+   526|==========================================================
+   527|6. MEMORY MANAGEMENT
+   528|==========================================================
+   529|
+   530|Use SQLite and NumPy-based vector similarity search.
+   531|
+   532|Do not require an external vector database.
+   533|
+   534|Design a unified schema supporting:
+   535|
+   536|- Object identity
+   537|- Object aliases
+   538|- Reference embeddings
+   539|- Scene embeddings
+   540|- Parking sessions
+   541|- Product information
+   542|- Price history
+   543|- Observation history
+   544|- User confirmations
+   545|- Capture timestamps
+   546|- Confidence scores
+   547|- Encoder model versions
+   548|
+   549|Store embeddings as binary arrays with dimension and dtype
+   550|metadata.
+   551|
+   552|Do not mix embeddings produced by incompatible encoders.
+   553|
+   554|Support:
+   555|
+   556|- Persistent memory
+   557|- Transactional writes
+   558|- Duplicate suppression
+   559|- Latest confirmed observation retrieval
+   560|- Historical memory retrieval
+   561|- Memory deletion
+   562|- Application restart
+   563|- Separate demonstration and user databases
+   564|
+   565|Use capture timestamps when ordering observations.
+   566|
+   567|Avoid saving raw personal images and audio permanently by default.
+   568|
+   569|==========================================================
+   570|7. AUTOMATIC SAMPLE GENERATION AND TESTING
+   571|==========================================================
+   572|
+   573|Create sample inputs automatically.
+   574|
+   575|Do not ask me to manually prepare test data before implementing
+   576|the application.
+   577|
+   578|Generate or obtain appropriately licensed samples for:
+   579|
+   580|Parking:
+   581|- At least 10 different parking signs
+   582|- Multiple floors and zones
+   583|- Different fonts and backgrounds
+   584|- Perspective transformations
+   585|- Blur and brightness variations
+   586|- Similar parking numbers
+   587|- Negative examples
+   588|
+   589|Object memory:
+   590|- Bottles
+   591|- Wallets
+   592|- Bags
+   593|- Cups
+   594|- Mobile phones
+   595|- Similar-looking distractors
+   596|- Different views of the same object
+   597|
+   598|Use distinct real object photographs where available.
+   599|Clearly label synthetic test data.
+   600|
+   601|Shopping:
+   602|- Product labels
+   603|- Different product prices
+   604|- Different quantities
+   605|- Discount labels
+   606|- Multiple product variants
+   607|
+   608|Audio:
+   609|- Generate WAV commands using offline TTS.
+   610|- Generate confirmations and rejection commands.
+   611|- Include different command phrases.
+   612|- Include optional background noise.
+   613|- Include held-out phrases for testing.
+   614|
+   615|Maintain a ground-truth JSON file independently of the inference
+   616|pipeline.
+   617|
+   618|Never use filenames, fixture identifiers, expected transcripts or
+   619|ground-truth labels to generate predictions.
+   620|
+   621|Implement automated tests using pytest.
+   622|
+   623|Provide separate categories for:
+   624|
+   625|1. Unit tests
+   626|2. Integration tests
+   627|3. Real-model inference tests
+   628|4. End-to-end user story tests
+   629|5. Negative tests
+   630|6. Offline execution tests
+   631|7. Performance regression tests
+   632|
+   633|Run all tests.
+   634|
+   635|For every user story, execute the complete pipeline:
+   636|
+   637|WAV input
+   638|→ Speech recognition
+   639|→ Intent recognition
+   640|→ Image or video acquisition
+   641|→ Model inference
+   642|→ Context extraction
+   643|→ Confirmation
+   644|→ Database operation
+   645|→ Response generation
+   646|→ Text-to-speech
+   647|→ Output WAV
+   648|
+   649|Verify the generated response and resulting database state.
+   650|
+   651|Fix failures and rerun the tests.
+   652|
+   653|Clearly distinguish real-model tests from mocked tests and
+   654|synthetic demonstrations.
+   655|
+   656|==========================================================
+   657|8. CPU BENCHMARKING
+   658|==========================================================
+   659|
+   660|Benchmark every model individually and the complete application.
+   661|
+   662|Use:
+   663|
+   664|- time.perf_counter_ns()
+   665|- psutil
+   666|- Process-level memory monitoring
+   667|- Available runtime profiling tools
+   668|
+   669|Record the actual hardware and software environment.
+   670|
+   671|Include:
+   672|
+   673|- CPU model
+   674|- Physical and logical core count
+   675|- Operating system
+   676|- Python version
+   677|- Available RAM
+   678|- Runtime library versions
+   679|- Model version
+   680|- Execution provider
+   681|- Precision
+   682|- Input and output dimensions
+   683|- Thread settings
+   684|
+   685|Benchmark configurations:
+   686|
+   687|Configuration A:
+   688|- CPU
+   689|- One inference thread
+   690|- Batch size one
+   691|
+   692|Configuration B:
+   693|- CPU
+   694|- Four inference threads, if available
+   695|- Batch size one
+   696|
+   697|For vision models:
+   698|
+   699|- 10 warm-up iterations
+   700|- 100 measured iterations
+   701|
+   702|For speech models and complete workflows:
+   703|
+   704|- Appropriate warm-up
+   705|- At least 30 measured iterations
+   706|
+   707|Report the following metrics for every model:
+   708|
+   709|- Model name
+   710|- Architecture
+   711|- Parameter count
+   712|- Parameter-count calculation method
+   713|- Model file size
+   714|- Input shape
+   715|- Output shape
+   716|- Data type
+   717|- FLOPs or MACs where measurable
+   718|- Model initialization time
+   719|- First inference latency
+   720|- Average inference latency
+   721|- Median inference latency
+   722|- P90 latency
+   723|- P95 latency
+   724|- P99 latency
+   725|- Minimum latency
+   726|- Maximum latency
+   727|- Standard deviation
+   728|- Inference throughput
+   729|- CPU utilization
+   730|- Peak RSS memory
+   731|- Incremental memory consumption
+   732|
+   733|For speech recognition and synthesis, additionally calculate:
+   734|
+   735|- Audio duration
+   736|- Processing duration
+   737|- Real-time factor
+   738|- Time to first output
+   739|- Speech endpoint latency where applicable
+   740|
+   741|Profile each processing stage independently:
+   742|
+   743|- Camera or image acquisition
+   744|- Image decoding
+   745|- Image preprocessing
+   746|- Object detection
+   747|- Non-maximum suppression
+   748|- Object cropping
+   749|- Embedding extraction
+   750|- OCR text detection
+   751|- OCR text recognition
+   752|- OCR postprocessing
+   753|- Vector similarity search
+   754|- Agent decision-making
+   755|- SQLite read
+   756|- SQLite write
+   757|- Speech recognition
+   758|- Speech synthesis
+   759|
+   760|Measure full user-story latency separately for:
+   761|
+   762|1. Remember parking
+   763|2. Recall parking
+   764|3. Verify parking
+   765|4. Register object
+   766|5. Recognize object
+   767|6. Recall object
+   768|7. Remember product price
+   769|8. Compare product price
+   770|
+   771|Measure from the end of the voice command to the first playable
+   772|response audio.
+   773|
+   774|Exclude human confirmation waiting time from compute latency
+   775|and report it separately.
+   776|
+   777|Do not calculate complete pipeline latency simply by adding
+   778|individual model benchmarks.
+   779|
+   780|==========================================================
+   781|9. ACCURACY AND ABLATION STUDIES
+   782|==========================================================
+   783|
+   784|Evaluate the following accuracy metrics:
+   785|
+   786|- Speech recognition word error rate
+   787|- Intent classification accuracy
+   788|- Entity extraction accuracy
+   789|- OCR character error rate
+   790|- Exact parking number recognition accuracy
+   791|- Product price extraction accuracy
+   792|- Object recognition accuracy
+   793|- False acceptance rate
+   794|- False rejection rate
+   795|- Incorrect memory update count
+   796|- End-to-end task success rate
+   797|
+   798|Include sample counts for every reported metric.
+   799|
+   800|Perform the following comparative experiments:
+   801|
+   802|Experiment 1:
+   803|Single-frame OCR versus multi-frame OCR.
+   804|
+   805|Experiment 2:
+   806|Guided center cropping versus YOLOv8n-based cropping.
+   807|
+   808|Experiment 3:
+   809|Single reference embedding versus multiple reference embeddings.
+   810|
+   811|Experiment 4:
+   812|Unrestricted speech recognition versus restricted vocabulary.
+   813|
+   814|Experiment 5:
+   815|Single-thread CPU versus four-thread CPU.
+   816|
+   817|Experiment 6:
+   818|Different cosine similarity thresholds.
+   819|
+   820|Experiment 7:
+   821|Different memory database sizes:
+   822|
+   823|- 10 objects
+   824|- 100 objects
+   825|- 1,000 objects
+   826|- 10,000 objects
+   827|
+   828|Use synthetic embeddings for database scalability experiments
+   829|and clearly identify them.
+   830|
+   831|Identify the configuration providing the best balance between
+   832|accuracy, latency and memory consumption.
+   833|
+   834|==========================================================
+   835|10. OPTIONAL ADVANCED MODELS
+   836|==========================================================
+   837|
+   838|Only after completing the baseline pipeline, investigate:
+   839|
+   840|TinyCLIP:
+   841|https://huggingface.co/wkcn/TinyCLIP-ViT-40M-32-Text-19M-LAION400M
+   842|
+   843|Compare its visual recognition and semantic retrieval performance
+   844|against MobileNetV3 Small.
+   845|
+   846|FunctionGemma:
+   847|https://huggingface.co/google/functiongemma-270m-it
+   848|
+   849|Evaluate its suitability for offline agent tool selection and
+   850|natural-language command understanding.
+   851|
+   852|Keep both optional and independent of the baseline execution.
+   853|
+   854|==========================================================
+   855|11. FUTURE QUALCOMM AR1 DEPLOYMENT
+   856|==========================================================
+   857|
+   858|Design an inference backend abstraction supporting future:
+   859|
+   860|- ONNX Runtime CPU
+   861|- LiteRT CPU
+   862|- Qualcomm QNN HTP
+   863|- Adreno GPU
+   864|- LiteRT GPU delegate
+   865|
+   866|Refer to:
+   867|
+   868|https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider.html
+   869|
+   870|For each model, analyze:
+   871|
+   872|- INT8 quantization feasibility
+   873|- FP16 execution feasibility
+   874|- Static versus dynamic input shapes
+   875|- Potential unsupported operators
+   876|- CPU fallback risks
+   877|- Graph partitioning overhead
+   878|- Memory optimization opportunities
+   879|- Expected suitability for HTP and GPU
+   880|
+   881|Keep desktop FP32 model contracts separate from quantized
+   882|QDQ ONNX model contracts.
+   883|
+   884|Inspect the actual graph input types, tensor names, scales and
+   885|zero points before inference.
+   886|
+   887|Do not claim HTP or GPU execution without profiling on the
+   888|corresponding physical hardware.
+   889|
+   890|Clearly distinguish measured desktop results, published reference
+   891|results and unverified AR1 estimates.
+   892|
+   893|==========================================================
+   894|12. DEMONSTRATION AND VISUALIZATION
+   895|==========================================================
+   896|
+   897|Provide a live demonstration interface using OpenCV or a lightweight
+   898|local UI.
+   899|
+   900|Display:
+   901|
+   902|- Camera feed
+   903|- Object bounding boxes
+   904|- OCR bounding boxes
+   905|- Recognized text
+   906|- Current voice command
+   907|- Detected intent
+   908|- Agent state
+   909|- Similarity confidence
+   910|- Retrieved memory
+   911|- Generated response
+   912|- Active execution backend
+   913|- Per-model latency
+   914|- End-to-end latency
+   915|- CPU and memory usage
+   916|
+   917|Allow execution without a webcam or microphone through headless
+   918|replay mode.
+   919|
+   920|Generate annotated output images, sample output videos where
+   921|applicable, output WAV files and an execution log.
+   922|
+   923|Prepare a 90-second hackathon demonstration script covering all
+   924|three user stories.
+   925|
+   926|==========================================================
+   927|13. REQUIRED EXECUTABLE COMMANDS
+   928|==========================================================
+   929|
+   930|Provide working commands equivalent to:
+   931|
+   932|python -m b_recall setup
+   933|
+   934|python -m b_recall doctor
+   935|
+   936|python -m b_recall demo --all --headless --offline
+   937|
+   938|python -m b_recall demo --scenario parking
+   939|
+   940|python -m b_recall demo --scenario object_memory
+   941|
+   942|python -m b_recall demo --scenario price_comparison
+   943|
+   944|python -m b_recall live --camera 0 --push-to-talk
+   945|
+   946|python -m b_recall benchmark --device cpu --threads 1 --warmup 10 --runs 100
+   947|
+   948|python -m b_recall benchmark --device cpu --threads 4 --warmup 10 --runs 100
+   949|
+   950|python -m pytest -q
+   951|
+   952|Automatically download model checkpoints during explicit setup,
+   953|verify their integrity, cache them locally and disable runtime
+   954|telemetry.
+   955|
+   956|Verify that normal inference works without network connectivity.
+   957|
+   958|==========================================================
+   959|14. FINAL DELIVERABLES
+   960|==========================================================
+   961|
+   962|Generate the following deliverables:
+   963|
+   964|1. Complete working Python source code
+   965|2. requirements.txt with compatible pinned versions
+   966|3. Configuration files
+   967|4. Automatic model downloader
+   968|5. Model manifest with URLs, versions, licenses and SHA-256 hashes
+   969|6. Sample images, videos and audio
+   970|7. Ground-truth test data
+   971|8. Automated test suite
+   972|9. CPU benchmarking scripts
+   973|10. README.md with setup and execution instructions
+   974|11. Architecture.md with Mermaid diagrams
+   975|12. Model_Analysis.md
+   976|13. Benchmark_Report.md
+   977|14. Test_Report.md
+   978|15. AR1_Deployment_Plan.md
+   979|16. Raw benchmark results in CSV and JSON
+   980|17. Performance comparison charts
+   981|18. Annotated demonstration outputs
+   982|19. Hackathon demonstration script
+   983|20. Complete repository ZIP excluding private data and large weights
+   984|
+   985|The final benchmark report must contain:
+   986|
+   987|Table 1 — Model parameters and computational complexity.
+   988|Table 2 — Individual model runtime and memory consumption.
+   989|Table 3 — End-to-end latency for each user story.
+   990|Table 4 — Accuracy and functional test results.
+   991|Table 5 — Ablation experiment results.
+   992|Table 6 — CPU, GPU and HTP deployment recommendations.
+   993|
+   994|==========================================================
+   995|15. EXECUTION INSTRUCTIONS
+   996|==========================================================
+   997|
+   998|Start implementing immediately.
+   999|
+  1000|Prioritize a working CPU-based end-to-end pipeline.
+  1001|
+  1002|Use the available execution environment to install dependencies,
+  1003|download accessible model checkpoints, generate samples, execute
+  1004|tests and collect genuine benchmark measurements.
+  1005|
+  1006|Do not stop after generating source code.
+  1007|
+  1008|Run the application and verify its functionality.
+  1009|
+  1010|If a dependency fails, investigate and use a compatible alternative.
+  1011|
+  1012|If a model cannot be downloaded, continue implementing and testing
+  1013|the remaining independent components.
+  1014|
+  1015|Do not fabricate benchmark results, model parameters, accuracy
+  1016|numbers or hardware performance.
+  1017|
+  1018|Clearly identify unavailable measurements and failed tests.
+  1019|
+  1020|Do not silently replace real inference with mocked predictions.
+  1021|
+  1022|Continue until the implementation, testing, benchmarking and
+  1023|documentation are complete to the extent supported by the
+  1024|available environment.
+  1025|
+  1026|Finally, provide a concise summary of:
+  1027|
+  1028|- Successfully implemented features
+  1029|- User stories demonstrated
+  1030|- Models successfully executed
+  1031|- Total model storage
+  1032|- Peak runtime RAM
+  1033|- CPU latency of each model
+  1034|- End-to-end response time
+  1035|- Accuracy and test results
+  1036|- Performance bottlenecks
+  1037|- Recommended optimizations
+  1038|- Remaining limitations
+  1039|- Readiness for Qualcomm Snapdragon AR1 deployment

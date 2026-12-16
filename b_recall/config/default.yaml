@@ -1,0 +1,67 @@
+# B Recall default configuration. Paths are relative to the repository root.
+paths:
+  models_dir: models
+  data_dir: data
+  outputs_dir: outputs
+  user_db: data/user.db
+  demo_db: data/demo.db
+  calibration: b_recall/config/calibration.json
+
+runtime:
+  device: cpu
+  intra_op_threads: 4      # overridden by --threads
+  inter_op_threads: 1
+  preferred_backends: [onnxruntime-cpu, litert-cpu]   # future: qnn-htp, adreno-gpu, litert-gpu
+
+asr:
+  model: vosk-model-small-en-in-0.4
+  mode: restricted          # restricted | unrestricted
+  # sample rate is read from the model's conf/mfcc.conf at load time (8000 Hz for this release)
+
+tts:
+  voice: en_US-lessac-medium
+  enabled: true
+  mute_mic_during_playback: true
+
+detector:
+  model: yolov8n.onnx
+  input_size: 640
+  conf_threshold: 0.25
+  iou_threshold: 0.45
+  max_detections: 50
+  ignore_classes: [person, dining table, chair, bed, couch, tv, laptop, keyboard, refrigerator, oven, sink, toilet]
+
+embedder:
+  model: mobilenet_v3_small.tflite
+  input_size: 224
+  max_references: 3
+  distinct_reference_max_cos: 0.97   # a new reference must be less similar than this to existing ones
+  # match thresholds are read from calibration.json (produced by scripts/calibrate.py);
+  # the values below are only fallbacks if calibration has not been run.
+  fallback_min_similarity: 0.80
+  fallback_margin: 0.04
+
+ocr:
+  det_model: ch_PP-OCRv5_det_mobile.onnx
+  rec_model: en_PP-OCRv5_rec_mobile.onnx
+  det_limit_side: 960
+  det_thresh: 0.3
+  box_thresh: 0.5
+  unclip_ratio: 1.6
+  rec_height: 48
+  min_rec_confidence: 0.5
+
+quality:
+  min_sharpness: 60.0       # variance of Laplacian on 640px-wide grey image
+  min_brightness: 40
+  max_brightness: 225
+
+agent:
+  confirmation_timeout_s: 10
+  parking_frames: 5
+  object_frames: 3
+  consensus_min_agreement: 0.5
+
+privacy:
+  save_raw_images: false
+  save_raw_audio: false
