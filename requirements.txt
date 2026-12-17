@@ -28,3 +28,7 @@ diskcache==5.6.3
 pycocotools==2.0.11      # COCO mAP for the detector comparison (b_recall/benchmarks/detectors.py)
 pyarrow==26.0.1           # reads the COCO val parquet shard
 # detector export only (venv-export): ultralytics 8.4.244 (AGPL-3.0); torchvision removed there because the PyPI wheel did not match torch 2.16 CPU
+# optional Qwen3-VL backend (perception.mode: qwen|hybrid): no extra Python packages (stdlib HTTP client to a
+#   127.0.0.1 llama-server). Native binary: llama.cpp b13401 (e9be3d8f) built by scripts/build_llama_cpp.sh
+#   (CPU, GGML_NATIVE=ON, LLAMA_CURL=OFF, LLAMA_OPENSSL=OFF); GGUFs via: python -m b_recall setup --backend qwen
+#   parameter counting in the comparison report reads GGUF tensors with gguf-py from that llama.cpp checkout.

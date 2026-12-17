@@ -56,6 +56,19 @@ venv/bin/python scripts/generate_samples.py   # regenerates samples (needs data_
 Demo outputs go to outputs/demo/<scenario>/ (result.json, annotated/, wav/, execution_log.jsonl, <scenario>_demo.mp4).
 A copy of the demo outputs is committed in reports/demo_outputs/.
 
+## Optional Qwen3-VL perception backend (experiment)
+~~~bash
+bash scripts/build_llama_cpp.sh                       # pinned llama.cpp b13401, CPU only, no curl/ssl
+venv/bin/python -m b_recall setup --backend all       # + Qwen3-VL-4B Q4_K_M + mmproj F16, SHA-256 + licence check
+venv/bin/python -m b_recall doctor --backend all      # hashes, pinned version, CPU-only placement
+venv/bin/python -m b_recall demo --all --headless --offline --backend qwen     # or: hybrid
+venv/bin/python -m b_recall compare --backends baseline,qwen,hybrid --device cpu --threads 1,4 --warmup 10 --runs 100 --workflow-runs 30 --seed 42 --offline
+venv/bin/python -m b_recall compare --run-id <run_id> --report-only            # rebuild report.md from raw rows
+~~~
+perception.mode: baseline (default) | qwen (Qwen3-VL for labels and objects; OCR/YOLO/MobileNet calls raise RoutingViolation) |
+hybrid (Qwen3-VL for parking/price labels, YOLOv8n + MobileNetV3 for objects). Results and recommendations:
+[docs/Qwen_Comparison.md](docs/Qwen_Comparison.md); raw data under results/qwen_comparison/<run_id>/.
+
 ## Results at a glance (desktop x86 CPU, shared VM — see Benchmark_Report for caveats)
 - All three demos pass every turn: parking 7/7, object memory 11/11, price comparison 7/7; 0 incorrect memory updates.
 - pytest: 62/62 passed (48 baseline + 5 TinyCLIP / FunctionGemma + 9 alternative-detector tests).
@@ -66,6 +79,7 @@ A copy of the demo outputs is committed in reports/demo_outputs/.
 | Document | Content |
 |---|---|
 | [docs/Architecture.md](docs/Architecture.md) | components, data flow, agent FSM, memory schema (Mermaid) |
+| [docs/Qwen_Comparison.md](docs/Qwen_Comparison.md) | Qwen3-VL-4B (llama.cpp CPU) vs baseline vs hybrid: accuracy, routing, state transitions, latency, RAM, recommendation per story |
 | [docs/Detector_Comparison.md](docs/Detector_Comparison.md) | YOLOv8n vs YOLO11n, YOLO26n/s, D-FINE-N, RT-DETRv2-S, RT-DETR-L: COCO subset, own-sample recall, downstream accuracy, latency, AR1 notes |
 | [docs/Model_Comparison.md](docs/Model_Comparison.md) | TinyCLIP vs MobileNetV3-small and FunctionGemma vs rules: accuracy, latency, size, RAM, AR1 recommendation |
 | [docs/Model_Analysis.md](docs/Model_Analysis.md) | models, licences, sizes, formats, precision, AR1 suitability |

@@ -117,7 +117,8 @@ erDiagram
 
 ## 7. Privacy and offline behaviour
 - The camera is opened only for tools that need frames; recall turns report camera_activated = false and models_invoked = [].
-- No cloud APIs, no external database, no network at inference; --offline replaces socket connect with a failing guard.
+- No cloud APIs, no external database, no network at inference; --offline replaces socket connect with a guard that allows loopback only (127.0.0.0/8, ::1, Unix sockets) so the optional 127.0.0.1-bound llama-server works, and fails every other connection (tests/test_qwen.py::test_offline_blocks_external_but_allows_loopback).
+- Qwen mode keeps reference images of personal objects in process memory only (qwen.keep_reference_images: memory); after a restart the user is asked to show the object again. Text inside images is treated as untrusted data: Qwen output is parsed against a strict JSON schema and can never call a tool.
 - Runtime telemetry of the inference libraries is disabled at package import.
 
 ## 8. Backend abstraction
@@ -130,3 +131,34 @@ flowchart TB
     BI -. future .-> ADR[Adreno GPU via ORT QNN EP<br/>not executed]
     BI -. future .-> LG[LiteRT GPU delegate<br/>not executed]
 ~~~
+
+## 9. Perception modes (perception.mode: baseline | qwen | hybrid)
+Experimental comparison of one local vision-language model, Qwen3-VL-4B-Instruct (Q4_K_M GGUF + F16 mmproj,
+llama.cpp b13401, CPU only), against the specialised baseline. Results: docs/Qwen_Comparison.md.
+
+| tool group | baseline | hybrid | qwen |
+|---|---|---|---|
+| parking sign, price label | PP-OCRv5 det+rec, rule extraction | Qwen3-VL (parking-v1 / product-v1 prompts) | Qwen3-VL |
+| object register / scan / recognize | YOLOv8n + MobileNetV3-small cosine | YOLOv8n + MobileNetV3-small cosine | Qwen3-VL anonymous-ID selection (object-match-v1) |
+| recall / list / forget | no model | no model | no model |
+
+~~~mermaid
+flowchart LR
+    T[Agent tool] --> MH[ModelHub<br/>perception.mode]
+    MH -->|baseline| B[OCR / YOLOv8n / MobileNetV3]
+    MH -->|hybrid: labels| QW
+    MH -->|hybrid: objects| B
+    MH -->|qwen: everything| QW[QwenPerception]
+    MH -. qwen: detector/embedder/ocr .-> RV[RoutingViolation<br/>recorded in hub.blocked]
+    QW --> LS[llama-server child process<br/>127.0.0.1, -ngl 0, lazy start, SIGTERM on close]
+    LS --> V[strict JSON schema<br/>grammar-constrained decode]
+    V --> EV[evidence check against Qwen's own transcription<br/>leading zeros kept as printed]
+    EV -->|ok| SK[same skills as baseline<br/>parking consensus / Decimal price compare]
+    EV -->|invalid, truncated, timeout, conflict| NC[NeedsClarification<br/>speak, write nothing]
+    SK --> FSM[confirmation FSM -> SQLite]
+~~~
+
+- Shared with the baseline: OpenCV frame-quality check, frame freshness check (quality.max_frame_age_s), parking multi-frame consensus, Decimal price arithmetic, confirmation FSM, SQLite repository.
+- Qwen parking reads up to qwen.parking_max_frames frames in quality order and stops when two agree; frames that disagree with no two in agreement raise NeedsClarification.
+- Object matching sends every enrolled object as a 3-view candidate sheet under a random anonymous ID (seeded by qwen.seed and the scene pixels); the output enum contains only those IDs; names are resolved after selection, so the model never sees a name.
+- Decoding is deterministic: temperature 0, top-k 1, seed 42, no prompt cache; prompts are versioned (b_recall/vlm/prompts.py) and frozen for the reported run.
