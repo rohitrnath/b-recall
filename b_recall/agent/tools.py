@@ -39,9 +39,13 @@ TOOL_MODELS = {
     "cancel_action": [],
 }
 NEEDS_CAMERA = {k for k, v in TOOL_MODELS.items() if v}
-PERCEPTION_MODES = ("baseline", "qwen", "hybrid", "lfm", "lfm-hybrid")
+PERCEPTION_MODES = ("baseline", "qwen", "hybrid", "lfm", "lfm-hybrid", "lfm-router")
 # VLM settings section per mode; full-VLM modes also select objects with the VLM (no YOLO / MobileNet / OCR)
-VLM_SECTION = {"qwen": "qwen", "hybrid": "qwen", "lfm": "lfm", "lfm-hybrid": "lfm"}
+VLM_SECTION = {"qwen": "qwen", "hybrid": "qwen", "lfm": "lfm", "lfm-hybrid": "lfm", "lfm-router": "lfm"}
+# lfm-router (design variant): parking = baseline OCR, shopping labels = LFM3-VL transcription + rules parser,
+# objects = baseline embeddings
+OCR_PARKING_MODES = {"lfm-router"}
+PARKING_TOOLS = {"remember_parking", "verify_parking"}
 FULL_VLM_MODES = {"qwen", "lfm"}
 VLM_TAG = {"qwen": "qwen3vl", "lfm": "lfm3vl"}
 LABEL_TOOLS = {"remember_parking", "verify_parking", "remember_product_price", "compare_product_price"}
@@ -53,6 +57,8 @@ def tool_models(tool: str, mode: str = "baseline") -> list[str]:
     """Models a tool may run in a perception mode (documentation + routing tests)."""
     base = TOOL_MODELS.get(tool, [])
     if mode == "baseline" or not base:
+        return base
+    if mode in OCR_PARKING_MODES and tool in PARKING_TOOLS:
         return base
     tag = VLM_TAG[VLM_SECTION[mode]]
     full = mode in FULL_VLM_MODES
@@ -161,6 +167,7 @@ class AgentTools:
         self.last_visual: dict = {}     # for visualisation / debugging
         self.mode = hub.mode
         self.labels_qwen = self.mode in VLM_SECTION
+        self.parking_qwen = self.labels_qwen and self.mode not in OCR_PARKING_MODES
         self.objects_qwen = self.mode in FULL_VLM_MODES
         sec = VLM_SECTION.get(self.mode, "qwen")
         self.qwen_max_frames = int(settings.get(f"{sec}.parking_max_frames") or 3)
@@ -246,7 +253,7 @@ class AgentTools:
         frames = self._capture(n)
         if not frames:
             return None, []
-        if self.labels_qwen:
+        if self.parking_qwen:
             return self._read_parking_qwen(frames)
         res = self._ocr_frames(frames)
         with self.prof.stage("ocr_postprocessing"):

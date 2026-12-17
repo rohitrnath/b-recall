@@ -186,7 +186,7 @@ class QwenPerception:
         self.parking_prompt = PARKING_PROMPTS[q.get("parking_prompt") or "parking-v1"]
         # label_parser: "vlm" (default: fields from the model's JSON) | "rules" (design variant: the model only
         # transcribes sign_lines / label_lines; the baseline's deterministic text parsers extract the fields)
-        self.label_parser = q.get("label_parser") or "vlm"
+        self.label_parser = q.get("label_parser") or             ("rules" if settings.get("perception.mode") == "lfm-router" else "vlm")
         self.calls: list[dict] = []          # every request with timings, validity and raw text
 
     # ------------------------------------------------------------ plumbing

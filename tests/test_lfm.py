@@ -201,3 +201,32 @@ def test_lfm_rules_parser_injection_lines_are_data(tmp_path):
         assert snapshot(a.repo) == before and a.repo.active_parking() is None
     finally:
         a.close()
+
+
+# ------------------------------------------------------------------ design variant: lfm-router (MOCKED VLM)
+def test_router_routing_table():
+    assert set(tool_models("remember_parking", "lfm-router")) == set(tool_models("remember_parking"))
+    assert tool_models("remember_product_price", "lfm-router") == ["lfm3vl"]
+    assert set(tool_models("recognize_object", "lfm-router")) == {"detector", "embedder"}
+    from b_recall.vlm.qwen_perception import LfmPerception as L
+    assert L(load_settings({"perception": {"mode": "lfm-router"}}), 1).label_parser == "rules"
+    assert L(load_settings({"perception": {"mode": "lfm"}}), 1).label_parser == "vlm"
+
+
+@needs_models
+def test_router_parking_uses_ocr_and_shopping_uses_lfm_rules(tmp_path):
+    no_price = json.dumps({"label_lines": ["Example Coffee", "500 g", "INR 499"], "product": "Example",
+                           "variant": None, "pack_value": 500, "pack_unit": "g", "currency": "INR", "mrp": None,
+                           "offer_price": None, "other_prices": []})
+    a = Agent(tmp_path / "rt.db", {"perception": {"mode": "lfm-router"}})
+    q = fake_lfm(a.o.s, {"parking": VLMError("server", "must not be called"), "product": no_price})
+    q.label_parser = "rules"
+    a.o.hub._m["qwen"] = q
+    try:
+        r = a.say("remember where i parked", parking_frames("p01_b2_c_047/normal"))
+        assert "047" in r.response and "lfm3vl" not in r.models_invoked and q.server.requests == []
+        a.say("yes")
+        r = a.say("remember this price", product_frames("pr01_coffee_500_499"))
+        assert "499" in r.response and r.models_invoked == ["lfm3vl"]
+    finally:
+        a.close()

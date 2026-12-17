@@ -229,6 +229,10 @@ def build(a) -> str:
         if tr:
             objs = {k: v for k, v in vr.items() if k[0] == "objects"}
             comp[f"{vlm} transcribe->rules (labels re-parsed; objects as {vlm})"] = {**tr, **objs}
+            base = pipes["baseline"][0] if vlm == "qwen" else (lb or pipes["baseline"][0])
+            bobj = {k: v for k, v in base.items() if k[0] == "objects"}
+            comp[f"{vlm}-hybrid transcribe->rules (labels re-parsed; objects baseline)"] = {**tr, **bobj}
+            comp[f"cascade[{vlm} transcribe->rules]: labels on doubt, objects baseline"] = {**cascade_labels(base, tr), **bobj}
     S = {k: summarize(v[0]) for k, v in pipes.items() if v[0]}
     S.update({k: summarize(v) for k, v in comp.items() if v})
 
@@ -272,7 +276,9 @@ def build(a) -> str:
     w("| pipeline | transitions passed | workflow threads | replays | vision turn end-of-speech -> first audio p50 / p90 | "
       "replays passed | peak RSS python / VLM server MB |")
     w("|---|---|---|---|---|---|---|")
-    for b, run in (("baseline", qrun), ("qwen", qrun), ("hybrid", qrun), ("baseline", lrun), ("lfm", lrun), ("lfm-hybrid", lrun)):
+    vruns = [(spec.split("=", 1)[0].split(":")[0], Path(spec.split("=", 1)[1])) for spec in (a.variant or [])]
+    for b, run in [("baseline", qrun), ("qwen", qrun), ("hybrid", qrun), ("baseline", lrun), ("lfm", lrun),
+                   ("lfm-hybrid", lrun)] + vruns:
         tp = transitions(run, b)
         for t, d in workflow(run, b).items():
             if not d["n"]:

@@ -200,7 +200,8 @@ def run_scenario(name: str, threads: int = 4, out_root: Path | None = None, tts:
                                                                    "qwen": "llama.cpp CPU (Qwen3-VL-4B Q4_K_M)",
                                                                    "hybrid": "llama.cpp CPU labels + litert/onnxruntime objects",
                                                                    "lfm": "llama.cpp CPU (LFM3-VL-2B Q4_K_M)",
-                                                                   "lfm-hybrid": "llama.cpp CPU LFM3-VL labels + litert/onnxruntime objects"}[backend],
+                                                                   "lfm-hybrid": "llama.cpp CPU LFM3-VL labels + litert/onnxruntime objects",
+                                                                   "lfm-router": "OCR parking + llama.cpp CPU LFM3-VL shopping labels (rules parser) + litert/onnxruntime objects"}[backend],
                           "similarity": sim, "memory": mem, "response": tr.response,
                           "stages": tr.stages_ms, "e2e": tr.compute_ms, "cpu": cpu, "rss": rss_mb()})
         ip = out / "annotated" / f"step{i:02d}_{st['wav']}.jpg"

@@ -27,7 +27,7 @@ from b_recall.config import REPO_ROOT, load_settings
 RESULTS = REPO_ROOT / "results" / "qwen_comparison"
 LFM_RESULTS = REPO_ROOT / "results" / "lfm_comparison"   # runs that include lfm / lfm-hybrid
 FULL_VLM = {"qwen": ("qwen", "qwen3vl"), "lfm": ("lfm", "lfm3vl")}           # backend -> (settings section, tag)
-NO_OWN_MODEL = {"hybrid", "lfm-hybrid"}   # VLM labels + baseline object models: timed via the full-VLM backend
+NO_OWN_MODEL = {"hybrid", "lfm-hybrid", "lfm-router"}   # VLM labels + baseline object models: timed via the full-VLM backend
 GT_PATH = REPO_ROOT / "samples" / "ground_truth.json"
 EXTRA_PATH = REPO_ROOT / "samples" / "qwen_extra_cases.json"
 
