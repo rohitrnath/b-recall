@@ -1,6 +1,4 @@
 venv/
-models/
-data_cache/
 outputs/
 __pycache__/
 *.pyc
@@ -16,3 +14,11 @@ venv*/
 results/qwen_comparison/smoke*/
 results/qwen_comparison/*/logs/
 models/qwen3vl/
+# models/ and data_cache/ are committed (owner request); exceptions:
+# Qwen GGUFs + llama.cpp binaries -> GitHub Release models-v1
+models/qwen3vl/
+models/detectors/rtdetr-l.onnx
+models/functiongemma/*.gguf
+data_cache/coil-100.zip
+data_cache/coco/val0.parquet
+outputs/

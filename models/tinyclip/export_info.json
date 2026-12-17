@@ -1,0 +1,8 @@
+{
+ "source": "wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M",
+ "parity_max_abs_diff_vision": 1.7881393432617188e-07,
+ "parity_max_abs_diff_text": 2.384185791015625e-07,
+ "torch": "2.16.0+cpu",
+ "vision_params": 8276992,
+ "text_params": 15169024
+}

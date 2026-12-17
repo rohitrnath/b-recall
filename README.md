@@ -98,3 +98,29 @@ hybrid (Qwen3-VL for parking/price labels, YOLOv8n + MobileNetV3 for objects). R
 - Object matching false-rejection is high (31.7% on the test split at the calibrated threshold).
 - Latency was measured on a shared VM with other workloads running (load average 7.8–12.4 at benchmark start).
 - YOLOv8n weights are AGPL-3.0 (Ultralytics); check licensing before commercial use.
+
+## Models and datasets in this repository
+Baseline and optional models (`models/`) and the source datasets (`data_cache/`: COIL-100 images, Wikimedia Commons photos, COCO val500 subset) are committed.
+Files above GitHub's 100 MB limit are release assets on the `models-v1` release of this private repository, together with the optional Qwen3-VL backend:
+
+| release asset | install to | SHA-256 |
+|---|---|---|
+| Qwen3VL-4B-Instruct-Q4_K_M.gguf.part00 + .part01 (split; rejoin below) | models/qwen3vl/Qwen3VL-4B-Instruct-Q4_K_M.gguf | rejoined: 66358cb18bb6b3b1b6675aa412c7a88ef01d228f481184d13668e5201c730a0a |
+| mmproj-Qwen3VL-4B-Instruct-F16.gguf | models/qwen3vl/ | 256f3a43bd4205ffef48d6b92715e1e70b5b0e9aef06522584967513a9985331 |
+| llamacpp-b13401-cpu-x86_64-linux.tar.gz (llama-server, llama-mtmd-cli) | extract in models/ | 1fad77c0b350458cf1d1f66910c0e4bd2f65f36d07275c8da6d324c8a30b7e7c |
+| rtdetr-l.onnx | models/detectors/ | d848b6b8984bf37ab0d507652d78747d6d8935651f473c7778f356e1a9cfe711 |
+| functiongemma-270m-it-q8_0.gguf | models/functiongemma/ | 83940d4dd9676710856f43523bed096164a595a96f6b34771610a03937de5270 |
+| coil-100.zip (extracted images are committed) | data_cache/ | fcb4b8b01c0778f416d8d7a09f45082c4f7075cc74743dcddd5c44307bd4afe7 |
+| val0.parquet | data_cache/coco/ | dc7a465827eab75e825eb38c9993e6b04fcf918fc2f034504d5760aedfa71d7c |
+| b-recall-visual-eval.zip | reports/visual_eval/ | a6ed86505d320722ddf31418ba1dff7abf70239b17ff4c7159a6fb198648203d |
+
+~~~bash
+gh release download models-v1 -R rohitrnath/b-recall -D release_assets      # needs gh auth (private repo)
+cat release_assets/Qwen3VL-4B-Instruct-Q4_K_M.gguf.part* > models/qwen3vl/Qwen3VL-4B-Instruct-Q4_K_M.gguf
+sha256sum models/qwen3vl/Qwen3VL-4B-Instruct-Q4_K_M.gguf                     # must match the table
+tar -xzf release_assets/llamacpp-b13401-cpu-x86_64-linux.tar.gz -C models/
+venv/bin/python -m b_recall setup --backend qwen   # does the above automatically via gh, falls back to Hugging Face (GGUFs) / local build (llama.cpp)
+~~~
+The Q4_K_M file is 2,497,281,664 bytes, above the 2 GB release-asset limit, hence the two parts (split -b 1900M).
+The llama.cpp binaries are x86-64 Linux (glibc); on other platforms run scripts/build_llama_cpp.sh.
+Databases (*.db), outputs/ and virtualenvs are not committed.

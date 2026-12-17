@@ -40,6 +40,47 @@ def _download(url: str, dst: Path, retries: int = 3) -> None:
     raise RuntimeError(f"could not download {url}")
 
 
+RELEASE_REPO = "rohitrnath/b-recall"      # private: release assets need an authenticated gh
+RELEASE_TAG = "models-v1"
+
+
+def _gh_release_download(assets: list[str], dst_dir: Path) -> bool:
+    """Download release assets with the authenticated GitHub CLI. Returns False if gh is missing/unauthenticated."""
+    import subprocess
+
+    if not shutil.which("gh"):
+        return False
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    cmd = ["gh", "release", "download", RELEASE_TAG, "-R", RELEASE_REPO, "--clobber", "-D", str(dst_dir)]
+    for a in assets:
+        cmd += ["-p", a]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        print(f"  gh release download failed: {r.stderr.strip()[:200]}")
+        return False
+    return True
+
+
+def fetch_release_file(rel: dict, dst: Path) -> bool:
+    """Try the GitHub release (models-v1). rel = {"asset": name} or {"parts": [names]} (split file, rejoined with cat)."""
+    parts = rel.get("parts") or [rel["asset"]]
+    tmpdir = dst.parent / ".release_dl"
+    if not _gh_release_download(parts, tmpdir):
+        return False
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dst.with_suffix(dst.suffix + ".part")
+    with tmp.open("wb") as out:
+        for part in parts:
+            src = tmpdir / part
+            if not src.exists():
+                return False
+            with src.open("rb") as f:
+                shutil.copyfileobj(f, out, 1 << 20)
+    tmp.replace(dst)
+    shutil.rmtree(tmpdir, ignore_errors=True)
+    return True
+
+
 def fetch(entry: dict, dest_dir: Path, keep_archives: Path | None = None) -> dict:
     f = dest_dir / entry["file"]
     if entry.get("extract_to") and (dest_dir / entry["extract_to"]).exists() and not f.exists():
@@ -47,13 +88,26 @@ def fetch(entry: dict, dest_dir: Path, keep_archives: Path | None = None) -> dic
     if f.exists() and sha256(f) == entry["sha256"]:
         status = "cached+verified"
     else:
-        print(f"  downloading {entry['name']} ...")
-        _download(entry["url"], f)
-        got = sha256(f)
+        got = None
+        if entry.get("release") and fetch_release_file(entry["release"], f):
+            got = sha256(f)
+            if got != entry["sha256"]:
+                print(f"  release asset for {entry['name']} has wrong SHA-256; falling back")
+                f.unlink()
+                got = None
+            else:
+                status = "downloaded from release+verified"
+        if got is None and entry.get("url"):
+            print(f"  downloading {entry['name']} ...")
+            _download(entry["url"], f)
+            got = sha256(f)
+        if got is None:
+            raise RuntimeError(f"{entry['name']}: not available (release download failed and no upstream URL)")
         if got != entry["sha256"]:
             f.unlink()
             raise RuntimeError(f"SHA-256 mismatch for {entry['name']}: {got}")
-        status = "downloaded+verified"
+        if status != "downloaded from release+verified":
+            status = "downloaded+verified"
     if entry.get("extract_to"):
         with zipfile.ZipFile(f) as z:
             z.extractall(dest_dir)
@@ -106,6 +160,18 @@ def run_setup_qwen() -> list[dict]:
         d.mkdir(parents=True, exist_ok=True)
         out.append(fetch(m, d))
     binary = s.models_dir / s.get("qwen.server_binary")
+    rt = man.get("qwen_runtime", {})
+    if not binary.exists() and rt.get("release"):
+        tarball = s.models_dir / "qwen3vl" / rt["release"]["asset"]
+        if fetch_release_file(rt["release"], tarball) and sha256(tarball) == rt["release"]["sha256"]:
+            import tarfile
+
+            with tarfile.open(tarball) as t:
+                t.extractall(s.models_dir, filter="data")
+            tarball.unlink()
+            out.append({"name": "llama.cpp llama-server", "status": "downloaded from release+verified"})
+        elif tarball.exists():
+            tarball.unlink()
     if binary.exists():
         out.append({"name": "llama.cpp llama-server", "status": "present"})
     else:
