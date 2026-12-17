@@ -28,12 +28,11 @@ def img(p):
 
 
 class ObjectModels:
-    def __init__(self, threads=4, encoder="mobilenet_v3_small"):
-        from b_recall.vision.detector import YoloV8Detector
+    def __init__(self, threads=4, encoder="mobilenet_v3_small", detector=None):
+        from b_recall.vision.detector import make_detector
         from b_recall.vision.embedder import MobileNetV3Embedder, TinyClipEmbedder
 
-        self.det = YoloV8Detector(S.models_dir / S.get("detector.model"), threads=threads,
-                                  conf=S.get("detector.conf_threshold"), iou_thr=S.get("detector.iou_threshold"))
+        self.det = make_detector(S, threads=threads, name=detector)
         self.encoder = encoder
         if encoder == "tinyclip":
             self.emb = TinyClipEmbedder(S.models_dir / S.get("tinyclip.vision_model"), threads=threads)

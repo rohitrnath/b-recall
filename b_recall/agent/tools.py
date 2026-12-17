@@ -61,11 +61,9 @@ class ModelHub:
             return self._m[name]
         t0 = time.perf_counter_ns()
         if name == "detector":
-            from b_recall.vision.detector import YoloV8Detector
+            from b_recall.vision.detector import make_detector
 
-            m = YoloV8Detector(self._path(self.s.get("detector.model")), threads=self.threads,
-                               conf=self.s.get("detector.conf_threshold"), iou_thr=self.s.get("detector.iou_threshold"),
-                               max_det=self.s.get("detector.max_detections"), profiler=self.profiler)
+            m = make_detector(self.s, threads=self.threads, profiler=self.profiler)
         elif name == "embedder":
             from b_recall.vision.embedder import make_embedder
 

@@ -20,6 +20,14 @@ def _vision_setup(name, threads):
     from b_recall.benchmarks.common import REPO_ROOT, S, gt
 
     g = gt()
+    if name.startswith("det:"):
+        from b_recall.vision.detector import make_detector
+
+        t0 = time.perf_counter_ns()
+        m = make_detector(S, threads=threads, name=name[4:])
+        init = (time.perf_counter_ns() - t0) / 1e6
+        x, _, _ = m.preprocess(cv2.imread(str(REPO_ROOT / g["objects"]["story"]["scan_shelf"])))
+        return m.backend, init, (lambda: m.infer(x)), list(x.shape), "float32"
     if name == "yolov8n":
         from b_recall.vision.detector import YoloV8Detector
 

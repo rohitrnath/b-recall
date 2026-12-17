@@ -82,6 +82,25 @@ def complexity_alt():
     return rows
 
 
+def complexity_det():
+    from b_recall.benchmarks.complexity import onnx_complexity
+    from b_recall.vision.detector import DETECTORS
+
+    rows = {}
+    for n, (rel, kind) in DETECTORS.items():
+        p = S.models_dir / rel
+        if not p.exists():
+            rows[n] = {"error": "weights missing"}
+            continue
+        import onnx
+
+        inp = onnx.load(str(p), load_external_data=False).graph.input[0].name
+        c = onnx_complexity(p, {inp: [1, 3, 640, 640]})
+        c["gflops"] = round(2 * c["macs"] / 1e9, 2) if c.get("macs") else None
+        rows[n] = {"kind": kind, "file_bytes": p.stat().st_size, "file_mb": round(p.stat().st_size / 1e6, 2), **c}
+    return rows
+
+
 def run_model(name, threads, warmup, runs):
     cmd = [sys.executable, "-m", "b_recall.benchmarks.model_bench", "--model", name, "--threads", str(threads),
            "--warmup", str(warmup), "--runs", str(runs)]
@@ -205,6 +224,28 @@ def run_benchmarks(device="cpu", threads=1, warmup=10, runs=100, e2e_runs=30, on
         save(f"bench_alt_t{threads}.json", res)
         if threads == 1 or not (RAW / "complexity_alt.json").exists():
             save("complexity_alt.json", complexity_alt())
+    if "det" in todo:      # alternative detectors (docs/Detector_Comparison.md), isolated subprocess each
+        from b_recall.benchmarks.detectors import ALL
+        from b_recall.vision.detector import DETECTORS
+
+        res = []
+        for n in ALL:
+            if not (S.models_dir / DETECTORS[n][0]).exists():
+                res.append({"model": "det:" + n, "error": "weights missing"})
+                continue
+            r_ = run_model("det:" + n, threads, warmup, runs)
+            res.append(r_)
+            print(f"  {n:<12s} " + (f"ERROR {r_['error'][-300:]}" if "error" in r_ else
+                  f"mean {r_['mean_ms']:.2f} ms  p95 {r_['p95_ms']:.2f}  +RSS {r_['incremental_mb']:.0f} MB  peak {r_['peak_rss_mb']:.0f} MB"), flush=True)
+        save(f"bench_det_t{threads}.json", res)
+        if threads == 1 or not (RAW / "complexity_det.json").exists():
+            save("complexity_det.json", complexity_det())
+    if "e2e_det" in todo:
+        from b_recall.benchmarks.detectors import ALL
+
+        stories = ["register_object", "recognize_object", "verify_parking"]
+        out = {n: run_e2e(threads, e2e_runs, overrides={"detector": {"type": n}}, only_stories=stories) for n in ALL}
+        save(f"bench_e2e_det_t{threads}.json", out)
     if "e2e_alt" in todo:
         obj = ["register_object", "recognize_object", "recall_object"]
         out = {"tinyclip": run_e2e(threads, e2e_runs, overrides={"embedder": {"type": "tinyclip"}}, only_stories=obj),

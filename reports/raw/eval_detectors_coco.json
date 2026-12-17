@@ -1,0 +1,114 @@
+{
+ "yolov8n": {
+  "coco": {
+   "images": 500,
+   "annotations": 3591,
+   "mAP50_95": 0.39462654919714996,
+   "mAP50": 0.5447164821931942,
+   "mAP75": 0.43258653842038347,
+   "mAP_small": 0.21091663204671987,
+   "mAP_medium": 0.4352073092932533,
+   "mAP_large": 0.5312799869694989,
+   "AR100": 0.5901775199411511,
+   "detect_ms_mean_incl_pre_post": 35.21550960402237,
+   "threads": 4,
+   "summary": "Loading and preparing results...\nDONE (t=0.16s)\ncreating index...\nindex created!\nRunning per image evaluation...\nEvaluate annotation type *bbox*\nDONE (t=2.61s).\nAccumulating evaluation results...\nDONE (t=0.67s).\n Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.395\n Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.545\n Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.433\n Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.211\n Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.435\n Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.531\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.328\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.545\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.590\n Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.353\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.649\n Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.722\n"
+  }
+ },
+ "yolo11n": {
+  "coco": {
+   "images": 500,
+   "annotations": 3591,
+   "mAP50_95": 0.41793103808085186,
+   "mAP50": 0.5674602443618321,
+   "mAP75": 0.4625789091329307,
+   "mAP_small": 0.2187296709886715,
+   "mAP_medium": 0.45880648494953713,
+   "mAP_large": 0.5730637232788287,
+   "AR100": 0.5819824984390992,
+   "detect_ms_mean_incl_pre_post": 33.420749180011626,
+   "threads": 4,
+   "summary": "Loading and preparing results...\nDONE (t=0.18s)\ncreating index...\nindex created!\nRunning per image evaluation...\nEvaluate annotation type *bbox*\nDONE (t=2.43s).\nAccumulating evaluation results...\nDONE (t=0.60s).\n Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.418\n Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.567\n Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.463\n Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.219\n Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.459\n Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.573\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.331\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.542\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.582\n Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.359\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.637\n Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.727\n"
+  }
+ },
+ "yolo26n": {
+  "coco": {
+   "images": 500,
+   "annotations": 3591,
+   "mAP50_95": 0.44312671936218667,
+   "mAP50": 0.6048033758182288,
+   "mAP75": 0.4767196902814525,
+   "mAP_small": 0.2251243052797102,
+   "mAP_medium": 0.49599342648259365,
+   "mAP_large": 0.5917437387569292,
+   "AR100": 0.6436823119504235,
+   "detect_ms_mean_incl_pre_post": 21.338510399960796,
+   "threads": 4,
+   "summary": "Loading and preparing results...\nDONE (t=0.16s)\ncreating index...\nindex created!\nRunning per image evaluation...\nEvaluate annotation type *bbox*\nDONE (t=2.80s).\nAccumulating evaluation results...\nDONE (t=0.68s).\n Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.443\n Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.605\n Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.477\n Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.225\n Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.496\n Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.592\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.356\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.588\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.644\n Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.402\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.705\n Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.788\n"
+  }
+ },
+ "yolo26s": {
+  "coco": {
+   "images": 500,
+   "annotations": 3591,
+   "mAP50_95": 0.5000395408148478,
+   "mAP50": 0.6658302546869115,
+   "mAP75": 0.5526507164168764,
+   "mAP_small": 0.33148765469270064,
+   "mAP_medium": 0.5538636070772518,
+   "mAP_large": 0.6350104715249543,
+   "AR100": 0.7082740499909363,
+   "detect_ms_mean_incl_pre_post": 53.52366481807621,
+   "threads": 4,
+   "summary": "Loading and preparing results...\nDONE (t=0.15s)\ncreating index...\nindex created!\nRunning per image evaluation...\nEvaluate annotation type *bbox*\nDONE (t=2.58s).\nAccumulating evaluation results...\nDONE (t=0.63s).\n Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.500\n Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.666\n Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.553\n Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.331\n Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.554\n Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.635\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.381\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.658\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.708\n Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.524\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.758\n Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.821\n"
+  }
+ },
+ "dfine-n": {
+  "coco": {
+   "images": 500,
+   "annotations": 3591,
+   "mAP50_95": 0.45061688359759894,
+   "mAP50": 0.6170824483450275,
+   "mAP75": 0.48461333446661836,
+   "mAP_small": 0.2530593755822615,
+   "mAP_medium": 0.5005831240569234,
+   "mAP_large": 0.5994412660051325,
+   "AR100": 0.647732115673352,
+   "detect_ms_mean_incl_pre_post": 50.30594630004998,
+   "threads": 4,
+   "summary": "Loading and preparing results...\nDONE (t=0.24s)\ncreating index...\nindex created!\nRunning per image evaluation...\nEvaluate annotation type *bbox*\nDONE (t=3.82s).\nAccumulating evaluation results...\nDONE (t=1.14s).\n Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.451\n Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.617\n Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.485\n Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.253\n Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.501\n Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.599\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.360\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.592\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.648\n Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.424\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.702\n Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.833\n"
+  }
+ },
+ "rtdetrv2-s": {
+  "coco": {
+   "images": 500,
+   "annotations": 3591,
+   "mAP50_95": 0.5005292877133347,
+   "mAP50": 0.6643779605291897,
+   "mAP75": 0.5429290207897288,
+   "mAP_small": 0.3314247019476286,
+   "mAP_medium": 0.5270216917147971,
+   "mAP_large": 0.6458385905959788,
+   "AR100": 0.7231374980104781,
+   "detect_ms_mean_incl_pre_post": 130.37064016004297,
+   "threads": 4,
+   "summary": "Loading and preparing results...\nDONE (t=0.47s)\ncreating index...\nindex created!\nRunning per image evaluation...\nEvaluate annotation type *bbox*\nDONE (t=4.23s).\nAccumulating evaluation results...\nDONE (t=1.23s).\n Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.501\n Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.664\n Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.543\n Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.331\n Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.527\n Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.646\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.388\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.669\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.723\n Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.551\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.748\n Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.837\n"
+  }
+ },
+ "rtdetr-l": {
+  "coco": {
+   "images": 500,
+   "annotations": 3591,
+   "mAP50_95": 0.5513622682152616,
+   "mAP50": 0.728197874224652,
+   "mAP75": 0.6013624844870822,
+   "mAP_small": 0.3945573102053977,
+   "mAP_medium": 0.5823075156791875,
+   "mAP_large": 0.7023295456455111,
+   "AR100": 0.736003719399814,
+   "detect_ms_mean_incl_pre_post": 233.7449197379974,
+   "threads": 4,
+   "summary": "Loading and preparing results...\nDONE (t=0.40s)\ncreating index...\nindex created!\nRunning per image evaluation...\nEvaluate annotation type *bbox*\nDONE (t=4.40s).\nAccumulating evaluation results...\nDONE (t=1.20s).\n Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.551\n Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.728\n Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.601\n Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.395\n Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.582\n Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.702\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.413\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.689\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.736\n Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.583\n Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.760\n Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.868\n"
+  }
+ }
+}
