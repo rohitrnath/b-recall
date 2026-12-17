@@ -74,3 +74,24 @@ agent:
 privacy:
   save_raw_images: false
   save_raw_audio: false
+
+perception:
+  mode: baseline            # baseline (default) | qwen | hybrid  (docs/Qwen_Comparison.md)
+  # baseline: PP-OCRv5 labels + YOLOv8n/guided-crop + MobileNetV3 objects (unchanged)
+  # qwen:     Qwen3-VL reads labels and selects objects; YOLO / MobileNet / OCR are blocked
+  # hybrid:   Qwen3-VL reads labels; objects use the original calibrated embedding pipeline
+
+qwen:                       # optional; python -m b_recall setup --backend qwen
+  model: qwen3vl/Qwen3VL-4B-Instruct-Q4_K_M.gguf
+  mmproj: qwen3vl/mmproj-Qwen3VL-4B-Instruct-F16.gguf
+  server_binary: qwen3vl/bin/llama-server      # llama.cpp b13401 (commit e9be3d8), CPU build
+  context: 4096
+  seed: 42
+  request_timeout_s: 120
+  startup_timeout_s: 180
+  label_max_side: 896       # parking / product frames are downscaled to this longest side before encoding
+  scene_max_side: 896       # object scene
+  ref_tile_w: 224           # enrolment views are tiled per candidate at this size
+  ref_tile_h: 126
+  parking_max_frames: 3     # frames read in OpenCV-quality order; stop early when 2 agree
+  keep_reference_images: memory   # memory (default; lost on restart -> re-enrolment) - never written to disk

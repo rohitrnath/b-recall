@@ -175,8 +175,9 @@ def run_scenario(name: str, threads: int = 4, out_root: Path | None = None, tts:
         sim = "-"
         ex = tr.extra
         if "matches" in ex and ex["matches"]:
-            sim = ", ".join(f"{m['name']}={m['score']:.3f}" for m in ex["matches"])
-        elif "score" in ex:
+            sim = ", ".join(f"{m['name']}={m['score']:.3f}" if m.get("score") is not None
+                            else f"{m['name']} (qwen3vl selection)" for m in ex["matches"])
+        elif ex.get("score") is not None:
             sim = f"{ex['score']:.3f} ({ex.get('decision')})"
         mem = json.dumps(orch.db.counts())
         panel = hud(img, {"transcript": tr.transcript, "intent": tr.intent, "state": tr.state["state"],

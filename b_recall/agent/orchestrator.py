@@ -9,7 +9,7 @@ from pathlib import Path
 
 from b_recall.agent import intent_parser
 from b_recall.agent.state_machine import AgentStateMachine, State
-from b_recall.agent.tools import TOOL_MODELS, AgentTools, ModelHub
+from b_recall.agent.tools import TOOL_MODELS, AgentTools, ModelHub, NeedsClarification
 from b_recall.config import load_settings
 from b_recall.memory.database import Database
 from b_recall.memory.retrieval import MemoryRepository
@@ -103,6 +103,8 @@ class Orchestrator:
         return self._tts
 
     def close(self):
+        """Application shutdown: closes SQLite and unloads Qwen (stops the llama-server child)."""
+        self.hub.close()
         self.db.close()
 
     # ------------------------------------------------------------------
@@ -134,7 +136,10 @@ class Orchestrator:
             "forget_memory": lambda: t.forget_memory(e.get("object")),
         }
         if n in table:
-            return n, table[n]()
+            try:
+                return n, table[n]()
+            except NeedsClarification as e:      # invalid / timed-out / conflicting perception: no write
+                return n, {"response": e.message, "clarification": True, "clarification_reason": e.detail}
         return None, {"response": "Sorry, I didn't understand. You can ask me to remember where you parked, "
                                   "remember an object, or remember a price."}
 
@@ -144,6 +149,7 @@ class Orchestrator:
         self.turn_no += 1
         cam0 = getattr(self.camera, "activations", 0)
         self.hub.invoked = set()
+        self.tools.turn_qwen_calls = []
         with self.prof.stage("agent_decision"):
             it = self.parser.parse(text)
             if getattr(it, "rule", "").find("functiongemma") >= 0:
@@ -170,7 +176,9 @@ class Orchestrator:
         tr = TurnResult(text, it.name, it.entities, tool, response, sorted(self.hub.invoked),
                         getattr(self.camera, "activations", 0) > cam0, self.fsm.snapshot(), stages,
                         (first_audio_ns - t0) / 1e6, (t_end - t0) / 1e6, asr_info, tts_info, out_wav,
-                        {k: v for k, v in res.items() if k != "response"} | ({"note": note} if note else {}))
+                        {k: v for k, v in res.items() if k != "response"} | ({"note": note} if note else {})
+                        | {"perception_mode": self.hub.mode}
+                        | ({"qwen_calls": self.tools.turn_qwen_calls} if self.tools.turn_qwen_calls else {}))
         self.events.write("turn", **{k: v for k, v in tr.to_dict().items() if k != "extra"},
                           extra=json.loads(json.dumps(tr.extra, default=str)))
         return tr
