@@ -1,0 +1,48 @@
+{
+ "run_id": "lfm_router_20261217",
+ "jobs": [
+  {
+   "phase": "accuracy",
+   "backend": "lfm-router",
+   "threads": 4
+  },
+  {
+   "phase": "transitions",
+   "backend": "lfm-router",
+   "threads": 4
+  },
+  {
+   "phase": "workflow",
+   "backend": "lfm-router",
+   "threads": 4,
+   "reps": 5
+  },
+  {
+   "phase": "workflow",
+   "backend": "lfm-router",
+   "threads": 1,
+   "reps": 5
+  }
+ ],
+ "argv": [
+  "/workspace/b-recall-lfm/b_recall/__main__.py",
+  "compare",
+  "--backends",
+  "lfm-router",
+  "--device",
+  "cpu",
+  "--threads",
+  "1,4",
+  "--seed",
+  "42",
+  "--offline",
+  "--workflow-runs",
+  "5",
+  "--qwen-workflow-runs",
+  "5",
+  "--qwen-workflow-runs-t1",
+  "5",
+  "--run-id",
+  "lfm_router_20261217"
+ ]
+}

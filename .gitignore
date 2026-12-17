@@ -22,3 +22,7 @@ models/functiongemma/*.gguf
 data_cache/coil-100.zip
 data_cache/coco/val0.parquet
 outputs/
+# LFM3-VL GGUFs (>100 MB) -> GitHub Release assets, like the Qwen GGUFs
+models/lfm_vl
+results/lfm_comparison/smoke*/
+results/lfm_comparison/*/logs/

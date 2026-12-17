@@ -90,13 +90,16 @@ class LlamaServer:
 
     def __init__(self, binary: Path, model: Path, mmproj: Path, threads: int, ctx: int = 4096,
                  log_path: Path | None = None, startup_timeout_s: float = 180.0, seed: int = 42,
-                 image_max_tokens: int | None = None, extra_args: list[str] | None = None):
+                 image_max_tokens: int | None = None, extra_args: list[str] | None = None,
+                 request_extra: dict | None = None):
         self.binary, self.model, self.mmproj = Path(binary), Path(model), Path(mmproj)
         self.threads, self.ctx, self.seed = int(threads), int(ctx), int(seed)
         self.log_path = Path(log_path) if log_path else None
         self.startup_timeout_s = startup_timeout_s
         self.image_max_tokens = image_max_tokens
         self.extra_args = extra_args or []
+        # extra per-request fields (e.g. LFM3-VL: chat_template_kwargs.enable_thinking=false); None for qwen
+        self.request_extra = dict(request_extra or {})
         self.proc: subprocess.Popen | None = None
         self.port: int | None = None
         self.load_ms: float | None = None
@@ -234,6 +237,9 @@ class LlamaServer:
                 "temperature": 0.0, "top_k": 1, "top_p": 1.0, "min_p": 0.0, "repeat_penalty": 1.0,
                 "seed": self.seed, "max_tokens": int(max_tokens), "n_predict": int(max_tokens),
                 "cache_prompt": False, "stream": True, "timings_per_token": False}
+        for k, v in self.request_extra.items():
+            if k not in body and k not in ("messages", "response_format", "tools", "tool_choice"):
+                body[k] = v
         if schema is not None:
             body["response_format"] = {"type": "json_schema", "json_schema": {"name": "out", "strict": True,
                                                                              "schema": schema}}

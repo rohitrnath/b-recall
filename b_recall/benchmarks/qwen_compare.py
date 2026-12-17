@@ -25,6 +25,9 @@ from pathlib import Path
 from b_recall.config import REPO_ROOT, load_settings
 
 RESULTS = REPO_ROOT / "results" / "qwen_comparison"
+LFM_RESULTS = REPO_ROOT / "results" / "lfm_comparison"   # runs that include lfm / lfm-hybrid
+FULL_VLM = {"qwen": ("qwen", "qwen3vl"), "lfm": ("lfm", "lfm3vl")}           # backend -> (settings section, tag)
+NO_OWN_MODEL = {"hybrid", "lfm-hybrid", "lfm-router"}   # VLM labels + baseline object models: timed via the full-VLM backend
 GT_PATH = REPO_ROOT / "samples" / "ground_truth.json"
 EXTRA_PATH = REPO_ROOT / "samples" / "qwen_extra_cases.json"
 
@@ -136,12 +139,31 @@ def qwen_summary(calls: list[dict]) -> list[dict]:
     return [{k: c.get(k) for k in keep} for c in calls]
 
 
+def bench_overrides() -> dict:
+    """Design experiments only: BRC_OVERRIDES='{"lfm": {"label_max_side": 512}}' (recorded in environment.json)."""
+    return json.loads(os.environ.get("BRC_OVERRIDES") or "{}")
+
+
+def bench_stories() -> set:
+    return set((os.environ.get("BRC_STORIES") or "parking,products,objects").split(","))
+
+
+def _deep(s, ov: dict):
+    if ov:
+        from b_recall.config.settings import _deep_update
+
+        _deep_update(s.raw, ov)
+    return s
+
+
 def make_agent(backend: str, threads: int, db: Path, log_dir: Path):
     from b_recall.agent.orchestrator import Orchestrator
     from b_recall.agent.state_machine import SimClock
     from b_recall.vision.camera import ReplayCamera
 
-    s = load_settings({"perception": {"mode": backend}, "qwen": {"log_dir": str(log_dir)}})
+    s = load_settings({"perception": {"mode": backend}, "qwen": {"log_dir": str(log_dir)},
+                       "lfm": {"log_dir": str(log_dir)}})
+    _deep(s, bench_overrides())
     clock = SimClock(1_800_000_000.0)
     cam = ReplayCamera([], clock=clock)
     o = Orchestrator(s, db, cam, clock, threads=threads, tts=False)
@@ -178,6 +200,8 @@ def worker_accuracy(a, out: Path):
     cases += [("parking", e["id"], e, True, True) for e in X.get("parking", [])]
     cases += [("products", e["id"], e, e.get("synthetic", True), False) for e in G["products"]]
     cases += [("products", e["id"], e, True, True) for e in X.get("products", [])]
+    stories = bench_stories()
+    cases = [c for c in cases if c[0] in stories]
     lim = int(os.environ.get("BRC_SMOKE_LIMIT", "0"))
     if lim:   # smoke test only: first N cases per story
         cases = [c for st in ("parking", "products") for c in [x for x in cases if x[0] == st][:lim]]
@@ -212,7 +236,8 @@ def worker_accuracy(a, out: Path):
                           "threads": a.threads, "story": story, "case_id": cid, **qwen_summary([c])[0]})
         print(f"[{a.backend}] {story} {cid}: {ms:.0f} ms clar={clar}", flush=True)
     # ---------------- objects
-    _accuracy_objects(a, o, preds, trials)
+    if "objects" in stories:
+        _accuracy_objects(a, o, preds, trials)
     o.close()
     shutil.rmtree(tmp, ignore_errors=True)
 
@@ -253,7 +278,7 @@ def _accuracy_objects(a, o, preds, trials):
         todo = todo[:lim]
     if not todo:
         return
-    if a.backend == "qwen":
+    if a.backend in FULL_VLM:
         from b_recall.vlm.qwen_perception import reference_crop
 
         q = o.hub.get("qwen")
@@ -268,14 +293,14 @@ def _accuracy_objects(a, o, preds, trials):
             row = {"key": key, "phase": "accuracy", "backend": a.backend, "threads": a.threads, "story": "objects",
                    "case_id": f"{c['set']}|{c['id']}", "set": c["set"], "condition": c["condition"],
                    "truth": c["truth"], "pred": pred, "selected": sel, "clarification": sel is None,
-                   "clarification_reason": rec.get("error"), "latency_ms": ms, "models_invoked": ["qwen3vl"],
+                   "clarification_reason": rec.get("error"), "latency_ms": ms, "models_invoked": [FULL_VLM[a.backend][1]],
                    "blocked_models": list(o.hub.blocked), "synthetic": c["synthetic"], "added_case": False,
                    "tuned": is_tuned("objects", c["id"], c["path"], c["coil"]),
                    "n_candidates": len(galimg[c["gallery"]]), "qwen_calls": qwen_summary([rec])}
             preds.write(row)
             trials.write({"key": f"{key}|call0", "phase": "qwen_call", "context": "accuracy", "backend": a.backend,
                           "threads": a.threads, "story": "objects", "case_id": row["case_id"], **qwen_summary([rec])[0]})
-            print(f"[qwen] objects {c['id']}: truth={c['truth']} sel={sel} {ms:.0f} ms", flush=True)
+            print(f"[{a.backend}] objects {c['id']}: truth={c['truth']} sel={sel} {ms:.0f} ms", flush=True)
         return
     # baseline + hybrid: the original pipeline (YOLOv8n crop or guided centre crop, MobileNetV3, calibrated decide)
     from b_recall.benchmarks.common import ObjectModels, owner_scores
@@ -550,14 +575,18 @@ def worker_standalone(a, out: Path):
         series("yolov8n", lambda: {"n_dets": len(det.detect(img["object_query"]))}, a.warmup, a.runs)
         series("mobilenet_v3_small", lambda: emb.embed(crop) is None and None, a.warmup, a.runs)
         return
-    # qwen prompts
-    from b_recall.vlm.qwen_perception import QwenPerception, reference_crop
+    # VLM prompts (qwen or lfm)
+    from b_recall.vlm.qwen_perception import perception_class, reference_crop
 
-    q = QwenPerception(load_settings({"qwen": {"log_dir": str(out / "logs")}}), a.threads)
-    if f"{key0}|qwen3vl|load" not in sink.done:
+    sec, tag = FULL_VLM[a.backend]
+    q = perception_class(sec)(load_settings({sec: {"log_dir": str(out / "logs")}}), a.threads)
+    if bench_overrides():
+        q = perception_class(sec)(_deep(load_settings({sec: {"log_dir": str(out / "logs")}}), bench_overrides()),
+                                  a.threads)
+    if f"{key0}|{tag}|load" not in sink.done:
         load = q.server.start()
-        sink.write({"key": f"{key0}|qwen3vl|load", "phase": "model_call", "backend": a.backend, "threads": a.threads,
-                    "model": "qwen3vl", "kind": "load", "ms": load, "placement": q.server.placement,
+        sink.write({"key": f"{key0}|{tag}|load", "phase": "model_call", "backend": a.backend, "threads": a.threads,
+                    "model": tag, "kind": "load", "ms": load, "placement": q.server.placement,
                     "note": "llama-server spawn -> /health OK (mmap; OS page cache may be warm)"})
     g = gt()["objects"]
     gal = {int(k): [reference_crop(cv2.imread(str(REPO_ROOT / p))) for p in v] for k, v in g["test_gallery"].items()}
@@ -568,11 +597,11 @@ def worker_standalone(a, out: Path):
             return {"qwen": qwen_summary([rec])[0]}
         return run
 
-    series("qwen3vl:parking-v1", call(lambda: q.read_parking_frame(img["parking_frame"])), a.warmup, a.runs)
-    series("qwen3vl:product-v1", call(lambda: q.read_product(img["product_frame"])), a.warmup, a.runs)
-    series("qwen3vl:object-match-v1", call(lambda: q.match_objects(img["object_query"], gal)), a.warmup, a.runs)
-    sink.write({"key": f"{key0}|qwen3vl|server_peak|{time.time():.0f}", "phase": "model_mem", "backend": a.backend,
-                "threads": a.threads, "model": "qwen3vl", "peak_rss_mb_server": q.server.hwm_mb(),
+    series(f"{tag}:parking-v1", call(lambda: q.read_parking_frame(img["parking_frame"])), a.warmup, a.runs)
+    series(f"{tag}:product-v1", call(lambda: q.read_product(img["product_frame"])), a.warmup, a.runs)
+    series(f"{tag}:object-match-v1", call(lambda: q.match_objects(img["object_query"], gal)), a.warmup, a.runs)
+    sink.write({"key": f"{key0}|{tag}|server_peak|{time.time():.0f}", "phase": "model_mem", "backend": a.backend,
+                "threads": a.threads, "model": tag, "peak_rss_mb_server": q.server.hwm_mb(),
                 "peak_rss_mb_python": vm_hwm_mb()})
     q.close()
 
@@ -632,11 +661,28 @@ def environment(out: Path, args) -> dict:
                     "parking_max_frames": s.get("qwen.parking_max_frames"),
                     "decoding": "temperature 0, top_k 1, seed 42, cache_prompt=false, --cache-ram 0, 1 slot",
                     "gpu_offload": "-ngl 0 --no-mmproj-offload"},
+           "lfm": _lfm_env(s, md) if any(b.strip().startswith("lfm") for b in args.backends.split(",")) else None,
            "baseline_precision": "YOLOv8n FP32 ONNX, MobileNetV3-Small FP32 TFLite, PP-OCRv5 mobile det/rec FP32 ONNX",
            "source_frames": {"parking_and_products": "1280x720 JPEG", "objects": "1280x720 JPEG"},
-           "args": vars(args)}
+           "args": vars(args), "bench_overrides": bench_overrides(), "bench_stories": sorted(bench_stories())}
     (out / "environment.json").write_text(json.dumps(env, indent=1, default=str))
     return env
+
+
+def _lfm_env(s, md) -> dict:
+    from b_recall.setup_models import sha256
+
+    files = {}
+    for k in ("model", "mmproj"):
+        p = md / s.get(f"lfm.{k}")
+        files[p.name] = {"bytes": p.stat().st_size if p.exists() else None, "sha256": sha256(p) if p.exists() else None}
+    return {"repo": "LiquidAI/LFM3-VL-2B-GGUF", "revision": s.get("lfm.revision"), "license": "LFM Open License v1.0 (lfm1.0)",
+            "files": files, "precision": "LLM Q4_K_M, mmproj F16", "context": s.get("lfm.context"),
+            "prompts": "same frozen v1 prompts/schemas as qwen (untuned)",
+            "label_max_side": s.get("lfm.label_max_side"), "scene_max_side": s.get("lfm.scene_max_side"),
+            "image_max_tokens": s.get("lfm.image_max_tokens"), "parking_max_frames": s.get("lfm.parking_max_frames"),
+            "decoding": "temperature 0, top_k 1, seed 42 (greedy; model card suggests temp 0.1 - greedy kept for parity)",
+            "gpu_offload": "-ngl 0 --no-mmproj-offload", "runtime": "same llama.cpp b13401 CPU llama-server as qwen"}
 
 
 # ======================================================================= parent
@@ -658,7 +704,7 @@ def plan_jobs(a) -> list[dict]:
             if reps:
                 jobs.append({"phase": "workflow", "backend": b, "threads": t, "reps": reps})
         for b in backends:
-            if b == "hybrid":
+            if b in NO_OWN_MODEL:
                 continue              # hybrid has no model of its own (Qwen prompts + baseline object models)
             runs = a.runs if b == "baseline" else (qrun.get(t) if qrun.get(t) is not None else a.runs)
             warm = a.warmup if b == "baseline" else (a.qwen_warmup if a.qwen_warmup is not None else a.warmup)
@@ -671,7 +717,8 @@ def plan_jobs(a) -> list[dict]:
 
 def run_compare(a) -> int:
     run_id = a.run_id or datetime.now().strftime("%Y%m%d_%H%M%S")
-    out = RESULTS / run_id
+    root = LFM_RESULTS if any(b.strip().startswith("lfm") for b in a.backends.split(",")) else RESULTS
+    out = root / run_id
     out.mkdir(parents=True, exist_ok=True)
     (out / "logs").mkdir(exist_ok=True)
     if a.report_only:

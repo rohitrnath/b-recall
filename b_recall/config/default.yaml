@@ -77,7 +77,7 @@ privacy:
   save_raw_audio: false
 
 perception:
-  mode: baseline            # baseline (default) | qwen | hybrid  (docs/Qwen_Comparison.md)
+  mode: baseline            # baseline (default) | qwen | hybrid | lfm | lfm-hybrid  (docs/PIPELINE_DECISION.md)
   # baseline: PP-OCRv5 labels + YOLOv8n/guided-crop + MobileNetV3 objects (unchanged)
   # qwen:     Qwen3-VL reads labels and selects objects; YOLO / MobileNet / OCR are blocked
   # hybrid:   Qwen3-VL reads labels; objects use the original calibrated embedding pipeline
@@ -96,3 +96,23 @@ qwen:                       # optional; python -m b_recall setup --backend qwen
   ref_tile_h: 126
   parking_max_frames: 3     # frames read in OpenCV-quality order; stop early when 2 agree
   keep_reference_images: memory   # memory (default; lost on restart -> re-enrolment) - never written to disk
+
+
+lfm:                        # optional; LiquidAI LFM3-VL-2B (lfm1.0 licence) via the same llama-server build
+  model: lfm_vl/LFM3-VL-2B-Q4_K_M.gguf
+  mmproj: lfm_vl/mmproj-LFM3-VL-2B-F16.gguf
+  revision: 1add221a5ea6c047fcf1eaaf2d247939d7cf8849   # LiquidAI/LFM3-VL-2B-GGUF
+  request_extra:            # LFM3-VL is a reasoning model; thinking off = parity with Qwen3-VL-Instruct and
+    chat_template_kwargs:   # keeps the JSON inside max_tokens (thinking on truncated every smoke request)
+      enable_thinking: false
+  server_binary: qwen3vl/bin/llama-server      # llama.cpp b13401 (>= b12088 required for LFM3-VL)
+  context: 4096
+  seed: 42
+  request_timeout_s: 120
+  startup_timeout_s: 180
+  label_max_side: 896
+  scene_max_side: 896
+  ref_tile_w: 224
+  ref_tile_h: 126
+  parking_max_frames: 3
+  keep_reference_images: memory

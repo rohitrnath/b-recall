@@ -40,13 +40,19 @@ def _gt():
     return json.loads((S / "ground_truth.json").read_text())
 
 
+def saved_bay(repo):
+    """Bay of the active parking record, or None when nothing is saved (a failed save must be a failed
+    check, not a TypeError that aborts the whole workflow replay)."""
+    return (repo.active_parking() or {}).get("bay")
+
+
 def parking_steps(gt):
     pk = {e["id"]: e for e in gt["parking"]}
     f = lambda k: [REPO_ROOT / p for p in pk[k]["frames"]]
     return [
         dict(wav="remember_parking", frames=f("p01_b2_c_047/normal"), at=(14, 35),
              expect="You parked on basement level two, zone C, near bay 047. Should I remember this?"),
-        dict(wav="yes", advance=3, expect="saved your parking location", db=lambda r: r.active_parking()["bay"] == 47),
+        dict(wav="yes", advance=3, expect="saved your parking location", db=lambda r: saved_bay(r) == 47),
         dict(restart=True),
         dict(wav="recall_parking", advance=3600, frames=[],
              expect="You parked on basement level two, zone C, near bay 047, at 2:35 PM.", no_camera=True),
@@ -56,14 +62,14 @@ def parking_steps(gt):
              expect="Yes. This is C-047, your saved parking location."),
         dict(wav="remember_parking", frames=f("p03_b1_a_012/normal"), advance=60,
              expect="You parked on basement level one, zone A, near bay 012. This will replace your previous parking location. Should I remember this?"),
-        dict(wav="yes", advance=12, expect="timed out", db=lambda r: r.active_parking()["bay"] == 47,
+        dict(wav="yes", advance=12, expect="timed out", db=lambda r: saved_bay(r) == 47,
              note="confirmation after 12 s > 10 s timeout: memory must not change"),
     ]
 
 
 def object_steps(gt, backend="baseline"):
     st = gt["objects"]["story"]
-    reenrol = backend == "qwen"     # qwen keeps enrolment views in memory only: lost on restart by design
+    reenrol = backend in ("qwen", "lfm")     # qwen keeps enrolment views in memory only: lost on restart by design
     p = lambda x: [REPO_ROOT / x] if isinstance(x, str) else [REPO_ROOT / y for y in x]
     return [
         dict(wav="register_bottle", frames=p(st["register"]), at=(17, 10),
@@ -122,7 +128,7 @@ def run_scenario(name: str, threads: int = 4, out_root: Path | None = None, tts:
     db = out / "demo.db"            # separate demonstration database
     clock = SimClock(_today(9, 0))
     cam = ReplayCamera([], clock=clock)
-    settings = load_settings({"perception": {"mode": backend}, "qwen": {"log_dir": str(out)}})
+    settings = load_settings({"perception": {"mode": backend}, "qwen": {"log_dir": str(out)}, "lfm": {"log_dir": str(out)}})
 
     def make():
         return Orchestrator(settings, db, cam, clock, threads=threads, tts=tts, asr_mode=asr_mode, out_dir=out / "wav",
@@ -198,7 +204,10 @@ def run_scenario(name: str, threads: int = 4, out_root: Path | None = None, tts:
         panel = hud(img, {"transcript": tr.transcript, "intent": tr.intent, "state": tr.state["state"],
                           "models": tr.models_invoked, "backend": {"baseline": "onnxruntime-cpu + litert-cpu (XNNPACK)",
                                                                    "qwen": "llama.cpp CPU (Qwen3-VL-4B Q4_K_M)",
-                                                                   "hybrid": "llama.cpp CPU labels + litert/onnxruntime objects"}[backend],
+                                                                   "hybrid": "llama.cpp CPU labels + litert/onnxruntime objects",
+                                                                   "lfm": "llama.cpp CPU (LFM3-VL-2B Q4_K_M)",
+                                                                   "lfm-hybrid": "llama.cpp CPU LFM3-VL labels + litert/onnxruntime objects",
+                                                                   "lfm-router": "OCR parking + llama.cpp CPU LFM3-VL shopping labels (rules parser) + litert/onnxruntime objects"}[backend],
                           "similarity": sim, "memory": mem, "response": tr.response,
                           "stages": tr.stages_ms, "e2e": tr.compute_ms, "cpu": cpu, "rss": rss_mb()})
         ip = out / "annotated" / f"step{i:02d}_{st['wav']}.jpg"

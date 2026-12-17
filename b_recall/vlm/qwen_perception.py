@@ -22,7 +22,7 @@ import numpy as np
 from b_recall.skills import parking_memory as pm
 from b_recall.skills import product_memory as prm
 from b_recall.vlm.llama_server import LlamaServer, VLMError, encode_image
-from b_recall.vlm.prompts import OBJECT_PROMPT, PARKING_PROMPT, PRODUCT_PROMPT, SYSTEM_V1
+from b_recall.vlm.prompts import OBJECT_PROMPT, PARKING_PROMPT, PARKING_PROMPTS, PRODUCT_PROMPT, SYSTEM_V1
 
 FLOOR_RE = re.compile(r"^(?:[BPLU][0-9]{1,2}|G|LG|UG)$")
 ZONE_RE = re.compile(r"^[A-Z]$")
@@ -147,12 +147,27 @@ def candidate_sheet(views: list[np.ndarray], tile_w: int, tile_h: int) -> np.nda
     return np.hstack(out)
 
 
+def transcript_rows(lines) -> list:
+    """VLM transcription -> text rows for the deterministic parsers (uniform height, top-to-bottom order).
+    The text is untrusted data, exactly like OCR text: it is only pattern-matched, never executed."""
+    from b_recall.skills.text_utils import Row
+
+    out = []
+    for i, t in enumerate(lines or []):
+        if isinstance(t, str) and t.strip():
+            out.append(Row(text=t.strip(), conf=1.0, height=30.0, cx=0.0, cy=40.0 * i))
+    return out
+
+
 class QwenPerception:
+    section = "qwen"        # settings section holding model / runtime config (subclasses override)
+    model_tag = "qwen3vl"
+
     def __init__(self, settings, threads: int, profiler=None, log_dir: Path | None = None):
         from b_recall.config import REPO_ROOT
 
         self.s, self.threads, self.prof = settings, int(threads), profiler
-        q = settings.get("qwen") or {}
+        q = settings.get(self.section) or {}
         md = settings.models_dir
         binary = Path(q.get("server_binary", "qwen3vl/bin/llama-server"))
         self.server = LlamaServer(
@@ -160,14 +175,18 @@ class QwenPerception:
             md / q.get("model", "qwen3vl/Qwen3VL-4B-Instruct-Q4_K_M.gguf"),
             md / q.get("mmproj", "qwen3vl/mmproj-Qwen3VL-4B-Instruct-F16.gguf"),
             threads=self.threads, ctx=int(q.get("context", 4096)),
-            log_path=(log_dir or REPO_ROOT / "outputs" / "qwen") / f"llama_server_t{self.threads}.log",
+            log_path=(log_dir or REPO_ROOT / "outputs" / self.section) / f"llama_server_t{self.threads}.log",
             startup_timeout_s=float(q.get("startup_timeout_s", 180)), seed=int(q.get("seed", 42)),
-            image_max_tokens=q.get("image_max_tokens"))
+            image_max_tokens=q.get("image_max_tokens"), request_extra=q.get("request_extra"))
         self.timeout_s = float(q.get("request_timeout_s", 120))
         self.scene_max_side = int(q.get("scene_max_side", 896))
         self.label_max_side = int(q.get("label_max_side", 896))
         self.tile_w, self.tile_h = int(q.get("ref_tile_w", 224)), int(q.get("ref_tile_h", 126))
         self.seed = int(q.get("seed", 42))
+        self.parking_prompt = PARKING_PROMPTS[q.get("parking_prompt") or "parking-v1"]
+        # label_parser: "vlm" (default: fields from the model's JSON) | "rules" (design variant: the model only
+        # transcribes sign_lines / label_lines; the baseline's deterministic text parsers extract the fields)
+        self.label_parser = q.get("label_parser") or             ("rules" if settings.get("perception.mode") == "lfm-router" else "vlm")
         self.calls: list[dict] = []          # every request with timings, validity and raw text
 
     # ------------------------------------------------------------ plumbing
@@ -219,10 +238,15 @@ class QwenPerception:
     # ------------------------------------------------------------ parking
     def read_parking_frame(self, img: np.ndarray) -> tuple[pm.FrameReading | None, dict]:
         part, size, prep, nb = self._image_part(img, self.label_max_side)
-        content = [part, {"type": "text", "text": PARKING_PROMPT["text"]}]
-        obj, rec = self._run(PARKING_PROMPT, content, PARKING_PROMPT["schema"], prep, [size], nb)
+        pp = getattr(self, "parking_prompt", PARKING_PROMPT)
+        content = [part, {"type": "text", "text": pp["text"]}]
+        obj, rec = self._run(pp, content, pp["schema"], prep, [size], nb)
         if obj is None:
             return None, rec
+        if getattr(self, "label_parser", "vlm") == "rules":
+            fr = pm.extract_frame(transcript_rows(obj.get("sign_lines")))
+            rec["parsed"] = fr.__dict__ | {"parser": "rules"}
+            return fr, rec
         try:
             fr = self.to_frame_reading(obj)
         except SchemaError as e:
@@ -310,6 +334,14 @@ class QwenPerception:
         obj, rec = self._run(PRODUCT_PROMPT, content, PRODUCT_PROMPT["schema"], prep, [size], nb)
         if obj is None:
             return None, rec
+        if getattr(self, "label_parser", "vlm") == "rules":
+            rows = transcript_rows(obj.get("label_lines"))
+            if not rows:
+                rec["valid"], rec["error"] = False, "invalid:no label lines"
+                return None, rec
+            rd = prm.extract_product(rows)
+            rec["parsed"] = rd.to_dict() | {"parser": "rules"}
+            return rd, rec
         try:
             rd = self.to_product_reading(obj)
         except SchemaError as e:
@@ -438,3 +470,15 @@ class QwenPerception:
         res = [oid_of[x] for x in sel]          # names are resolved by the caller, after selection
         rec["selected_oids"] = res
         return res, rec
+
+
+class LfmPerception(QwenPerception):
+    """Same prompts, schemas, strict validation, grounding and clarification fallback as QwenPerception;
+    only the GGUF (LiquidAI LFM3-VL-2B) and its settings section differ. The llama-server runtime is the
+    same pinned CPU build (-ngl 0, --no-mmproj-offload)."""
+    section = "lfm"
+    model_tag = "lfm3vl"
+
+
+def perception_class(section: str):
+    return {"qwen": QwenPerception, "lfm": LfmPerception}[section]
