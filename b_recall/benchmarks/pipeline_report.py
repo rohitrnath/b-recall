@@ -241,6 +241,10 @@ def build(a) -> str:
         return pc(*v) if v else "not measured"
 
     w("## Accuracy (4 threads, all cases; per-case latency from the accuracy phase)\n")
+    w("**Latency caveat:** per-case accuracy latencies of every LFM row (lfm, lfm-hybrid, LFM variants and LFM "
+      "cascades) were gathered while other jobs shared the CPU (from about 13:40 IST; several LFM runs overlapped "
+      "from 14:27 to 14:36 IST) and are marked (contended). The Qwen run notes that another job shared the VM from "
+      "about 10:29 IST. Runtime claims use only the isolated timing phases (workflow / standalone) below.\n")
     w(f"Story metrics: parking = exact floor/zone/bay/landmark on readable signs; shopping = name+pack+price+MRP exact "
       f"on readable labels; objects = correct decision over known + unknown queries. {UNTUNED_NOTE}.\n")
     w("| pipeline | parking exact | parking untuned | shopping success | shopping untuned | objects overall | objects untuned | "
@@ -248,6 +252,8 @@ def build(a) -> str:
     w("|---|---|---|---|---|---|---|---|---|")
     for k, s in S.items():
         lat = " ; ".join(f"{fms(s.get((st, 'p50')))} / {fms(s.get((st, 'p90')))}" for st in ("parking", "products", "objects"))
+        if "lfm" in k:
+            lat += " (contended)"
         w(f"| {k} | {cell(s, 'parking', 'full')} | {cell(s, 'parking', 'untuned')} | {cell(s, 'products', 'full')} | "
           f"{cell(s, 'products', 'untuned')} | {cell(s, 'objects', 'full')} | {cell(s, 'objects', 'untuned')} | "
           f"{cell(s, 'objects_fa', 'full')} | {lat} |")
