@@ -89,6 +89,15 @@ hybrid (Qwen3-VL for parking/price labels, YOLOv8n + MobileNetV3 for objects). R
 | [docs/Reference_Repo_Comparison.md](docs/Reference_Repo_Comparison.md) | comparison with qdrant-glasses (commit a5c0327) |
 | [docs/Demo_Script_90s.md](docs/Demo_Script_90s.md) | 90-second hackathon demo script |
 
+## Qwen comparison result (FINAL-PARTIAL, desktop x86 CPU, 4 threads)
+The run was stopped on request at 13:21 IST on 17 Dec 2026. Accuracy (all 247 cases x 3 modes), state transitions
+(all modes), baseline workflow (30 replays/story) and qwen workflow (5/story) are measured; hybrid workflow is partial;
+standalone timing at 4 and 1 threads and baseline workflow at 1 thread were **not measured**.
+Parking exact 48/48 baseline vs 46/48 qwen/hybrid; shopping full success 20/26 vs 26/26; objects overall 120/162 vs 145/162
+(untuned: parking 40/40 vs 39/40, shopping 15/18 vs 18/18, objects 116/155 vs 140/155). Median per-case latency for Qwen is
+62x-872x the baseline, and there were 0 unintended writes in every mode. Verdict: one VLM does not replace all three vision
+components on this CPU; keep the baseline, with hybrid as an optional accuracy mode. Details: [docs/Qwen_Comparison.md](docs/Qwen_Comparison.md).
+
 ## Known limitations
 - Alternative detectors (YOLO26n/s, YOLO11n, D-FINE-N, RT-DETRv2-S, RT-DETR-L) are selectable with detector.type; YOLOv8n stays the default (see docs/Detector_Comparison.md; D-FINE-N was most accurate on our samples). YOLO27 is not released yet.
 - Optional advanced models TinyCLIP and FunctionGemma (spec §10) were evaluated in a follow-up; neither replaced the defaults (see [docs/Model_Comparison.md](docs/Model_Comparison.md)).

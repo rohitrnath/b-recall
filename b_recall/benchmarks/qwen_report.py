@@ -128,6 +128,9 @@ def build_report(out: Path):
     acc = [r for r in preds if r.get("phase") == "accuracy"]
     L = []
     w = L.append
+    banner = out / "final_partial.md"
+    if banner.exists():
+        w(banner.read_text().rstrip() + "\n")
     w(f"# Qwen3-VL-4B vs baseline perception - run {out.name}\n")
     w("All numbers below are local measurements from this run on a desktop x86-64 CPU (no GPU, no Qualcomm "
       "hardware). Nothing here is AR1 / HTP / Adreno data.\n")
@@ -427,6 +430,9 @@ def build_report(out: Path):
             if n:
                 w(f"| unique cases {m} {st} | all | {n} |")
     w("")
+    if (out / "final_partial.md").exists():
+        w("FINAL-PARTIAL: phases absent from this table were **not measured** (standalone timing at 4 and 1 threads, "
+          "baseline workflow at 1 thread); hybrid workflow rows are **partial** (interrupted). See the banner at the top.\n")
     w("Resume command (completes the specification counts in the same run directory; finished trials are skipped):\n")
     w(f"    python -m b_recall compare --backends baseline,qwen,hybrid --device cpu --threads 1,4 --warmup 10 --runs 100 "
       f"--workflow-runs 30 --seed 42 --offline --run-id {out.name}\n")
