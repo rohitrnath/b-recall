@@ -1,0 +1,118 @@
+{
+ "run_id": "lfm_cpu_20261217",
+ "jobs": [
+  {
+   "phase": "accuracy",
+   "backend": "baseline",
+   "threads": 4
+  },
+  {
+   "phase": "accuracy",
+   "backend": "lfm",
+   "threads": 4
+  },
+  {
+   "phase": "accuracy",
+   "backend": "lfm-hybrid",
+   "threads": 4
+  },
+  {
+   "phase": "transitions",
+   "backend": "baseline",
+   "threads": 4
+  },
+  {
+   "phase": "transitions",
+   "backend": "lfm",
+   "threads": 4
+  },
+  {
+   "phase": "transitions",
+   "backend": "lfm-hybrid",
+   "threads": 4
+  },
+  {
+   "phase": "workflow",
+   "backend": "baseline",
+   "threads": 4,
+   "reps": 30
+  },
+  {
+   "phase": "workflow",
+   "backend": "lfm",
+   "threads": 4,
+   "reps": 5
+  },
+  {
+   "phase": "workflow",
+   "backend": "lfm-hybrid",
+   "threads": 4,
+   "reps": 5
+  },
+  {
+   "phase": "standalone",
+   "backend": "baseline",
+   "threads": 4,
+   "runs": 100,
+   "warmup": 10
+  },
+  {
+   "phase": "standalone",
+   "backend": "lfm",
+   "threads": 4,
+   "runs": 20,
+   "warmup": 2
+  },
+  {
+   "phase": "workflow",
+   "backend": "baseline",
+   "threads": 1,
+   "reps": 30
+  },
+  {
+   "phase": "standalone",
+   "backend": "baseline",
+   "threads": 1,
+   "runs": 100,
+   "warmup": 10
+  },
+  {
+   "phase": "standalone",
+   "backend": "lfm",
+   "threads": 1,
+   "runs": 10,
+   "warmup": 2
+  }
+ ],
+ "argv": [
+  "/workspace/b-recall-lfm/b_recall/__main__.py",
+  "compare",
+  "--backends",
+  "baseline,lfm,lfm-hybrid",
+  "--device",
+  "cpu",
+  "--threads",
+  "1,4",
+  "--warmup",
+  "10",
+  "--runs",
+  "100",
+  "--workflow-runs",
+  "30",
+  "--seed",
+  "42",
+  "--offline",
+  "--run-id",
+  "lfm_cpu_20261217",
+  "--qwen-runs-t4",
+  "20",
+  "--qwen-runs-t1",
+  "10",
+  "--qwen-warmup",
+  "2",
+  "--qwen-workflow-runs",
+  "5",
+  "--qwen-workflow-runs-t1",
+  "0"
+ ]
+}

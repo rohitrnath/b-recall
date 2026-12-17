@@ -189,6 +189,26 @@ def standalone(run: Path, backend: str) -> dict:
     return {k: {"n": len(v), "p50": q(v, .5), "p90": q(v, .9)} for k, v in g.items()}, mem
 
 
+CONTENDED_WF = {("lfm_router_20261217", "lfm-router", 4): " (contended: C++ CPU work 19:07:54-19:11:07)"}
+
+
+def _wf_label(jobs, b, t, d):
+    run = None
+    planned = [j.get("reps") for j in jobs if j.get("phase") == "workflow" and j.get("backend") == b
+               and int(j.get("threads", 0)) == t]
+    if not planned and b == "hybrid":
+        planned = [5]          # agreed hybrid workflow count (5 per story); interrupted mid-run
+    partial = ""
+    if planned and planned[0] and d["reps"] < 3 * int(planned[0]):
+        partial = f" (partial: {d['reps']} of {3 * int(planned[0])} planned replays; interrupted)"
+    elif not planned:
+        partial = " (partial: interrupted)"
+    cont = ""
+    if b == "lfm-router" and t == 4:
+        cont = " (contended: C++ CPU work 19:07:54-19:11:07)"
+    return partial, cont
+
+
 def transitions(run: Path, backend: str):
     rs = [r for r in _load(run / "predictions.jsonl") if r.get("phase") == "transition" and r.get("backend") == backend]
     return sum(1 for r in rs if r.get("passed")), len(rs)
@@ -198,13 +218,21 @@ def build(a) -> str:
     qrun, lrun = Path(a.qwen_run), Path(a.lfm_run)
     L = []
     w = L.append
+    missing: list = []
     pipes = {}   # name -> (rows, source note)
     for b in ("baseline", "qwen", "hybrid"):
         pipes[b] = (acc_rows(qrun, b), qrun.name)
     for b in ("lfm", "lfm-hybrid"):
         pipes[b] = (acc_rows(lrun, b), lrun.name)
     lb = acc_rows(lrun, "baseline")
+    variants = []
     for spec in a.variant or []:
+        name, d = spec.split("=", 1)
+        if not (Path(d) / "predictions.jsonl").exists() and not (Path(d) / "trials.jsonl").exists():
+            missing.append(f"{name} ({d})")
+            continue
+        variants.append(spec)
+    for spec in variants:
         name, d = spec.split("=", 1)
         backend = name.split(":")[0]
         pipes[name.split(":", 1)[1] if ":" in name else name] = (acc_rows(Path(d), backend), Path(d).name)
@@ -241,10 +269,12 @@ def build(a) -> str:
         return pc(*v) if v else "not measured"
 
     w("## Accuracy (4 threads, all cases; per-case latency from the accuracy phase)\n")
-    w("**Latency caveat:** per-case accuracy latencies of every LFM row (lfm, lfm-hybrid, LFM variants and LFM "
-      "cascades) were gathered while other jobs shared the CPU (from about 13:40 IST; several LFM runs overlapped "
-      "from 14:27 to 14:36 IST) and are marked (contended). The Qwen run notes that another job shared the VM from "
-      "about 10:29 IST. Runtime claims use only the isolated timing phases (workflow / standalone) below.\n")
+    w("**Latency caveat (accuracy phase):** these per-case latencies are indicative only and are not headline "
+      "runtimes. lfm accuracy (13:29-14:20 IST) ran alone. lfm-hybrid accuracy (14:20-15:07 IST) overlapped two "
+      "other LFM accuracy runs from 14:27 to about 14:36 IST (parking cases p11..n01 took 37-99 s). "
+      "lfm+rules accuracy (19:00:44-19:03:05) and the start of lfm-router accuracy (19:03:11-19:04:32) overlapped "
+      "C++ project CPU work. Qwen-run latencies: another job shared the VM from about 10:29 IST. Headline runtimes "
+      "come only from the isolated timing phases (standalone / workflow) in the clean-runtime table below.\n")
     w(f"Story metrics: parking = exact floor/zone/bay/landmark on readable signs; shopping = name+pack+price+MRP exact "
       f"on readable labels; objects = correct decision over known + unknown queries. {UNTUNED_NOTE}.\n")
     w("| pipeline | parking exact | parking untuned | shopping success | shopping untuned | objects overall | objects untuned | "
@@ -252,8 +282,10 @@ def build(a) -> str:
     w("|---|---|---|---|---|---|---|---|---|")
     for k, s in S.items():
         lat = " ; ".join(f"{fms(s.get((st, 'p50')))} / {fms(s.get((st, 'p90')))}" for st in ("parking", "products", "objects"))
-        if "lfm" in k:
-            lat += " (contended)"
+        if k in ("lfm-hybrid", "lfm+rules", "lfm-router") or k.startswith(("lfm+rules", "lfm-router", "cascade[lfm")):
+            lat += " (partly contended)"
+        elif "lfm" in k:
+            lat += " (accuracy phase, indicative)"
         w(f"| {k} | {cell(s, 'parking', 'full')} | {cell(s, 'parking', 'untuned')} | {cell(s, 'products', 'full')} | "
           f"{cell(s, 'products', 'untuned')} | {cell(s, 'objects', 'full')} | {cell(s, 'objects', 'untuned')} | "
           f"{cell(s, 'objects_fa', 'full')} | {lat} |")
@@ -282,16 +314,34 @@ def build(a) -> str:
     w("| pipeline | transitions passed | workflow threads | replays | vision turn end-of-speech -> first audio p50 / p90 | "
       "replays passed | peak RSS python / VLM server MB |")
     w("|---|---|---|---|---|---|---|")
-    vruns = [(spec.split("=", 1)[0].split(":")[0], Path(spec.split("=", 1)[1])) for spec in (a.variant or [])]
+    vruns = [(spec.split("=", 1)[0].split(":")[0], Path(spec.split("=", 1)[1])) for spec in variants]
     for b, run in [("baseline", qrun), ("qwen", qrun), ("hybrid", qrun), ("baseline", lrun), ("lfm", lrun),
                    ("lfm-hybrid", lrun)] + vruns:
         tp = transitions(run, b)
-        for t, d in workflow(run, b).items():
+        jobs = _load(run / "jobs.jsonl")
+        if run.exists() and (run / "plan.json").exists():
+            done = {(j.get("phase"), j.get("backend"), int(j.get("threads", 0))) for j in jobs}
+            for j in json.loads((run / "plan.json").read_text()).get("jobs", []):
+                if (j.get("phase"), j.get("backend"), int(j.get("threads", 0))) not in done:
+                    jobs.append({**j, "rc": None, "interrupted": True})
+        wf = workflow(run, b)
+        shown = False
+        for t, d in wf.items():
             if not d["n"]:
                 continue
-            w(f"| {b} ({run.name}) | {pc(*tp)} | {t} | {d['reps']} | {fms(d['p50'])} / {fms(d['p90'])} | {pc(*d['pass'])} | "
-              f"{d['rss_py'] or '-'} / {d['rss_srv'] or '-'} |")
+            shown = True
+            lab = _wf_label(jobs, b, t, d)
+            w(f"| {b} ({run.name}) | {pc(*tp)} | {t} | {d['reps']}{lab[0]} | {fms(d['p50'])} / {fms(d['p90'])}{lab[1]} | "
+              f"{pc(*d['pass'])} | {d['rss_py'] or '-'} / {d['rss_srv'] or '-'} |")
+        if not shown and tp[1] == 0 and not any(j.get("phase") == "workflow" and j.get("backend") == b for j in jobs):
+            continue          # accuracy-only variant run: nothing to show here
+        if not shown:
+            crashed = [j for j in jobs if j.get("phase") == "workflow" and j.get("backend") == b and j.get("rc")]
+            why = " (workflow job crashed: demo.py DB check on unsaved parking, fixed in b9e180e; not rerun)" if crashed else ""
+            w(f"| {b} ({run.name}) | {pc(*tp)} | - | not measured{why} | - | - | - |")
     w("")
+    w("Workflow labels: 'partial' = fewer completed replays than planned (run interrupted). lfm-router workflow t4 "
+      "overlapped C++ CPU work from 19:07:54 to 19:11:07 IST, so it is **contended** and not a headline runtime.\n")
     w("## Standalone per-model timing (warm calls, fresh process per configuration)\n")
     w("| run | model / prompt | threads | n | p50 | p90 |")
     w("|---|---|---|---|---|---|")
@@ -300,13 +350,16 @@ def build(a) -> str:
         sa, mem = standalone(run, b)
         for (m, t), d in sorted(sa.items()):
             any_sa = True
-            w(f"| {run.name} | {m} | {t} | {d['n']} | {fms(d['p50'])} | {fms(d['p90'])} |")
+            lab = " (contended: C++ CPU work 18:43-19:00 IST)" if (run == lrun and b == "lfm" and t == 1) else " (clean)"
+            w(f"| {run.name} | {m} | {t} | {d['n']} | {fms(d['p50'])}{lab} | {fms(d['p90'])} |")
         for t, v in mem.items():
             if v:
                 w(f"| {run.name} | {b} llama-server peak RSS | {t} | - | {v:.0f} MB | |")
     if not any_sa:
         w("| - | not measured | | | | |")
     w("")
+    if missing:
+        w("Requested variant runs that do not exist (never run): " + ", ".join(missing) + ".\n")
     return "\n".join(L)
 
 

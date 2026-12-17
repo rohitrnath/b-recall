@@ -1,0 +1,29 @@
+{
+ "run_id": "lfm_rules_20261217",
+ "jobs": [
+  {
+   "phase": "accuracy",
+   "backend": "lfm",
+   "threads": 4
+  }
+ ],
+ "argv": [
+  "/workspace/b-recall-lfm/b_recall/__main__.py",
+  "compare",
+  "--backends",
+  "lfm",
+  "--device",
+  "cpu",
+  "--threads",
+  "4",
+  "--phases",
+  "accuracy",
+  "--seed",
+  "42",
+  "--offline",
+  "--workflow-runs",
+  "0",
+  "--run-id",
+  "lfm_rules_20261217"
+ ]
+}
