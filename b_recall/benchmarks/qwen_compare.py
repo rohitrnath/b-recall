@@ -293,14 +293,14 @@ def _accuracy_objects(a, o, preds, trials):
             row = {"key": key, "phase": "accuracy", "backend": a.backend, "threads": a.threads, "story": "objects",
                    "case_id": f"{c['set']}|{c['id']}", "set": c["set"], "condition": c["condition"],
                    "truth": c["truth"], "pred": pred, "selected": sel, "clarification": sel is None,
-                   "clarification_reason": rec.get("error"), "latency_ms": ms, "models_invoked": ["qwen3vl"],
+                   "clarification_reason": rec.get("error"), "latency_ms": ms, "models_invoked": [FULL_VLM[a.backend][1]],
                    "blocked_models": list(o.hub.blocked), "synthetic": c["synthetic"], "added_case": False,
                    "tuned": is_tuned("objects", c["id"], c["path"], c["coil"]),
                    "n_candidates": len(galimg[c["gallery"]]), "qwen_calls": qwen_summary([rec])}
             preds.write(row)
             trials.write({"key": f"{key}|call0", "phase": "qwen_call", "context": "accuracy", "backend": a.backend,
                           "threads": a.threads, "story": "objects", "case_id": row["case_id"], **qwen_summary([rec])[0]})
-            print(f"[qwen] objects {c['id']}: truth={c['truth']} sel={sel} {ms:.0f} ms", flush=True)
+            print(f"[{a.backend}] objects {c['id']}: truth={c['truth']} sel={sel} {ms:.0f} ms", flush=True)
         return
     # baseline + hybrid: the original pipeline (YOLOv8n crop or guided centre crop, MobileNetV3, calibrated decide)
     from b_recall.benchmarks.common import ObjectModels, owner_scores
