@@ -139,6 +139,23 @@ def qwen_summary(calls: list[dict]) -> list[dict]:
     return [{k: c.get(k) for k in keep} for c in calls]
 
 
+def bench_overrides() -> dict:
+    """Design experiments only: BRC_OVERRIDES='{"lfm": {"label_max_side": 512}}' (recorded in environment.json)."""
+    return json.loads(os.environ.get("BRC_OVERRIDES") or "{}")
+
+
+def bench_stories() -> set:
+    return set((os.environ.get("BRC_STORIES") or "parking,products,objects").split(","))
+
+
+def _deep(s, ov: dict):
+    if ov:
+        from b_recall.config.settings import _deep_update
+
+        _deep_update(s.raw, ov)
+    return s
+
+
 def make_agent(backend: str, threads: int, db: Path, log_dir: Path):
     from b_recall.agent.orchestrator import Orchestrator
     from b_recall.agent.state_machine import SimClock
@@ -146,6 +163,7 @@ def make_agent(backend: str, threads: int, db: Path, log_dir: Path):
 
     s = load_settings({"perception": {"mode": backend}, "qwen": {"log_dir": str(log_dir)},
                        "lfm": {"log_dir": str(log_dir)}})
+    _deep(s, bench_overrides())
     clock = SimClock(1_800_000_000.0)
     cam = ReplayCamera([], clock=clock)
     o = Orchestrator(s, db, cam, clock, threads=threads, tts=False)
@@ -182,6 +200,8 @@ def worker_accuracy(a, out: Path):
     cases += [("parking", e["id"], e, True, True) for e in X.get("parking", [])]
     cases += [("products", e["id"], e, e.get("synthetic", True), False) for e in G["products"]]
     cases += [("products", e["id"], e, True, True) for e in X.get("products", [])]
+    stories = bench_stories()
+    cases = [c for c in cases if c[0] in stories]
     lim = int(os.environ.get("BRC_SMOKE_LIMIT", "0"))
     if lim:   # smoke test only: first N cases per story
         cases = [c for st in ("parking", "products") for c in [x for x in cases if x[0] == st][:lim]]
@@ -216,7 +236,8 @@ def worker_accuracy(a, out: Path):
                           "threads": a.threads, "story": story, "case_id": cid, **qwen_summary([c])[0]})
         print(f"[{a.backend}] {story} {cid}: {ms:.0f} ms clar={clar}", flush=True)
     # ---------------- objects
-    _accuracy_objects(a, o, preds, trials)
+    if "objects" in stories:
+        _accuracy_objects(a, o, preds, trials)
     o.close()
     shutil.rmtree(tmp, ignore_errors=True)
 
@@ -559,6 +580,9 @@ def worker_standalone(a, out: Path):
 
     sec, tag = FULL_VLM[a.backend]
     q = perception_class(sec)(load_settings({sec: {"log_dir": str(out / "logs")}}), a.threads)
+    if bench_overrides():
+        q = perception_class(sec)(_deep(load_settings({sec: {"log_dir": str(out / "logs")}}), bench_overrides()),
+                                  a.threads)
     if f"{key0}|{tag}|load" not in sink.done:
         load = q.server.start()
         sink.write({"key": f"{key0}|{tag}|load", "phase": "model_call", "backend": a.backend, "threads": a.threads,
@@ -640,7 +664,7 @@ def environment(out: Path, args) -> dict:
            "lfm": _lfm_env(s, md) if any(b.strip().startswith("lfm") for b in args.backends.split(",")) else None,
            "baseline_precision": "YOLOv8n FP32 ONNX, MobileNetV3-Small FP32 TFLite, PP-OCRv5 mobile det/rec FP32 ONNX",
            "source_frames": {"parking_and_products": "1280x720 JPEG", "objects": "1280x720 JPEG"},
-           "args": vars(args)}
+           "args": vars(args), "bench_overrides": bench_overrides(), "bench_stories": sorted(bench_stories())}
     (out / "environment.json").write_text(json.dumps(env, indent=1, default=str))
     return env
 

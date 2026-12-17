@@ -22,7 +22,7 @@ import numpy as np
 from b_recall.skills import parking_memory as pm
 from b_recall.skills import product_memory as prm
 from b_recall.vlm.llama_server import LlamaServer, VLMError, encode_image
-from b_recall.vlm.prompts import OBJECT_PROMPT, PARKING_PROMPT, PRODUCT_PROMPT, SYSTEM_V1
+from b_recall.vlm.prompts import OBJECT_PROMPT, PARKING_PROMPT, PARKING_PROMPTS, PRODUCT_PROMPT, SYSTEM_V1
 
 FLOOR_RE = re.compile(r"^(?:[BPLU][0-9]{1,2}|G|LG|UG)$")
 ZONE_RE = re.compile(r"^[A-Z]$")
@@ -171,6 +171,7 @@ class QwenPerception:
         self.label_max_side = int(q.get("label_max_side", 896))
         self.tile_w, self.tile_h = int(q.get("ref_tile_w", 224)), int(q.get("ref_tile_h", 126))
         self.seed = int(q.get("seed", 42))
+        self.parking_prompt = PARKING_PROMPTS[q.get("parking_prompt") or "parking-v1"]
         self.calls: list[dict] = []          # every request with timings, validity and raw text
 
     # ------------------------------------------------------------ plumbing
@@ -222,8 +223,9 @@ class QwenPerception:
     # ------------------------------------------------------------ parking
     def read_parking_frame(self, img: np.ndarray) -> tuple[pm.FrameReading | None, dict]:
         part, size, prep, nb = self._image_part(img, self.label_max_side)
-        content = [part, {"type": "text", "text": PARKING_PROMPT["text"]}]
-        obj, rec = self._run(PARKING_PROMPT, content, PARKING_PROMPT["schema"], prep, [size], nb)
+        pp = getattr(self, "parking_prompt", PARKING_PROMPT)
+        content = [part, {"type": "text", "text": pp["text"]}]
+        obj, rec = self._run(pp, content, pp["schema"], prep, [size], nb)
         if obj is None:
             return None, rec
         try:

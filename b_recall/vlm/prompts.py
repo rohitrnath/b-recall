@@ -85,3 +85,27 @@ OBJECT_PROMPT = {
 }
 
 PROMPT_VERSIONS = {p["id"]: p["version"] for p in (PARKING_PROMPT, PRODUCT_PROMPT, OBJECT_PROMPT)}
+
+
+# ---------------------------------------------------------------- LFM3-VL design experiment (opt-in)
+# parking-v2-lfm: LFM3-VL-2B (untuned v1 prompt) answered is_parking_sign=false while filling the fields on
+# readable signs (seen in the smoke cases p01 / p03), which the validator rejects as a conflict. v2 states the
+# flag positively and moves it after the fields. Same fields, types and validation; selected only with
+# lfm.parking_prompt: parking-v2-lfm. The frozen v1 prompts above are unchanged.
+PARKING_PROMPT_V2_LFM = {
+    "id": "parking", "version": "parking-v2-lfm", "max_tokens": 128,
+    "text": (
+        "First copy every text line of the parking sign into sign_lines, exactly as printed. Then fill the "
+        "fields from those lines, keeping leading zeros. floor: level code such as B2, P3, L2, LG, G. zone: the "
+        "zone letter. bay: the bay or slot number digits. pillar: only a number printed after the word PILLAR "
+        "or COLUMN. other_bays: any other bay codes printed at a similar size. Last, is_parking_sign: true when "
+        "the lines show a parking location (a level, zone or bay); false when they do not."),
+    "schema": {
+        "type": "object",
+        "properties": {k: PARKING_PROMPT["schema"]["properties"][k]
+                       for k in ("sign_lines", "floor", "zone", "bay", "pillar", "other_bays", "is_parking_sign")},
+        "required": ["sign_lines", "floor", "zone", "bay", "pillar", "other_bays", "is_parking_sign"],
+        "additionalProperties": False,
+    },
+}
+PARKING_PROMPTS = {p["version"]: p for p in (PARKING_PROMPT, PARKING_PROMPT_V2_LFM)}
