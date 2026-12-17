@@ -162,6 +162,14 @@ class AgentTools:
         for f in frames:
             self.prof.add("image_acquisition", f.acquire_ms)
             self.prof.add("image_decoding", f.decode_ms)
+        # shared freshness check (all modes): never act on a stale photo
+        max_age = float(self.s.get("quality.max_frame_age_s") or 0)
+        if max_age and frames:
+            fresh = [f for f in frames if self.clock() - f.captured_at <= max_age]
+            if not fresh:
+                raise NeedsClarification("That camera image is out of date. Please look at it again and ask me again.",
+                                         "stale_frames")
+            frames = fresh
         return frames
 
     def _ocr_frames(self, frames):
@@ -211,6 +219,12 @@ class AgentTools:
             if len(readings) >= 2 and not ne:
                 break                                   # two frames with no parking text: stop
         self.last_visual = {"kind": "ocr", "frames": vis}
+        ne = [r for r in readings if not r.empty()]
+        keys = [(r.floor, r.zone, r.bay_raw, r.landmark) for r in ne]
+        if len(ne) >= 2 and max(keys.count(k) for k in keys) < 2:
+            # Qwen policy: frames that disagree with no two in agreement are a conflict -> ask, write nothing.
+            raise NeedsClarification("The frames I read disagree, so I won't guess. Please look directly at the "
+                                     "pillar sign and ask again.", "conflict:" + ";".join(map(str, keys)))
         with self.prof.stage("ocr_postprocessing"):
             reading = pm.consensus(readings, quals, self.s.get("agent.consensus_min_agreement"))
         return reading, res

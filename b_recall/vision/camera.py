@@ -40,6 +40,7 @@ class ReplayCamera(CameraSource):
         self.paths = [Path(p) for p in (paths or [])]
         self.activations = 0
         self.clock = clock
+        self.age_s = 0.0          # test hook: replayed frames carry a capture time this many seconds old
 
     def set_view(self, paths: list[str | Path]) -> None:
         self.paths = [Path(p) for p in paths]
@@ -59,7 +60,7 @@ class ReplayCamera(CameraSource):
             t2 = time.perf_counter_ns()
             if img is None:
                 continue
-            out.append(Frame(img, self.clock(), str(p), (t1 - t0) / 1e6, (t2 - t1) / 1e6))
+            out.append(Frame(img, self.clock() - self.age_s, str(p), (t1 - t0) / 1e6, (t2 - t1) / 1e6))
         return out
 
 
