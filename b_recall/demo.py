@@ -61,8 +61,9 @@ def parking_steps(gt):
     ]
 
 
-def object_steps(gt):
+def object_steps(gt, backend="baseline"):
     st = gt["objects"]["story"]
+    reenrol = backend == "qwen"     # qwen keeps enrolment views in memory only: lost on restart by design
     p = lambda x: [REPO_ROOT / x] if isinstance(x, str) else [REPO_ROOT / y for y in x]
     return [
         dict(wav="register_bottle", frames=p(st["register"]), at=(17, 10),
@@ -75,8 +76,11 @@ def object_steps(gt):
         dict(restart=True),
         dict(wav="recall_bottle", advance=600, frames=[],
              expect="You last confirmed your work bottle on the kitchen shelf at 6:30 PM.", no_camera=True),
-        dict(wav="is_this_bottle", frames=p(st["is_this"]), advance=30, expect="Yes, this looks like your work bottle."),
-        dict(wav="is_this_bottle", frames=p(st["is_this_negative"]), advance=30, expect="I don't think this is your work bottle."),
+        dict(wav="is_this_bottle", frames=p(st["is_this"]), advance=30,
+             expect="Please show me your work bottle again" if reenrol else "Yes, this looks like your work bottle.",
+             note="qwen: reference photos are not persisted, so visual re-identification after restart asks for re-enrolment" if reenrol else None),
+        dict(wav="is_this_bottle", frames=p(st["is_this_negative"]), advance=30,
+             expect="Please show me your work bottle again" if reenrol else "I don't think this is your work bottle."),
         dict(wav="list_objects", advance=5, frames=[], expect="I remember 1 object: your work bottle."),
         dict(wav="last_seen_bottle", advance=5, frames=[], expect="I last saw your work bottle"),
         dict(wav="forget_bottle", advance=5, frames=[], expect="Should I forget your work bottle?"),
@@ -107,17 +111,18 @@ SCENARIOS = {"parking": parking_steps, "object_memory": object_steps, "price_com
 
 
 def run_scenario(name: str, threads: int = 4, out_root: Path | None = None, tts: bool = True,
-                 asr_mode: str = "restricted", verbose: bool = True) -> dict:
+                 asr_mode: str = "restricted", verbose: bool = True, backend: str = "baseline") -> dict:
     gt = _gt()
-    steps = SCENARIOS[name](gt)
-    out = (out_root or REPO_ROOT / "outputs" / "demo") / name
+    steps = SCENARIOS[name](gt, backend) if name == "object_memory" else SCENARIOS[name](gt)
+    root = out_root or REPO_ROOT / "outputs" / "demo"
+    out = (root / name) if backend == "baseline" else (root / backend / name)
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
     db = out / "demo.db"            # separate demonstration database
     clock = SimClock(_today(9, 0))
     cam = ReplayCamera([], clock=clock)
-    settings = load_settings()
+    settings = load_settings({"perception": {"mode": backend}, "qwen": {"log_dir": str(out)}})
 
     def make():
         return Orchestrator(settings, db, cam, clock, threads=threads, tts=tts, asr_mode=asr_mode, out_dir=out / "wav",
@@ -128,8 +133,15 @@ def run_scenario(name: str, threads: int = 4, out_root: Path | None = None, tts:
     proc.cpu_percent(None)
     turns = []
     restarts = 0
+    qwen_peak = [0.0]
+
+    def _note_qwen(o):
+        q = o.hub._m.get("qwen")
+        if q is not None:
+            qwen_peak[0] = max(qwen_peak[0], q.server.hwm_mb() or 0.0)
     for i, st in enumerate(steps):
         if st.get("restart"):
+            _note_qwen(orch)
             orch.close()
             orch = make()                  # application restart: new orchestrator, models reloaded lazily
             restarts += 1
@@ -145,7 +157,7 @@ def run_scenario(name: str, threads: int = 4, out_root: Path | None = None, tts:
         tr = orch.handle_audio(_wav(st["wav"]), tag=f"{i:02d}_{st['wav']}")
         ok = st["expect"] in tr.response
         db_ok = st["db"](orch.repo) if "db" in st else None
-        cam_ok = (not tr.camera_activated) if st.get("no_camera") else None
+        cam_ok = (not tr.camera_activated and not orch.hub.qwen_loaded()) if st.get("no_camera") else None
         passed = ok and (db_ok in (None, True)) and (cam_ok in (None, True))
         cpu = proc.cpu_percent(None)
         rec = {"step": i, "wav": st["wav"], "transcript": tr.transcript, "intent": tr.intent, "entities": tr.entities,
@@ -154,7 +166,10 @@ def run_scenario(name: str, threads: int = 4, out_root: Path | None = None, tts:
                "no_camera_ok": cam_ok, "passed": passed, "compute_ms_to_first_audio": round(tr.compute_ms, 1),
                "total_ms": round(tr.total_ms, 1), "stages_ms": {k: round(v, 2) for k, v in tr.stages_ms.items()},
                "asr": tr.asr, "tts": {k: v for k, v in (tr.tts or {}).items() if k != "text"}, "output_wav": tr.output_wav,
-               "state": tr.state, "note": st.get("note"), "sim_time": datetime.fromtimestamp(clock()).strftime("%H:%M:%S")}
+               "state": tr.state, "note": st.get("note"), "perception_mode": backend,
+               "qwen_calls": [{k: c.get(k) for k in ("task", "valid", "error", "total_ms", "prompt_tokens", "output_tokens",
+                                                     "ttft_ms", "raw")} for c in tr.extra.get("qwen_calls", [])],
+               "clarification": tr.extra.get("clarification", False), "sim_time": datetime.fromtimestamp(clock()).strftime("%H:%M:%S")}
         turns.append(rec)
         # annotated output image (vision turns)
         vis = orch.tools.last_visual if tr.camera_activated else None
@@ -181,7 +196,9 @@ def run_scenario(name: str, threads: int = 4, out_root: Path | None = None, tts:
             sim = f"{ex['score']:.3f} ({ex.get('decision')})"
         mem = json.dumps(orch.db.counts())
         panel = hud(img, {"transcript": tr.transcript, "intent": tr.intent, "state": tr.state["state"],
-                          "models": tr.models_invoked, "backend": "onnxruntime-cpu + litert-cpu (XNNPACK)",
+                          "models": tr.models_invoked, "backend": {"baseline": "onnxruntime-cpu + litert-cpu (XNNPACK)",
+                                                                   "qwen": "llama.cpp CPU (Qwen3-VL-4B Q4_K_M)",
+                                                                   "hybrid": "llama.cpp CPU labels + litert/onnxruntime objects"}[backend],
                           "similarity": sim, "memory": mem, "response": tr.response,
                           "stages": tr.stages_ms, "e2e": tr.compute_ms, "cpu": cpu, "rss": rss_mb()})
         ip = out / "annotated" / f"step{i:02d}_{st['wav']}.jpg"
@@ -192,6 +209,7 @@ def run_scenario(name: str, threads: int = 4, out_root: Path | None = None, tts:
             mark = "PASS" if passed else "FAIL"
             print(f"[{mark}] {st['wav']:<17s} heard='{tr.transcript}' -> {tr.intent} | models={tr.models_invoked} "
                   f"| {tr.compute_ms:.0f} ms\n        B Recall: {tr.response}")
+    _note_qwen(orch)
     orch.close()
     # sample output video of the annotated steps
     frames = sorted((out / "annotated").glob("*.jpg"))
@@ -203,7 +221,8 @@ def run_scenario(name: str, threads: int = 4, out_root: Path | None = None, tts:
             for _ in range(2):
                 vw.write(cv2.resize(im, (f0.shape[1], f0.shape[0])))
         vw.release()
-    res = {"scenario": name, "threads": threads, "asr_mode": asr_mode, "restarts": restarts,
+    res = {"scenario": name, "backend": backend, "threads": threads, "asr_mode": asr_mode, "restarts": restarts,
+           "qwen_server_peak_rss_mb": round(qwen_peak[0], 1) or None,
            "passed": all(t.get("passed", True) for t in turns), "n_turns": sum(1 for t in turns if "wav" in t),
            "n_passed": sum(1 for t in turns if t.get("passed")), "peak_rss_mb": round(peak_rss_mb(), 1),
            "clock": "SimClock (simulated wall-clock for deterministic timestamps)", "turns": turns}

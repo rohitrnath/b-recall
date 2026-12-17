@@ -104,6 +104,7 @@ class LlamaServer:
         self._log_fh = None
         self._lock = threading.Lock()
         self.n_requests = 0
+        self.peak_rss_mb: float | None = None
 
     # ------------------------------------------------------------ lifecycle
     def command(self) -> list[str]:
@@ -163,7 +164,22 @@ class LlamaServer:
                      self.placement)
             return self.load_ms
 
+    def hwm_mb(self) -> float | None:
+        """Peak resident memory (VmHWM) of the server child process, MB."""
+        if not self.running:
+            return self.peak_rss_mb
+        try:
+            for line in open(f"/proc/{self.proc.pid}/status"):
+                if line.startswith("VmHWM:"):
+                    v = int(line.split()[1]) / 1024
+                    self.peak_rss_mb = max(self.peak_rss_mb or 0.0, v)
+                    return self.peak_rss_mb
+        except OSError:
+            pass
+        return self.peak_rss_mb
+
     def stop(self):
+        self.hwm_mb()
         p = self.proc
         self.proc = None
         if p is not None and p.poll() is None:
