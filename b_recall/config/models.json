@@ -335,5 +335,61 @@
    "file": "tinyclip/tokenizer.json",
    "sha256": "b556ac8c99757ffb677208af34bc8c6721572114111a6e0aaf5fa69ff0b8d842"
   }
+ ],
+ "optional_detectors": [
+  {
+   "name": "yolo11n",
+   "source": "Ultralytics 8.4.244 asset yolo11n.pt (github.com/ultralytics/assets releases)",
+   "license": "AGPL-3.0 (Ultralytics; commercial licence needed for closed-source use)",
+   "weights_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+   "onnx": "detectors/yolo11n.onnx",
+   "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo11n.pt",
+   "export": "venv-export/bin/python scripts/export_detectors.py yolo11n"
+  },
+  {
+   "name": "yolo26n",
+   "source": "Ultralytics 8.4.244 asset yolo26n.pt (github.com/ultralytics/assets releases)",
+   "license": "AGPL-3.0 (Ultralytics; commercial licence needed for closed-source use)",
+   "weights_sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef",
+   "onnx": "detectors/yolo26n.onnx",
+   "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n.pt",
+   "export": "venv-export/bin/python scripts/export_detectors.py yolo26n"
+  },
+  {
+   "name": "yolo26s",
+   "source": "Ultralytics 8.4.244 asset yolo26s.pt (github.com/ultralytics/assets releases)",
+   "license": "AGPL-3.0 (Ultralytics; commercial licence needed for closed-source use)",
+   "weights_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+   "onnx": "detectors/yolo26s.onnx",
+   "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26s.pt",
+   "export": "venv-export/bin/python scripts/export_detectors.py yolo26s"
+  },
+  {
+   "name": "rtdetr-l",
+   "source": "Ultralytics 8.4.244 asset rtdetr-l.pt (github.com/ultralytics/assets releases)",
+   "license": "AGPL-3.0 (Ultralytics; commercial licence needed for closed-source use)",
+   "weights_sha256": "6de60b10d4bc566f00cda0f5b4d64afe4b66d48dc9695d2171effb7859d8e73f",
+   "onnx": "detectors/rtdetr-l.onnx",
+   "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/rtdetr-l.pt",
+   "export": "venv-export/bin/python scripts/export_detectors.py rtdetr-l"
+  },
+  {
+   "name": "dfine-n",
+   "source": "huggingface.co/ustc-community/dfine-nano-coco (transformers 5.27.1)",
+   "license": "Apache-2.0",
+   "weights_sha256": null,
+   "onnx": "detectors/dfine-n.onnx",
+   "url": "https://huggingface.co/ustc-community/dfine-nano-coco",
+   "export": "venv-export/bin/python scripts/export_detectors.py dfine-n"
+  },
+  {
+   "name": "rtdetrv2-s",
+   "source": "huggingface.co/PekingU/rtdetr_v2_r18vd (transformers 5.27.1)",
+   "license": "Apache-2.0",
+   "weights_sha256": null,
+   "onnx": "detectors/rtdetrv2-s.onnx",
+   "url": "https://huggingface.co/PekingU/rtdetr_v2_r18vd",
+   "export": "venv-export/bin/python scripts/export_detectors.py rtdetrv2-s"
+  }
  ]
 }

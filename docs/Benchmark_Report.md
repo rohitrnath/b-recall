@@ -235,3 +235,20 @@ Full tables, caveats and the AR1 recommendation: [Model_Comparison.md](Model_Com
 
 ![alt object accuracy](../reports/charts/alt_object_accuracy.png)
 ![alt parser accuracy](../reports/charts/alt_parser_accuracy.png)
+
+## Follow-up — alternative object detectors (summary)
+Full tables, caveats and recommendation: [Detector_Comparison.md](Detector_Comparison.md). YOLO27 is not released (Ultralytics:
+"coming soon", early 2027), so YOLO26 is the newest YOLO used.
+
+| Detector | COCO-subset mAP50-95 | Own-sample recall (IoU≥0.5) | Object memory overall (recalibrated) | 4-thread mean ms | 1-thread mean ms | RSS added MB | Licence |
+|---|---|---|---|---|---|---|---|
+| yolov8n (default) | 39.5% | 77.1% | 72.7% | 25.5 | 69.4 | 84 | AGPL-3.0 |
+| yolo11n | 41.8% | 80.1% | 77.3% | 22.8 | 58.2 | 85 | AGPL-3.0 |
+| yolo26n | 44.3% | 71.4% | 67.4% | 16.7 | 47.7 | 83 | AGPL-3.0 |
+| yolo26s | 50.0% | 65.4% | 73.5% | 48.1 | 150.0 | 137 | AGPL-3.0 |
+| dfine-n | 45.1% | 100.0% | 84.8% | 40.8 | 97.2 | 109 | Apache-2.0 |
+| rtdetrv2-s | 50.1% | 100.0% | 85.6% | 118.4 | 409.7 | 241 | Apache-2.0 |
+| rtdetr-l | 55.1% | 93.4% | 74.2% | 203.6 | 726.5 | 284 | AGPL-3.0 (Ultralytics weights) |
+
+![detector accuracy](../reports/charts/det_accuracy.png)
+![detector latency](../reports/charts/det_latency_memory.png)

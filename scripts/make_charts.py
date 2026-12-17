@@ -205,7 +205,47 @@ def alt_parsers():
     fig.tight_layout(); fig.savefig(OUT / "alt_functiongemma_latency.png", dpi=130); plt.close(fig)
 
 
+DET = ["yolov8n", "yolo11n", "yolo26n", "yolo26s", "dfine-n", "rtdetrv2-s", "rtdetr-l"]
+
+
+def detectors():
+    """Alternative detectors: accuracy (COCO subset, own samples, downstream) and CPU latency / memory (measured)."""
+    if not (RAW / "eval_detectors_coco.json").exists():
+        return
+    c, sm = load("eval_detectors_coco.json"), load("eval_detectors_samples.json")
+    fig, axs = plt.subplots(1, 3, figsize=(16, 4.6))
+    grouped(axs[0], DET, {"mAP50-95": [100 * c[m]["coco"]["mAP50_95"] for m in DET], "mAP50": [100 * c[m]["coco"]["mAP50"] for m in DET]},
+            "%", f"COCO val2017 subset ({c['yolov8n']['coco']['images']} images)")
+    grouped(axs[1], DET, {"any box IoU>=0.5": [100 * sm[m]["detection_recall_own_samples"]["all"]["recall_iou50"] for m in DET],
+                          "selected target IoU>=0.5": [100 * sm[m]["detection_recall_own_samples"]["all"]["target_iou50"] for m in DET]},
+            "%", "Recall on own object samples (301 GT boxes)")
+    grouped(axs[2], DET, {"YOLOv8n thresholds": [100 * sm[m]["downstream_object_memory"]["fixed_thresholds"]["test_yolo_3refs"]["overall_accuracy"] for m in DET],
+                          "recalibrated": [100 * sm[m]["downstream_object_memory"]["recalibrated"]["test_yolo_3refs"]["overall_accuracy"] for m in DET]},
+            "%", "Object memory overall accuracy (test split, MobileNet)")
+    for ax in axs:
+        ax.set_ylim(0, 105)
+    fig.tight_layout(); fig.savefig(OUT / "det_accuracy.png", dpi=130); plt.close(fig)
+
+    b1 = {r["model"][4:]: r for r in load("bench_det_t1.json")}
+    b4 = {r["model"][4:]: r for r in load("bench_det_t4.json")}
+    fig, axs = plt.subplots(1, 2, figsize=(14, 4.4))
+    grouped(axs[0], DET, {"1 thread mean": [b1[m]["mean_ms"] for m in DET], "4 threads mean": [b4[m]["mean_ms"] for m in DET]},
+            "ms per 640x640 inference", "Detector latency, ONNX Runtime CPU (isolated process)")
+    grouped(axs[1], DET, {"RSS added by load": [b4[m]["incremental_mb"] for m in DET], "peak VmHWM": [b4[m]["peak_rss_mb"] for m in DET]},
+            "MB", "Detector memory (4 threads)")
+    fig.tight_layout(); fig.savefig(OUT / "det_latency_memory.png", dpi=130); plt.close(fig)
+
+    fig, ax = plt.subplots(figsize=(8, 5))
+    for m in DET:
+        x, y = b4[m]["mean_ms"], 100 * c[m]["coco"]["mAP50_95"]
+        ax.scatter(x, y, s=60)
+        ax.annotate(m, (x, y), textcoords="offset points", xytext=(5, 5), fontsize=9)
+    ax.set_xscale("log"); ax.set_xlabel("mean latency, 4 threads, ms (log)"); ax.set_ylabel("COCO subset mAP50-95 (%)")
+    ax.set_title("Accuracy vs CPU latency"); ax.grid(alpha=0.3, which="both")
+    fig.tight_layout(); fig.savefig(OUT / "det_pareto.png", dpi=130); plt.close(fig)
+
+
 if __name__ == "__main__":
-    for f in (model_latency, e2e, complexity, objects, speech, dbscale, alt_encoders, alt_parsers):
+    for f in (model_latency, e2e, complexity, objects, speech, dbscale, alt_encoders, alt_parsers, detectors):
         f()
     print("charts:", sorted(p.name for p in OUT.glob("*.png")))

@@ -1,0 +1,79 @@
+{
+ "yolov8n": {
+  "kind": "yolo_raw",
+  "file_bytes": 12823574,
+  "file_mb": 12.82,
+  "parameters": 3151904,
+  "param_method": "sum of ONNX initializer element counts",
+  "macs": 4371993600,
+  "mac_method": "Conv/ConvTranspose/MatMul/Gemm MACs via ONNX shape inference at {'images': [1, 3, 640, 640]}",
+  "unresolved_nodes": 0,
+  "gflops": 8.74
+ },
+ "yolo11n": {
+  "kind": "yolo_raw",
+  "file_bytes": 10741251,
+  "file_mb": 10.74,
+  "parameters": 2658290,
+  "param_method": "sum of ONNX initializer element counts",
+  "macs": 3271251200,
+  "mac_method": "Conv/ConvTranspose/MatMul/Gemm MACs via ONNX shape inference at {'images': [1, 3, 640, 640]}",
+  "unresolved_nodes": 0,
+  "gflops": 6.54
+ },
+ "yolo26n": {
+  "kind": "ultra_e2e",
+  "file_bytes": 9941894,
+  "file_mb": 9.94,
+  "parameters": 2450976,
+  "param_method": "sum of ONNX initializer element counts",
+  "macs": 2740153600,
+  "mac_method": "Conv/ConvTranspose/MatMul/Gemm MACs via ONNX shape inference at {'images': [1, 3, 640, 640]}",
+  "unresolved_nodes": 0,
+  "gflops": 5.48
+ },
+ "yolo26s": {
+  "kind": "ultra_e2e",
+  "file_bytes": 38291067,
+  "file_mb": 38.29,
+  "parameters": 9538184,
+  "param_method": "sum of ONNX initializer element counts",
+  "macs": 10466611200,
+  "mac_method": "Conv/ConvTranspose/MatMul/Gemm MACs via ONNX shape inference at {'images': [1, 3, 640, 640]}",
+  "unresolved_nodes": 0,
+  "gflops": 20.93
+ },
+ "rtdetr-l": {
+  "kind": "ultra_rtdetr",
+  "file_bytes": 131661842,
+  "file_mb": 131.66,
+  "parameters": 32834229,
+  "param_method": "sum of ONNX initializer element counts",
+  "macs": 52801945600,
+  "mac_method": "Conv/ConvTranspose/MatMul/Gemm MACs via ONNX shape inference at {'images': [1, 3, 640, 640]}",
+  "unresolved_nodes": 0,
+  "gflops": 105.6
+ },
+ "dfine-n": {
+  "kind": "hf_detr",
+  "file_bytes": 15445566,
+  "file_mb": 15.45,
+  "parameters": 3746883,
+  "param_method": "sum of ONNX initializer element counts",
+  "macs": 44236800,
+  "mac_method": "Conv/ConvTranspose/MatMul/Gemm MACs via ONNX shape inference at {'pixel_values': [1, 3, 640, 640]}",
+  "unresolved_nodes": 148,
+  "gflops": 0.09
+ },
+ "rtdetrv2-s": {
+  "kind": "hf_detr",
+  "file_bytes": 80994768,
+  "file_mb": 80.99,
+  "parameters": 20156060,
+  "param_method": "sum of ONNX initializer element counts",
+  "macs": 25706496000,
+  "mac_method": "Conv/ConvTranspose/MatMul/Gemm MACs via ONNX shape inference at {'pixel_values': [1, 3, 640, 640]}",
+  "unresolved_nodes": 64,
+  "gflops": 51.41
+ }
+}

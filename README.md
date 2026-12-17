@@ -27,6 +27,8 @@ venv/bin/python -m b_recall setup     # downloads models, verifies SHA-256 (b_re
 venv/bin/python -m b_recall setup --optional   # optional: TinyCLIP source + FunctionGemma GGUF; then export TinyCLIP:
 #   venv-export/bin/python scripts/export_tinyclip.py
 # optional parsers/embedders: set embedder.type: tinyclip or agent.intent_parser: functiongemma|hybrid in a config override
+venv-export/bin/python scripts/export_detectors.py   # optional: alternative detectors -> models/detectors/ (needs ultralytics + transformers in venv-export)
+venv/bin/python scripts/make_detector_grids.py   # detector side-by-side overlays -> reports/visual_eval/detectors/
 venv/bin/python scripts/make_visual_eval.py   # overlay visual evaluation -> reports/visual_eval/index.html (gitignored; shipped as b-recall-visual-eval.zip); small contact sheets: reports/visual_eval_preview/
 venv/bin/python -m b_recall doctor    # checks runtimes, model files, hashes
 ~~~
@@ -56,7 +58,7 @@ A copy of the demo outputs is committed in reports/demo_outputs/.
 
 ## Results at a glance (desktop x86 CPU, shared VM — see Benchmark_Report for caveats)
 - All three demos pass every turn: parking 7/7, object memory 11/11, price comparison 7/7; 0 incorrect memory updates.
-- pytest: 53/53 passed (48 baseline + 5 for the optional TinyCLIP / FunctionGemma backends).
+- pytest: 62/62 passed (48 baseline + 5 TinyCLIP / FunctionGemma + 9 alternative-detector tests).
 - End-to-end median (4 threads, end of speech → first playable audio): remember parking 854 ms, verify parking 763 ms, recall parking 166 ms, register object 339 ms, recognize object 172 ms, recall object 188 ms, remember price 349 ms, compare price 324 ms.
 - Peak RAM: 986 MB (benchmark process, 4 threads).
 
@@ -64,6 +66,7 @@ A copy of the demo outputs is committed in reports/demo_outputs/.
 | Document | Content |
 |---|---|
 | [docs/Architecture.md](docs/Architecture.md) | components, data flow, agent FSM, memory schema (Mermaid) |
+| [docs/Detector_Comparison.md](docs/Detector_Comparison.md) | YOLOv8n vs YOLO11n, YOLO26n/s, D-FINE-N, RT-DETRv2-S, RT-DETR-L: COCO subset, own-sample recall, downstream accuracy, latency, AR1 notes |
 | [docs/Model_Comparison.md](docs/Model_Comparison.md) | TinyCLIP vs MobileNetV3-small and FunctionGemma vs rules: accuracy, latency, size, RAM, AR1 recommendation |
 | [docs/Model_Analysis.md](docs/Model_Analysis.md) | models, licences, sizes, formats, precision, AR1 suitability |
 | [docs/Benchmark_Report.md](docs/Benchmark_Report.md) | Tables 1–6, ablations, caveats |
@@ -73,6 +76,7 @@ A copy of the demo outputs is committed in reports/demo_outputs/.
 | [docs/Demo_Script_90s.md](docs/Demo_Script_90s.md) | 90-second hackathon demo script |
 
 ## Known limitations
+- Alternative detectors (YOLO26n/s, YOLO11n, D-FINE-N, RT-DETRv2-S, RT-DETR-L) are selectable with detector.type; YOLOv8n stays the default (see docs/Detector_Comparison.md; D-FINE-N was most accurate on our samples). YOLO27 is not released yet.
 - Optional advanced models TinyCLIP and FunctionGemma (spec §10) were evaluated in a follow-up; neither replaced the defaults (see [docs/Model_Comparison.md](docs/Model_Comparison.md)).
 - QNN HTP / Adreno GPU / LiteRT GPU backends are declared but not executed (no Qualcomm hardware here); selecting them raises BackendUnavailable and falls back loudly to CPU.
 - Test audio is Piper TTS (clean or with synthetic noise) — optimistic versus real speech through glasses microphones.

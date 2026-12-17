@@ -1,0 +1,8 @@
+CPU: Intel(R) Xeon(R) Processor  logical=8  threads=1
+  yolov8n      mean 69.41 ms  p95 72.36  +RSS 83 MB  peak 166 MB
+  yolo11n      mean 58.17 ms  p95 61.59  +RSS 85 MB  peak 183 MB
+  yolo26n      mean 47.73 ms  p95 49.92  +RSS 84 MB  peak 177 MB
+  yolo26s      mean 150.05 ms  p95 153.67  +RSS 137 MB  peak 276 MB
+  dfine-n      mean 97.21 ms  p95 100.81  +RSS 109 MB  peak 207 MB
+  rtdetrv2-s   mean 409.66 ms  p95 418.93  +RSS 241 MB  peak 358 MB
+  rtdetr-l     mean 726.52 ms  p95 747.41  +RSS 284 MB  peak 457 MB

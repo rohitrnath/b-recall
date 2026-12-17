@@ -1,0 +1,1122 @@
+{
+ "yolov8n": {
+  "threads": 1,
+  "runs": 10,
+  "warmup": 3,
+  "peak_rss_mb_process": 842.809344,
+  "overrides": {
+   "detector": {
+    "type": "yolov8n"
+   }
+  },
+  "measurement": "perf_counter_ns from end of voice command (complete WAV available) to first playable TTS chunk; human confirmation time excluded (separate turns).",
+  "stories": {
+   "verify_parking": {
+    "command_wav": "samples/audio/story/verify_parking.wav",
+    "frames": 5,
+    "response": "This is C-042. Your saved parking location is C-047.",
+    "models_invoked": [
+     "ocr_det",
+     "ocr_rec"
+    ],
+    "camera_activated": true,
+    "to_first_audio": {
+     "n": 10,
+     "mean_ms": 1529.7496147,
+     "median_ms": 1531.5336735,
+     "p90_ms": 1538.1411816,
+     "p95_ms": 1538.4162063,
+     "p99_ms": 1538.6362260600001,
+     "min_ms": 1516.746926,
+     "max_ms": 1538.691231,
+     "std_ms": 7.6800936013459005,
+     "throughput_per_s": 0.653701749875002
+    },
+    "incl_full_tts": {
+     "n": 10,
+     "mean_ms": 1607.8185238,
+     "median_ms": 1607.793873,
+     "p90_ms": 1623.8856489,
+     "p95_ms": 1624.99803945,
+     "p99_ms": 1625.88795189,
+     "min_ms": 1574.881835,
+     "max_ms": 1626.11043,
+     "std_ms": 16.792132179287442,
+     "throughput_per_s": 0.6219607407162776
+    },
+    "stages_mean_ms": {
+     "ocr_text_detection": 1300.7270604,
+     "speech_synthesis": 121.5436618,
+     "ocr_text_recognition": 79.142051,
+     "speech_recognition": 66.4230697,
+     "camera_capture": 18.7672983,
+     "image_decoding": 17.8281756,
+     "image_preprocessing": 9.4500172,
+     "ocr_postprocessing": 8.3412994,
+     "image_acquisition": 0.8744475000000002,
+     "sqlite_read": 0.08809520000000001,
+     "agent_decision": 0.0538633
+    }
+   },
+   "register_object": {
+    "command_wav": "samples/audio/story/register_bottle.wav",
+    "frames": 3,
+    "response": "I found the object in front of you (the detector labels it 'cell phone'). You already have a work bottle. Should I add these views to it and set its location to your study desk?",
+    "models_invoked": [
+     "detector",
+     "embedder"
+    ],
+    "camera_activated": true,
+    "to_first_audio": {
+     "n": 10,
+     "mean_ms": 444.5113943,
+     "median_ms": 439.21937,
+     "p90_ms": 466.157291,
+     "p95_ms": 478.38544249999995,
+     "p99_ms": 488.1679637,
+     "min_ms": 415.460803,
+     "max_ms": 490.613594,
+     "std_ms": 21.416484673395704,
+     "throughput_per_s": 2.2496611174045666
+    },
+    "incl_full_tts": {
+     "n": 10,
+     "mean_ms": 577.7505281,
+     "median_ms": 558.6128739999999,
+     "p90_ms": 625.4168221,
+     "p95_ms": 652.49868205,
+     "p99_ms": 674.16417001,
+     "min_ms": 529.097345,
+     "max_ms": 679.580542,
+     "std_ms": 45.918427004850074,
+     "throughput_per_s": 1.7308508627220414
+    },
+    "stages_mean_ms": {
+     "speech_synthesis": 217.53246180000002,
+     "object_detection": 208.837232,
+     "speech_recognition": 91.6150826,
+     "camera_capture": 14.8111852,
+     "image_decoding": 14.1472917,
+     "det_preprocess": 8.3863949,
+     "embedding_extraction": 5.39932,
+     "nms": 5.2016463,
+     "image_acquisition": 0.6168803,
+     "agent_decision": 0.2529664,
+     "object_cropping": 0.24688400000000002,
+     "vector_search": 0.1405988,
+     "image_preprocessing": 0.005654299999999999
+    }
+   },
+   "recognize_object": {
+    "command_wav": "samples/audio/story/is_this_bottle.wav",
+    "frames": 1,
+    "response": "Yes, this looks like your work bottle.",
+    "models_invoked": [
+     "detector",
+     "embedder"
+    ],
+    "camera_activated": true,
+    "to_first_audio": {
+     "n": 10,
+     "mean_ms": 190.3361644,
+     "median_ms": 187.37757499999998,
+     "p90_ms": 201.1240498,
+     "p95_ms": 204.80998540000002,
+     "p99_ms": 207.75873388000002,
+     "min_ms": 182.611487,
+     "max_ms": 208.495921,
+     "std_ms": 8.228827685215133,
+     "throughput_per_s": 5.2538623080501665
+    },
+    "incl_full_tts": {
+     "n": 10,
+     "mean_ms": 190.84294010000002,
+     "median_ms": 187.8867305,
+     "p90_ms": 201.6286182,
+     "p95_ms": 205.3072521,
+     "p99_ms": 208.25015922,
+     "min_ms": 183.114266,
+     "max_ms": 208.985886,
+     "std_ms": 8.227492077259042,
+     "throughput_per_s": 5.239910889425665
+    },
+    "stages_mean_ms": {
+     "object_detection": 69.58748320000001,
+     "speech_recognition": 59.5403155,
+     "speech_synthesis": 48.83832220000001,
+     "camera_capture": 4.5825572999999995,
+     "image_decoding": 4.355673,
+     "det_preprocess": 2.9874748,
+     "embedding_extraction": 1.8067387,
+     "nms": 1.7614476,
+     "image_acquisition": 0.201397,
+     "vector_search": 0.1373819,
+     "sqlite_write": 0.1245432,
+     "agent_decision": 0.07772330000000001,
+     "object_cropping": 0.06766380000000001,
+     "image_preprocessing": 0.0007159
+    }
+   }
+  }
+ },
+ "yolo11n": {
+  "threads": 1,
+  "runs": 10,
+  "warmup": 3,
+  "peak_rss_mb_process": 879.55456,
+  "overrides": {
+   "detector": {
+    "type": "yolo11n"
+   }
+  },
+  "measurement": "perf_counter_ns from end of voice command (complete WAV available) to first playable TTS chunk; human confirmation time excluded (separate turns).",
+  "stories": {
+   "verify_parking": {
+    "command_wav": "samples/audio/story/verify_parking.wav",
+    "frames": 5,
+    "response": "This is C-042. Your saved parking location is C-047.",
+    "models_invoked": [
+     "ocr_det",
+     "ocr_rec"
+    ],
+    "camera_activated": true,
+    "to_first_audio": {
+     "n": 10,
+     "mean_ms": 1522.6432965,
+     "median_ms": 1512.0459315,
+     "p90_ms": 1547.2053981,
+     "p95_ms": 1576.2903700499999,
+     "p99_ms": 1599.55834761,
+     "min_ms": 1500.910134,
+     "max_ms": 1605.375342,
+     "std_ms": 32.00130226853807,
+     "throughput_per_s": 0.6567526368773529
+    },
+    "incl_full_tts": {
+     "n": 10,
+     "mean_ms": 1591.1666301999999,
+     "median_ms": 1577.536784,
+     "p90_ms": 1629.8649846,
+     "p95_ms": 1653.7583583,
+     "p99_ms": 1672.87305726,
+     "min_ms": 1562.527564,
+     "max_ms": 1677.651732,
+     "std_ms": 36.578413024240945,
+     "throughput_per_s": 0.6284696907415072
+    },
+    "stages_mean_ms": {
+     "ocr_text_detection": 1295.3768847,
+     "speech_synthesis": 111.607203,
+     "ocr_text_recognition": 79.4553641,
+     "speech_recognition": 66.9146226,
+     "camera_capture": 18.9384468,
+     "image_decoding": 18.0063525,
+     "image_preprocessing": 9.3861869,
+     "ocr_postprocessing": 8.751974299999999,
+     "image_acquisition": 0.8677821,
+     "sqlite_read": 0.08678900000000002,
+     "agent_decision": 0.055217300000000004
+    }
+   },
+   "register_object": {
+    "command_wav": "samples/audio/story/register_bottle.wav",
+    "frames": 3,
+    "response": "I found the object in front of you (the detector labels it 'remote'). You already have a work bottle. Should I add these views to it and set its location to your study desk?",
+    "models_invoked": [
+     "detector",
+     "embedder"
+    ],
+    "camera_activated": true,
+    "to_first_audio": {
+     "n": 10,
+     "mean_ms": 403.3024128,
+     "median_ms": 397.336324,
+     "p90_ms": 438.3168943,
+     "p95_ms": 442.56481915,
+     "p99_ms": 445.96315903,
+     "min_ms": 375.948201,
+     "max_ms": 446.812744,
+     "std_ms": 22.296852303935506,
+     "throughput_per_s": 2.479528929810558
+    },
+    "incl_full_tts": {
+     "n": 10,
+     "mean_ms": 526.7620195,
+     "median_ms": 523.8383305,
+     "p90_ms": 553.2066653,
+     "p95_ms": 559.76046215,
+     "p99_ms": 565.00349963,
+     "min_ms": 485.087504,
+     "max_ms": 566.314259,
+     "std_ms": 25.655262891657635,
+     "throughput_per_s": 1.8983904742205888
+    },
+    "stages_mean_ms": {
+     "speech_synthesis": 202.9852474,
+     "object_detection": 182.07057830000002,
+     "speech_recognition": 92.6358053,
+     "camera_capture": 14.701328900000002,
+     "image_decoding": 14.001895100000002,
+     "det_preprocess": 7.6206417,
+     "embedding_extraction": 5.678544099999999,
+     "nms": 4.3662692,
+     "image_acquisition": 0.6477677,
+     "object_cropping": 0.5615481000000001,
+     "agent_decision": 0.27440030000000004,
+     "vector_search": 0.1564663,
+     "image_preprocessing": 0.005551100000000001
+    }
+   },
+   "recognize_object": {
+    "command_wav": "samples/audio/story/is_this_bottle.wav",
+    "frames": 1,
+    "response": "Yes, this looks like your work bottle.",
+    "models_invoked": [
+     "detector",
+     "embedder"
+    ],
+    "camera_activated": true,
+    "to_first_audio": {
+     "n": 10,
+     "mean_ms": 185.07021079999998,
+     "median_ms": 186.3065655,
+     "p90_ms": 190.5188059,
+     "p95_ms": 192.77577595,
+     "p99_ms": 194.58135199,
+     "min_ms": 176.04143,
+     "max_ms": 195.032746,
+     "std_ms": 6.196117087425387,
+     "throughput_per_s": 5.403354735898967
+    },
+    "incl_full_tts": {
+     "n": 10,
+     "mean_ms": 185.6458496,
+     "median_ms": 186.88171499999999,
+     "p90_ms": 191.1121881,
+     "p95_ms": 193.37473455,
+     "p99_ms": 195.18477171,
+     "min_ms": 176.584222,
+     "max_ms": 195.637281,
+     "std_ms": 6.218626257254985,
+     "throughput_per_s": 5.386600358449382
+    },
+    "stages_mean_ms": {
+     "object_detection": 61.686328,
+     "speech_recognition": 61.0176827,
+     "speech_synthesis": 50.3978326,
+     "camera_capture": 4.5829327,
+     "image_decoding": 4.362945,
+     "det_preprocess": 2.7772726999999997,
+     "embedding_extraction": 1.8776221999999998,
+     "nms": 1.6401053,
+     "image_acquisition": 0.19776290000000002,
+     "vector_search": 0.12784639999999997,
+     "sqlite_write": 0.1215804,
+     "agent_decision": 0.07646270000000001,
+     "object_cropping": 0.0639257,
+     "image_preprocessing": 0.0007116
+    }
+   }
+  }
+ },
+ "yolo26n": {
+  "threads": 1,
+  "runs": 10,
+  "warmup": 3,
+  "peak_rss_mb_process": 878.665728,
+  "overrides": {
+   "detector": {
+    "type": "yolo26n"
+   }
+  },
+  "measurement": "perf_counter_ns from end of voice command (complete WAV available) to first playable TTS chunk; human confirmation time excluded (separate turns).",
+  "stories": {
+   "verify_parking": {
+    "command_wav": "samples/audio/story/verify_parking.wav",
+    "frames": 5,
+    "response": "This is C-042. Your saved parking location is C-047.",
+    "models_invoked": [
+     "ocr_det",
+     "ocr_rec"
+    ],
+    "camera_activated": true,
+    "to_first_audio": {
+     "n": 10,
+     "mean_ms": 1521.0062666000001,
+     "median_ms": 1521.1920085000002,
+     "p90_ms": 1546.8391018,
+     "p95_ms": 1562.3961229000001,
+     "p99_ms": 1574.8417397800001,
+     "min_ms": 1463.462304,
+     "max_ms": 1577.953144,
+     "std_ms": 32.38491436658545,
+     "throughput_per_s": 0.6574594871560668
+    },
+    "incl_full_tts": {
+     "n": 10,
+     "mean_ms": 1592.8898946000002,
+     "median_ms": 1592.2355515,
+     "p90_ms": 1626.9817768999999,
+     "p95_ms": 1635.39199295,
+     "p99_ms": 1642.1201657899999,
+     "min_ms": 1540.162613,
+     "max_ms": 1643.802209,
+     "std_ms": 32.93992502225471,
+     "throughput_per_s": 0.6277897822003045
+    },
+    "stages_mean_ms": {
+     "ocr_text_detection": 1294.9748628,
+     "speech_synthesis": 115.47873560000001,
+     "ocr_text_recognition": 79.79865809999998,
+     "speech_recognition": 65.29817769999998,
+     "camera_capture": 18.7517266,
+     "image_decoding": 17.804450799999998,
+     "image_preprocessing": 9.4964093,
+     "ocr_postprocessing": 8.383077100000001,
+     "image_acquisition": 0.8848604999999999,
+     "sqlite_read": 0.0914414,
+     "agent_decision": 0.053351
+    }
+   },
+   "register_object": {
+    "command_wav": "samples/audio/story/register_bottle.wav",
+    "frames": 3,
+    "response": "I found the object in front of you (the detector labels it 'cell phone'). You already have a work bottle. Should I add these views to it and set its location to your study desk?",
+    "models_invoked": [
+     "detector",
+     "embedder"
+    ],
+    "camera_activated": true,
+    "to_first_audio": {
+     "n": 10,
+     "mean_ms": 354.0138449,
+     "median_ms": 348.222178,
+     "p90_ms": 374.1157821,
+     "p95_ms": 380.91422504999997,
+     "p99_ms": 386.35297941,
+     "min_ms": 340.949836,
+     "max_ms": 387.712668,
+     "std_ms": 14.586030500678666,
+     "throughput_per_s": 2.824748281476039
+    },
+    "incl_full_tts": {
+     "n": 10,
+     "mean_ms": 463.290151,
+     "median_ms": 457.9943525,
+     "p90_ms": 497.6903053,
+     "p95_ms": 508.86659664999996,
+     "p99_ms": 517.8076297299999,
+     "min_ms": 439.056489,
+     "max_ms": 520.042888,
+     "std_ms": 25.53123499276374,
+     "throughput_per_s": 2.1584745495701245
+    },
+    "stages_mean_ms": {
+     "speech_synthesis": 185.38177560000003,
+     "object_detection": 146.5107731,
+     "speech_recognition": 87.1105618,
+     "camera_capture": 14.2352551,
+     "image_decoding": 13.6395612,
+     "det_preprocess": 6.3502567,
+     "embedding_extraction": 5.345771399999999,
+     "nms": 0.5618915,
+     "image_acquisition": 0.5571463999999999,
+     "agent_decision": 0.23262339999999998,
+     "object_cropping": 0.1884556,
+     "vector_search": 0.12754030000000002,
+     "image_preprocessing": 0.0045918
+    }
+   },
+   "recognize_object": {
+    "command_wav": "samples/audio/story/is_this_bottle.wav",
+    "frames": 1,
+    "response": "Yes, this looks like your work bottle.",
+    "models_invoked": [
+     "detector",
+     "embedder"
+    ],
+    "camera_activated": true,
+    "to_first_audio": {
+     "n": 10,
+     "mean_ms": 165.80849920000003,
+     "median_ms": 160.805502,
+     "p90_ms": 178.1472568,
+     "p95_ms": 188.15070189999997,
+     "p99_ms": 196.15345798,
+     "min_ms": 156.999663,
+     "max_ms": 198.154147,
+     "std_ms": 12.658818251082712,
+     "throughput_per_s": 6.031053925612034
+    },
+    "incl_full_tts": {
+     "n": 10,
+     "mean_ms": 166.26859829999998,
+     "median_ms": 161.2819475,
+     "p90_ms": 178.64097959999998,
+     "p95_ms": 188.65393229999998,
+     "p99_ms": 196.66429446,
+     "min_ms": 157.389289,
+     "max_ms": 198.666885,
+     "std_ms": 12.683298905202678,
+     "throughput_per_s": 6.0143647701635805
+    },
+    "stages_mean_ms": {
+     "speech_recognition": 57.714968299999995,
+     "object_detection": 49.8354839,
+     "speech_synthesis": 47.933257600000005,
+     "camera_capture": 4.4525133,
+     "image_decoding": 4.261593700000001,
+     "det_preprocess": 2.792488,
+     "embedding_extraction": 1.8320219000000002,
+     "nms": 0.2061947,
+     "image_acquisition": 0.1722748,
+     "vector_search": 0.1219796,
+     "sqlite_write": 0.1092185,
+     "agent_decision": 0.06975519999999999,
+     "object_cropping": 0.0573939,
+     "image_preprocessing": 0.0007009000000000001
+    }
+   }
+  }
+ },
+ "yolo26s": {
+  "threads": 1,
+  "runs": 10,
+  "warmup": 3,
+  "peak_rss_mb_process": 971.804672,
+  "overrides": {
+   "detector": {
+    "type": "yolo26s"
+   }
+  },
+  "measurement": "perf_counter_ns from end of voice command (complete WAV available) to first playable TTS chunk; human confirmation time excluded (separate turns).",
+  "stories": {
+   "verify_parking": {
+    "command_wav": "samples/audio/story/verify_parking.wav",
+    "frames": 5,
+    "response": "This is C-042. Your saved parking location is C-047.",
+    "models_invoked": [
+     "ocr_det",
+     "ocr_rec"
+    ],
+    "camera_activated": true,
+    "to_first_audio": {
+     "n": 10,
+     "mean_ms": 1477.6941578,
+     "median_ms": 1474.7321605,
+     "p90_ms": 1505.470388,
+     "p95_ms": 1506.9814655,
+     "p99_ms": 1508.1903275,
+     "min_ms": 1440.793411,
+     "max_ms": 1508.492543,
+     "std_ms": 20.613347656033266,
+     "throughput_per_s": 0.6767300220559889
+    },
+    "incl_full_tts": {
+     "n": 10,
+     "mean_ms": 1544.0423696999999,
+     "median_ms": 1544.9423590000001,
+     "p90_ms": 1575.5974908,
+     "p95_ms": 1580.4070989,
+     "p99_ms": 1584.25478538,
+     "min_ms": 1492.910542,
+     "max_ms": 1585.216707,
+     "std_ms": 25.960675964349793,
+     "throughput_per_s": 0.6476506212677928
+    },
+    "stages_mean_ms": {
+     "ocr_text_detection": 1255.4328715,
+     "speech_synthesis": 108.6825,
+     "ocr_text_recognition": 78.1223573,
+     "speech_recognition": 64.5946471,
+     "camera_capture": 18.700769,
+     "image_decoding": 17.816376799999997,
+     "image_preprocessing": 9.6194785,
+     "ocr_postprocessing": 8.1992224,
+     "image_acquisition": 0.8282875000000001,
+     "sqlite_read": 0.0824911,
+     "agent_decision": 0.0526378
+    }
+   },
+   "register_object": {
+    "command_wav": "samples/audio/story/register_bottle.wav",
+    "frames": 3,
+    "response": "I found the object in front of you (the detector labels it 'cell phone'). You already have a work bottle. Should I add these views to it and set its location to your study desk?",
+    "models_invoked": [
+     "detector",
+     "embedder"
+    ],
+    "camera_activated": true,
+    "to_first_audio": {
+     "n": 10,
+     "mean_ms": 696.5086365,
+     "median_ms": 698.4861095,
+     "p90_ms": 709.2160582,
+     "p95_ms": 711.0976666,
+     "p99_ms": 712.60295332,
+     "min_ms": 677.728779,
+     "max_ms": 712.979275,
+     "std_ms": 11.136553376736213,
+     "throughput_per_s": 1.435732376593438
+    },
+    "incl_full_tts": {
+     "n": 10,
+     "mean_ms": 843.482216,
+     "median_ms": 847.3718025000001,
+     "p90_ms": 863.1348578999999,
+     "p95_ms": 863.35703145,
+     "p99_ms": 863.53477029,
+     "min_ms": 774.07344,
+     "max_ms": 863.579205,
+     "std_ms": 26.282582598199802,
+     "throughput_per_s": 1.1855614511260781
+    },
+    "stages_mean_ms": {
+     "object_detection": 460.34384249999994,
+     "speech_synthesis": 245.1640602,
+     "speech_recognition": 89.0929993,
+     "camera_capture": 14.719076300000001,
+     "image_decoding": 14.059284,
+     "det_preprocess": 7.831821700000001,
+     "embedding_extraction": 5.742208,
+     "nms": 0.8295808000000001,
+     "image_acquisition": 0.613405,
+     "object_cropping": 0.35414979999999996,
+     "agent_decision": 0.26247879999999996,
+     "vector_search": 0.1544717,
+     "image_preprocessing": 0.0056232
+    }
+   },
+   "recognize_object": {
+    "command_wav": "samples/audio/story/is_this_bottle.wav",
+    "frames": 1,
+    "response": "Yes, this looks like your work bottle.",
+    "models_invoked": [
+     "detector",
+     "embedder"
+    ],
+    "camera_activated": true,
+    "to_first_audio": {
+     "n": 10,
+     "mean_ms": 284.0243126,
+     "median_ms": 282.7468905,
+     "p90_ms": 296.2282945,
+     "p95_ms": 297.02125975,
+     "p99_ms": 297.65563195000004,
+     "min_ms": 271.917235,
+     "max_ms": 297.814225,
+     "std_ms": 9.629697125760835,
+     "throughput_per_s": 3.5208253506393667
+    },
+    "incl_full_tts": {
+     "n": 10,
+     "mean_ms": 284.61121430000003,
+     "median_ms": 283.3431805,
+     "p90_ms": 296.88714999999996,
+     "p95_ms": 297.66295,
+     "p99_ms": 298.28359,
+     "min_ms": 272.453441,
+     "max_ms": 298.43875,
+     "std_ms": 9.663359037319614,
+     "throughput_per_s": 3.5135649958821733
+    },
+    "stages_mean_ms": {
+     "object_detection": 156.3596401,
+     "speech_recognition": 61.083397500000004,
+     "speech_synthesis": 55.21065539999999,
+     "camera_capture": 4.5313237,
+     "image_decoding": 4.2961415,
+     "det_preprocess": 3.2908722,
+     "embedding_extraction": 1.9766949,
+     "nms": 0.2970173,
+     "image_acquisition": 0.2112591,
+     "vector_search": 0.1517455,
+     "sqlite_write": 0.1205801,
+     "agent_decision": 0.0849731,
+     "object_cropping": 0.0789382,
+     "image_preprocessing": 0.0007335
+    }
+   }
+  }
+ },
+ "dfine-n": {
+  "threads": 1,
+  "runs": 10,
+  "warmup": 3,
+  "peak_rss_mb_process": 970.973184,
+  "overrides": {
+   "detector": {
+    "type": "dfine-n"
+   }
+  },
+  "measurement": "perf_counter_ns from end of voice command (complete WAV available) to first playable TTS chunk; human confirmation time excluded (separate turns).",
+  "stories": {
+   "verify_parking": {
+    "command_wav": "samples/audio/story/verify_parking.wav",
+    "frames": 5,
+    "response": "This is C-042. Your saved parking location is C-047.",
+    "models_invoked": [
+     "ocr_det",
+     "ocr_rec"
+    ],
+    "camera_activated": true,
+    "to_first_audio": {
+     "n": 10,
+     "mean_ms": 1490.7386774000001,
+     "median_ms": 1489.0390605,
+     "p90_ms": 1501.9742861,
+     "p95_ms": 1523.70934055,
+     "p99_ms": 1541.09738411,
+     "min_ms": 1466.942035,
+     "max_ms": 1545.444395,
+     "std_ms": 21.38880344579149,
+     "throughput_per_s": 0.670808381884947
+    },
+    "incl_full_tts": {
+     "n": 10,
+     "mean_ms": 1555.5092906999998,
+     "median_ms": 1552.3170584999998,
+     "p90_ms": 1570.9554485,
+     "p95_ms": 1596.14588375,
+     "p99_ms": 1616.29823195,
+     "min_ms": 1531.940159,
+     "max_ms": 1621.336319,
+     "std_ms": 25.975826917866176,
+     "throughput_per_s": 0.6428762630855047
+    },
+    "stages_mean_ms": {
+     "ocr_text_detection": 1266.5895540000001,
+     "speech_synthesis": 106.61475700000001,
+     "ocr_text_recognition": 79.2207038,
+     "speech_recognition": 66.2977971,
+     "camera_capture": 18.428176099999998,
+     "image_decoding": 17.511202700000002,
+     "image_preprocessing": 9.2796769,
+     "ocr_postprocessing": 8.397978,
+     "image_acquisition": 0.8548963,
+     "sqlite_read": 0.0855776,
+     "agent_decision": 0.0564395
+    }
+   },
+   "register_object": {
+    "command_wav": "samples/audio/story/register_bottle.wav",
+    "frames": 3,
+    "response": "I see a bottle. You already have a work bottle. Should I add these views to it and set its location to your study desk?",
+    "models_invoked": [
+     "detector",
+     "embedder"
+    ],
+    "camera_activated": true,
+    "to_first_audio": {
+     "n": 10,
+     "mean_ms": 451.92447780000003,
+     "median_ms": 451.7911375,
+     "p90_ms": 455.13328870000004,
+     "p95_ms": 456.35004235,
+     "p99_ms": 457.32344527000004,
+     "min_ms": 446.529882,
+     "max_ms": 457.566796,
+     "std_ms": 3.265217009455471,
+     "throughput_per_s": 2.2127590983079073
+    },
+    "incl_full_tts": {
+     "n": 10,
+     "mean_ms": 572.9053484,
+     "median_ms": 571.2881494999999,
+     "p90_ms": 585.0484740999999,
+     "p95_ms": 608.54790205,
+     "p99_ms": 627.34744441,
+     "min_ms": 545.799572,
+     "max_ms": 632.04733,
+     "std_ms": 23.642730061924837,
+     "throughput_per_s": 1.7454890284979578
+    },
+    "stages_mean_ms": {
+     "object_detection": 284.0650336,
+     "speech_synthesis": 150.617127,
+     "speech_recognition": 89.99229720000001,
+     "camera_capture": 14.213175999999999,
+     "image_decoding": 13.5414659,
+     "det_preprocess": 6.3657837,
+     "embedding_extraction": 5.581245900000001,
+     "nms": 1.2856076,
+     "image_acquisition": 0.6288184,
+     "agent_decision": 0.2581965,
+     "object_cropping": 0.19749049999999999,
+     "vector_search": 0.1387646,
+     "image_preprocessing": 0.0051718
+    }
+   },
+   "recognize_object": {
+    "command_wav": "samples/audio/story/is_this_bottle.wav",
+    "frames": 1,
+    "response": "Yes, this looks like your work bottle.",
+    "models_invoked": [
+     "detector",
+     "embedder"
+    ],
+    "camera_activated": true,
+    "to_first_audio": {
+     "n": 10,
+     "mean_ms": 215.15598099999997,
+     "median_ms": 212.3678625,
+     "p90_ms": 225.5874479,
+     "p95_ms": 226.84269544999998,
+     "p99_ms": 227.84689348999999,
+     "min_ms": 209.649215,
+     "max_ms": 228.097943,
+     "std_ms": 6.505567406898304,
+     "throughput_per_s": 4.647790850861822
+    },
+    "incl_full_tts": {
+     "n": 10,
+     "mean_ms": 226.4856291,
+     "median_ms": 212.882544,
+     "p90_ms": 239.17106079999996,
+     "p95_ms": 286.5671658999999,
+     "p99_ms": 324.48404998,
+     "min_ms": 210.148213,
+     "max_ms": 333.963271,
+     "std_ms": 38.15487418460808,
+     "throughput_per_s": 4.4152911775186885
+    },
+    "stages_mean_ms": {
+     "object_detection": 95.4955278,
+     "speech_recognition": 61.37823010000001,
+     "speech_synthesis": 47.4623589,
+     "camera_capture": 4.4747113,
+     "image_decoding": 4.249249300000001,
+     "det_preprocess": 2.6235819,
+     "embedding_extraction": 1.8847441,
+     "nms": 0.44640230000000003,
+     "image_acquisition": 0.20238679999999998,
+     "vector_search": 0.1343324,
+     "sqlite_write": 0.12448700000000001,
+     "agent_decision": 0.0800438,
+     "object_cropping": 0.06497629999999999,
+     "image_preprocessing": 0.0007097
+    }
+   }
+  }
+ },
+ "rtdetrv2-s": {
+  "threads": 1,
+  "runs": 10,
+  "warmup": 3,
+  "peak_rss_mb_process": 1051.152384,
+  "overrides": {
+   "detector": {
+    "type": "rtdetrv2-s"
+   }
+  },
+  "measurement": "perf_counter_ns from end of voice command (complete WAV available) to first playable TTS chunk; human confirmation time excluded (separate turns).",
+  "stories": {
+   "verify_parking": {
+    "command_wav": "samples/audio/story/verify_parking.wav",
+    "frames": 5,
+    "response": "This is C-042. Your saved parking location is C-047.",
+    "models_invoked": [
+     "ocr_det",
+     "ocr_rec"
+    ],
+    "camera_activated": true,
+    "to_first_audio": {
+     "n": 10,
+     "mean_ms": 1494.7589987,
+     "median_ms": 1493.4515124999998,
+     "p90_ms": 1515.1545449999999,
+     "p95_ms": 1518.3017325,
+     "p99_ms": 1520.8194825,
+     "min_ms": 1472.385486,
+     "max_ms": 1521.44892,
+     "std_ms": 14.196201716584916,
+     "throughput_per_s": 0.6690041678087942
+    },
+    "incl_full_tts": {
+     "n": 10,
+     "mean_ms": 1558.1283609999998,
+     "median_ms": 1562.2320755,
+     "p90_ms": 1576.0603660999998,
+     "p95_ms": 1576.42605005,
+     "p99_ms": 1576.7185972099999,
+     "min_ms": 1523.931035,
+     "max_ms": 1576.791734,
+     "std_ms": 17.563410962739344,
+     "throughput_per_s": 0.641795647284287
+    },
+    "stages_mean_ms": {
+     "ocr_text_detection": 1268.0394006000001,
+     "speech_synthesis": 103.4742282,
+     "ocr_text_recognition": 80.276496,
+     "speech_recognition": 68.8020571,
+     "camera_capture": 19.007822299999997,
+     "image_decoding": 18.0857057,
+     "image_preprocessing": 9.4602399,
+     "ocr_postprocessing": 8.360739699999998,
+     "image_acquisition": 0.8598883,
+     "sqlite_read": 0.0847458,
+     "agent_decision": 0.057292600000000006
+    }
+   },
+   "register_object": {
+    "command_wav": "samples/audio/story/register_bottle.wav",
+    "frames": 3,
+    "response": "I found the object in front of you (the detector labels it 'cell phone'). You already have a work bottle. Should I add these views to it and set its location to your study desk?",
+    "models_invoked": [
+     "detector",
+     "embedder"
+    ],
+    "camera_activated": true,
+    "to_first_audio": {
+     "n": 10,
+     "mean_ms": 1454.8012979999999,
+     "median_ms": 1453.999548,
+     "p90_ms": 1469.0575788,
+     "p95_ms": 1477.5721629,
+     "p99_ms": 1484.3838301800001,
+     "min_ms": 1434.244399,
+     "max_ms": 1486.086747,
+     "std_ms": 14.989117226165769,
+     "throughput_per_s": 0.6873790952584097
+    },
+    "incl_full_tts": {
+     "n": 10,
+     "mean_ms": 1579.6810045,
+     "median_ms": 1571.8020285,
+     "p90_ms": 1601.3324627,
+     "p95_ms": 1650.7451253499999,
+     "p99_ms": 1690.27525547,
+     "min_ms": 1535.613576,
+     "max_ms": 1700.157788,
+     "std_ms": 46.22631110765915,
+     "throughput_per_s": 0.633039200415352
+    },
+    "stages_mean_ms": {
+     "object_detection": 1230.7163768,
+     "speech_synthesis": 204.0339811,
+     "speech_recognition": 90.6038204,
+     "camera_capture": 14.718477799999999,
+     "image_decoding": 13.986771999999998,
+     "det_preprocess": 7.522626900000001,
+     "embedding_extraction": 5.9620541000000005,
+     "nms": 1.6362435000000002,
+     "image_acquisition": 0.6828955000000001,
+     "object_cropping": 0.2933511,
+     "agent_decision": 0.2765991,
+     "vector_search": 0.1613414,
+     "image_preprocessing": 0.005738
+    }
+   },
+   "recognize_object": {
+    "command_wav": "samples/audio/story/is_this_bottle.wav",
+    "frames": 1,
+    "response": "Yes, this looks like your work bottle.",
+    "models_invoked": [
+     "detector",
+     "embedder"
+    ],
+    "camera_activated": true,
+    "to_first_audio": {
+     "n": 10,
+     "mean_ms": 571.8528192,
+     "median_ms": 568.9667469999999,
+     "p90_ms": 583.2870858,
+     "p95_ms": 591.1100379,
+     "p99_ms": 597.36839958,
+     "min_ms": 562.302949,
+     "max_ms": 598.93299,
+     "std_ms": 11.057357623898387,
+     "throughput_per_s": 1.7487017050977582
+    },
+    "incl_full_tts": {
+     "n": 10,
+     "mean_ms": 572.5292658000001,
+     "median_ms": 569.646643,
+     "p90_ms": 583.9857499,
+     "p95_ms": 591.76232995,
+     "p99_ms": 597.98359399,
+     "min_ms": 562.959255,
+     "max_ms": 599.53891,
+     "std_ms": 11.039446500814487,
+     "throughput_per_s": 1.7466356040379725
+    },
+    "stages_mean_ms": {
+     "object_detection": 419.50841899999995,
+     "speech_recognition": 72.23754199999999,
+     "speech_synthesis": 68.6811621,
+     "camera_capture": 4.709466999999999,
+     "image_decoding": 4.438526900000001,
+     "det_preprocess": 2.7948872000000002,
+     "embedding_extraction": 2.0503074000000003,
+     "nms": 0.5405976,
+     "image_acquisition": 0.2426695,
+     "vector_search": 0.1572958,
+     "sqlite_write": 0.1353848,
+     "object_cropping": 0.0940269,
+     "agent_decision": 0.0865409,
+     "image_preprocessing": 0.0007171
+    }
+   }
+  }
+ },
+ "rtdetr-l": {
+  "threads": 1,
+  "runs": 10,
+  "warmup": 3,
+  "peak_rss_mb_process": 1217.4336,
+  "overrides": {
+   "detector": {
+    "type": "rtdetr-l"
+   }
+  },
+  "measurement": "perf_counter_ns from end of voice command (complete WAV available) to first playable TTS chunk; human confirmation time excluded (separate turns).",
+  "stories": {
+   "verify_parking": {
+    "command_wav": "samples/audio/story/verify_parking.wav",
+    "frames": 5,
+    "response": "This is C-042. Your saved parking location is C-047.",
+    "models_invoked": [
+     "ocr_det",
+     "ocr_rec"
+    ],
+    "camera_activated": true,
+    "to_first_audio": {
+     "n": 10,
+     "mean_ms": 1524.0103061,
+     "median_ms": 1525.961792,
+     "p90_ms": 1540.0480837999999,
+     "p95_ms": 1547.1902309,
+     "p99_ms": 1552.9039485800001,
+     "min_ms": 1491.579223,
+     "max_ms": 1554.332378,
+     "std_ms": 17.66140929338634,
+     "throughput_per_s": 0.6561635416751465
+    },
+    "incl_full_tts": {
+     "n": 10,
+     "mean_ms": 1591.5218766,
+     "median_ms": 1591.413417,
+     "p90_ms": 1611.3814212,
+     "p95_ms": 1615.1037006,
+     "p99_ms": 1618.08152412,
+     "min_ms": 1566.90254,
+     "max_ms": 1618.82598,
+     "std_ms": 18.33622483803869,
+     "throughput_per_s": 0.6283294089153961
+    },
+    "stages_mean_ms": {
+     "ocr_text_detection": 1298.9222696000002,
+     "speech_synthesis": 106.9115576,
+     "ocr_text_recognition": 81.80330469999998,
+     "speech_recognition": 66.0379144,
+     "camera_capture": 18.651617299999998,
+     "image_decoding": 17.6893097,
+     "image_preprocessing": 9.4792594,
+     "ocr_postprocessing": 9.0107563,
+     "image_acquisition": 0.8941018999999999,
+     "sqlite_read": 0.08492720000000001,
+     "agent_decision": 0.05438620000000001
+    }
+   },
+   "register_object": {
+    "command_wav": "samples/audio/story/register_bottle.wav",
+    "frames": 3,
+    "response": "I see a bottle. You already have a work bottle. Should I add these views to it and set its location to your study desk?",
+    "models_invoked": [
+     "detector",
+     "embedder"
+    ],
+    "camera_activated": true,
+    "to_first_audio": {
+     "n": 10,
+     "mean_ms": 2317.1478803,
+     "median_ms": 2316.9344035000004,
+     "p90_ms": 2351.1552103999998,
+     "p95_ms": 2360.7465572,
+     "p99_ms": 2368.41963464,
+     "min_ms": 2281.997366,
+     "max_ms": 2370.337904,
+     "std_ms": 27.79251201596345,
+     "throughput_per_s": 0.4315650323839195
+    },
+    "incl_full_tts": {
+     "n": 10,
+     "mean_ms": 2440.3509364000006,
+     "median_ms": 2430.501528,
+     "p90_ms": 2498.2843798000004,
+     "p95_ms": 2518.5722959,
+     "p99_ms": 2534.80262878,
+     "min_ms": 2388.039746,
+     "max_ms": 2538.860212,
+     "std_ms": 47.40631578106356,
+     "throughput_per_s": 0.4097771288072188
+    },
+    "stages_mean_ms": {
+     "object_detection": 2136.8172376999996,
+     "speech_synthesis": 157.3472085,
+     "speech_recognition": 93.152738,
+     "camera_capture": 15.044010600000002,
+     "image_decoding": 14.273413,
+     "det_preprocess": 6.1728355,
+     "embedding_extraction": 6.1009717000000006,
+     "nms": 1.1232592000000001,
+     "image_acquisition": 0.7197918000000001,
+     "object_cropping": 0.309303,
+     "agent_decision": 0.2831384,
+     "vector_search": 0.1829932,
+     "image_preprocessing": 0.0059401
+    }
+   },
+   "recognize_object": {
+    "command_wav": "samples/audio/story/is_this_bottle.wav",
+    "frames": 1,
+    "response": "Yes, this looks like your work bottle.",
+    "models_invoked": [
+     "detector",
+     "embedder"
+    ],
+    "camera_activated": true,
+    "to_first_audio": {
+     "n": 10,
+     "mean_ms": 836.5151914,
+     "median_ms": 835.522102,
+     "p90_ms": 848.2067632,
+     "p95_ms": 850.2549211,
+     "p99_ms": 851.89344742,
+     "min_ms": 821.472896,
+     "max_ms": 852.303079,
+     "std_ms": 9.472344225541384,
+     "throughput_per_s": 1.195435552492944
+    },
+    "incl_full_tts": {
+     "n": 10,
+     "mean_ms": 837.0894748999999,
+     "median_ms": 836.106822,
+     "p90_ms": 848.8036002,
+     "p95_ms": 850.8204155999999,
+     "p99_ms": 852.43386792,
+     "min_ms": 821.994935,
+     "max_ms": 852.837231,
+     "std_ms": 9.47509361906884,
+     "throughput_per_s": 1.1946154264088216
+    },
+    "stages_mean_ms": {
+     "object_detection": 717.8792940000001,
+     "speech_recognition": 61.9964082,
+     "speech_synthesis": 45.4359563,
+     "camera_capture": 4.5945337,
+     "image_decoding": 4.3388152,
+     "det_preprocess": 2.8338283,
+     "embedding_extraction": 1.9572288999999998,
+     "nms": 0.334675,
+     "image_acquisition": 0.2281956,
+     "vector_search": 0.1489494,
+     "sqlite_write": 0.1307088,
+     "agent_decision": 0.08070680000000001,
+     "object_cropping": 0.08070340000000001,
+     "image_preprocessing": 0.0006801999999999999
+    }
+   }
+  }
+ }
+}

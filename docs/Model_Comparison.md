@@ -167,6 +167,22 @@ zero-shot, without fine-tuning on this command set.
   reference text. Its memory cost and per-call latency make it a stretch for AR1 glasses; fine-tuning FunctionGemma
   on the command set would be needed before using it alone.
 
+## 5. Object detectors
+The detector comparison (YOLOv8n vs YOLO11n, YOLO26n/s, D-FINE-N, RT-DETRv2-S, RT-DETR-L) is in
+[Detector_Comparison.md](Detector_Comparison.md).
+"coming soon", early 2027), so YOLO26 is the newest YOLO used.
+
+| Detector | COCO-subset mAP50-95 | Own-sample recall (IoU≥0.5) | Object memory overall (recalibrated) | 4-thread mean ms | 1-thread mean ms | RSS added MB | Licence |
+|---|---|---|---|---|---|---|---|
+| yolov8n (default) | 39.5% | 77.1% | 72.7% | 25.5 | 69.4 | 84 | AGPL-3.0 |
+| yolo11n | 41.8% | 80.1% | 77.3% | 22.8 | 58.2 | 85 | AGPL-3.0 |
+| yolo26n | 44.3% | 71.4% | 67.4% | 16.7 | 47.7 | 83 | AGPL-3.0 |
+| yolo26s | 50.0% | 65.4% | 73.5% | 48.1 | 150.0 | 137 | AGPL-3.0 |
+| dfine-n | 45.1% | 100.0% | 84.8% | 40.8 | 97.2 | 109 | Apache-2.0 |
+| rtdetrv2-s | 50.1% | 100.0% | 85.6% | 118.4 | 409.7 | 241 | Apache-2.0 |
+| rtdetr-l | 55.1% | 93.4% | 74.2% | 203.6 | 726.5 | 284 | AGPL-3.0 (Ultralytics weights) |
+
+
 ## Reproducing
 \`\`\`bash
 venv/bin/python -m b_recall setup --optional            # TinyCLIP source + FunctionGemma GGUF (SHA-256 verified)
