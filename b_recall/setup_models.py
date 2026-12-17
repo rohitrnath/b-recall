@@ -94,6 +94,28 @@ def run_setup(with_datasets: bool = True) -> list[dict]:
     return out
 
 
+def run_setup_qwen() -> list[dict]:
+    """Optional Qwen3-VL backend: pinned GGUFs (SHA-256 verified) + pinned llama.cpp CPU build."""
+    import subprocess
+
+    s = load_settings()
+    man = json.loads(MANIFEST.read_text())
+    out = []
+    for m in man.get("qwen_models", []):
+        d = s.models_dir / m["subdir"]
+        d.mkdir(parents=True, exist_ok=True)
+        out.append(fetch(m, d))
+    binary = s.models_dir / s.get("qwen.server_binary")
+    if binary.exists():
+        out.append({"name": "llama.cpp llama-server", "status": "present"})
+    else:
+        print("  building llama.cpp b13401 (CPU) ...")
+        subprocess.run(["bash", str(REPO_ROOT / "scripts" / "build_llama_cpp.sh"), str(s.models_dir)], check=True,
+                       cwd=REPO_ROOT)
+        out.append({"name": "llama.cpp llama-server", "status": "built"})
+    return out
+
+
 def run_setup_optional() -> list[dict]:
     """Optional models (TinyCLIP source files, FunctionGemma GGUF). TinyCLIP ONNX is produced by scripts/export_tinyclip.py."""
     s = load_settings()

@@ -62,6 +62,7 @@ quality:
   min_sharpness: 60.0       # variance of Laplacian on 640px-wide grey image
   min_brightness: 40
   max_brightness: 225
+  max_frame_age_s: 30       # frames older than this are rejected (stale photo) in every perception mode
 
 agent:
   confirmation_timeout_s: 10

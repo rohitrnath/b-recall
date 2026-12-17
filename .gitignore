@@ -10,3 +10,9 @@ data/*.db*
 ref/
 venv-export/
 reports/visual_eval/
+venv*/
+*.db
+*.db-*
+results/qwen_comparison/smoke*/
+results/qwen_comparison/*/logs/
+models/qwen3vl/

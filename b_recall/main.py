@@ -19,8 +19,19 @@ from b_recall.config import REPO_ROOT, load_settings
 def cmd_setup(a):
     from b_recall.setup_models import run_setup
 
-    for r in run_setup(with_datasets=not a.models_only):
-        print(f"  {r['name']}: {r['status']}")
+    backend = getattr(a, "backend", "baseline")
+    if backend in ("baseline", "all"):
+        for r in run_setup(with_datasets=not a.models_only):
+            print(f"  {r['name']}: {r['status']}")
+    if backend in ("qwen", "all"):
+        from b_recall.setup_models import run_setup_qwen
+
+        for r in run_setup_qwen():
+            print(f"  {r['name']}: {r['status']}")
+        if not (REPO_ROOT / "samples" / "qwen_extra_cases.json").exists():
+            import subprocess
+
+            subprocess.run([sys.executable, str(REPO_ROOT / "scripts" / "make_qwen_extra_cases.py")], check=True)
     if a.optional:
         from b_recall.setup_models import run_setup_optional
 
@@ -36,12 +47,56 @@ def cmd_setup(a):
 
 
 def _block_network():
-    """Make any socket connection attempt fail (offline guarantee for inference)."""
-    def guard(*args, **kw):
-        raise OSError("network disabled by --offline")
+    """Offline guarantee: every non-loopback connection fails. Loopback stays open for the optional,
+    127.0.0.1-bound llama-server (Qwen backend), which has no HTTP client of its own."""
+    from b_recall.benchmarks.qwen_compare import block_network_except_loopback
 
-    socket.socket.connect = guard          # type: ignore[assignment]
-    socket.create_connection = guard       # type: ignore[assignment]
+    block_network_except_loopback()
+
+
+def _doctor_qwen(s) -> bool:
+    import subprocess
+
+    from b_recall.setup_models import sha256
+
+    ok = True
+    man = json.loads((REPO_ROOT / "b_recall" / "config" / "models.json").read_text())
+    for m in man.get("qwen_models", []):
+        p = s.models_dir / m["subdir"] / m["file"]
+        if not p.exists():
+            print(f"  [!!] {m['file']} missing (run: python -m b_recall setup --backend qwen)")
+            ok = False
+            continue
+        good = sha256(p) == m["sha256"]
+        ok &= good
+        print(f"  [{'ok' if good else '!!'}] {m['file']} sha256 {'verified' if good else 'MISMATCH'} ({m['license']})")
+    b = s.models_dir / s.get("qwen.server_binary")
+    if not b.exists():
+        print(f"  [!!] llama-server missing: {b}")
+        return False
+    v = subprocess.run([str(b), "--version"], capture_output=True, text=True).stderr
+    pin = man["qwen_runtime"]["commit"][:7]
+    print(f"  [{'ok' if pin in v else '!!'}] llama.cpp {v.strip().splitlines()[0] if v.strip() else '?'} (pinned {pin})")
+    ok &= pin in v
+    ldd = subprocess.run(["ldd", str(b)], capture_output=True, text=True).stdout
+    net = [l.split()[0] for l in ldd.splitlines() if "curl" in l or "ssl" in l]
+    print(f"  [{'ok' if not net else '!!'}] llama-server links no HTTP/TLS client library {net or ''}")
+    ok &= not net
+    from b_recall.vlm.qwen_perception import QwenPerception
+
+    q = QwenPerception(s, 2, log_dir=REPO_ROOT / "outputs" / "qwen")
+    try:
+        q.server.start()
+        pl = q.server.placement
+        print(f"  [{'ok' if pl.get('cpu_only') else '!!'}] llama-server on 127.0.0.1 loaded in {q.server.load_ms:.0f} ms; "
+              f"CPU-only placement verified from log: {pl.get('cpu_only')}")
+        ok &= bool(pl.get("cpu_only"))
+    except Exception as e:
+        print(f"  [!!] llama-server failed to start: {e}")
+        ok = False
+    finally:
+        q.close()
+    return ok
 
 
 def cmd_doctor(a):
@@ -49,6 +104,10 @@ def cmd_doctor(a):
 
     s = load_settings()
     ok = True
+    if getattr(a, "backend", "baseline") == "qwen":
+        ok = _doctor_qwen(s)
+        print("doctor:", "OK" if ok else "PROBLEMS FOUND")
+        return 0 if ok else 1
     print(f"python {platform.python_version()} on {platform.system()} {platform.machine()}")
     for mod in ["numpy", "cv2", "onnxruntime", "ai_edge_litert", "vosk", "piper", "soundfile", "scipy", "psutil",
                 "pyclipper", "yaml"]:
@@ -76,6 +135,9 @@ def cmd_doctor(a):
 
     print(f"  onnxruntime providers: {ort.get_available_providers()}")
     print(f"  samples: {'present' if (REPO_ROOT / 'samples' / 'ground_truth.json').exists() else 'missing'}")
+    if getattr(a, "backend", "baseline") == "all":
+        print("  -- optional Qwen3-VL backend --")
+        ok &= _doctor_qwen(s)
     print("doctor:", "OK" if ok else "PROBLEMS FOUND")
     return 0 if ok else 1
 
@@ -89,10 +151,11 @@ def cmd_demo(a):
     allres = []
     for n in names:
         print(f"\n=== scenario: {n} (threads={a.threads}, asr={a.asr_mode}, headless replay) ===")
-        r = run_scenario(n, threads=a.threads, tts=not a.no_tts, asr_mode=a.asr_mode)
-        print(f"=> {n}: {r['n_passed']}/{r['n_turns']} turns passed, peak RSS {r['peak_rss_mb']} MB")
+        r = run_scenario(n, threads=a.threads, tts=not a.no_tts, asr_mode=a.asr_mode, backend=a.backend)
+        q = f", Qwen server peak RSS {r['qwen_server_peak_rss_mb']} MB" if r.get("qwen_server_peak_rss_mb") else ""
+        print(f"=> {n} [{a.backend}]: {r['n_passed']}/{r['n_turns']} turns passed, peak RSS {r['peak_rss_mb']} MB{q}")
         allres.append(r)
-    out = REPO_ROOT / "outputs" / "demo" / "summary.json"
+    out = REPO_ROOT / "outputs" / "demo" / ("summary.json" if a.backend == "baseline" else f"summary_{a.backend}.json")
     out.write_text(json.dumps([{k: v for k, v in r.items() if k != "turns"} for r in allres], indent=1))
     return 0 if all(r["passed"] for r in allres) else 1
 
@@ -105,7 +168,7 @@ def cmd_ask(a):
     from b_recall.vision.camera import ReplayCamera
 
     cam = ReplayCamera(a.frames or [])
-    o = Orchestrator(load_settings(), a.db, cam, threads=a.threads, tts=not a.no_tts,
+    o = Orchestrator(load_settings({"perception": {"mode": a.backend}}), a.db, cam, threads=a.threads, tts=not a.no_tts,
                      out_dir=Path(a.out) if a.out else None)
     tr = o.handle_audio(a.wav) if a.wav else o.handle_text(a.text, speak=not a.no_tts)
     print(json.dumps({"transcript": tr.transcript, "intent": tr.intent, "response": tr.response,
@@ -140,21 +203,34 @@ def cmd_evaluate(a):
     return evaluate(threads=a.threads, only=a.only, encoder=a.encoder)
 
 
+def cmd_compare(a):
+    if a.offline:
+        _block_network()
+    from b_recall.benchmarks.qwen_compare import run_compare
+
+    return run_compare(a)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="b_recall", description="B Recall offline visual memory agent")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("setup"); p.add_argument("--models-only", action="store_true"); p.add_argument("--optional", action="store_true", help="also download TinyCLIP source + FunctionGemma GGUF"); p.add_argument("--no-samples", action="store_true")
+    p.add_argument("--backend", default="baseline", choices=["baseline", "qwen", "all"],
+                   help="qwen/all: also fetch the pinned Qwen3-VL GGUFs (SHA-256 verified) and build llama.cpp b13401")
     p.set_defaults(fn=cmd_setup)
-    p = sub.add_parser("doctor"); p.set_defaults(fn=cmd_doctor)
+    p = sub.add_parser("doctor"); p.add_argument("--backend", default="baseline", choices=["baseline", "qwen", "all"])
+    p.set_defaults(fn=cmd_doctor)
     p = sub.add_parser("demo")
     p.add_argument("--all", action="store_true"); p.add_argument("--scenario", choices=["parking", "object_memory", "price_comparison"])
     p.add_argument("--headless", action="store_true", default=True); p.add_argument("--offline", action="store_true")
     p.add_argument("--threads", type=int, default=4); p.add_argument("--no-tts", action="store_true")
     p.add_argument("--asr-mode", default="restricted", choices=["restricted", "unrestricted"])
+    p.add_argument("--backend", default="baseline", choices=["baseline", "qwen", "hybrid"], help="perception mode")
     p.set_defaults(fn=cmd_demo)
     p = sub.add_parser("ask"); p.add_argument("--text"); p.add_argument("--wav"); p.add_argument("--frames", nargs="*")
     p.add_argument("--db", required=True); p.add_argument("--threads", type=int, default=4); p.add_argument("--no-tts", action="store_true")
     p.add_argument("--offline", action="store_true"); p.add_argument("--out")
+    p.add_argument("--backend", default="baseline", choices=["baseline", "qwen", "hybrid"], help="perception mode")
     p.set_defaults(fn=cmd_ask)
     p = sub.add_parser("live"); p.add_argument("--camera", type=int, default=0); p.add_argument("--push-to-talk", action="store_true")
     p.add_argument("--threads", type=int, default=4); p.add_argument("--db", default=None)
@@ -169,5 +245,19 @@ def main(argv=None) -> int:
     p = sub.add_parser("evaluate"); p.add_argument("--threads", type=int, default=4); p.add_argument("--only", nargs="*", default=None)
     p.add_argument("--encoder", default="mobilenet_v3_small", choices=["mobilenet_v3_small", "tinyclip"])
     p.set_defaults(fn=cmd_evaluate)
+    p = sub.add_parser("compare", help="baseline vs qwen vs hybrid: accuracy, state transitions, timing (resumable)")
+    p.add_argument("--backends", default="baseline,qwen,hybrid"); p.add_argument("--device", default="cpu", choices=["cpu"])
+    p.add_argument("--threads", default="1,4"); p.add_argument("--warmup", type=int, default=10)
+    p.add_argument("--runs", type=int, default=100); p.add_argument("--workflow-runs", type=int, default=30)
+    p.add_argument("--seed", type=int, default=42); p.add_argument("--offline", action="store_true")
+    p.add_argument("--run-id", default=None, help="reuse to resume / extend an existing run")
+    p.add_argument("--report-only", action="store_true", help="rebuild report.md + trials.csv from the JSONL files")
+    p.add_argument("--phases", default=None, help="comma list of accuracy,transitions,workflow,standalone")
+    p.add_argument("--qwen-runs-t4", type=int, default=None, help="cap timed Qwen calls per prompt at 4 threads (default: --runs)")
+    p.add_argument("--qwen-runs-t1", type=int, default=None, help="cap timed Qwen calls per prompt at 1 thread (default: --runs)")
+    p.add_argument("--qwen-warmup", type=int, default=None, help="Qwen warmup calls (default: --warmup)")
+    p.add_argument("--qwen-workflow-runs", type=int, default=None, help="qwen/hybrid replays per story at max threads")
+    p.add_argument("--qwen-workflow-runs-t1", type=int, default=None, help="qwen/hybrid replays per story at 1 thread")
+    p.set_defaults(fn=cmd_compare)
     a = ap.parse_args(argv)
     return int(a.fn(a) or 0)
