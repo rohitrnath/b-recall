@@ -40,13 +40,19 @@ def _gt():
     return json.loads((S / "ground_truth.json").read_text())
 
 
+def saved_bay(repo):
+    """Bay of the active parking record, or None when nothing is saved (a failed save must be a failed
+    check, not a TypeError that aborts the whole workflow replay)."""
+    return (repo.active_parking() or {}).get("bay")
+
+
 def parking_steps(gt):
     pk = {e["id"]: e for e in gt["parking"]}
     f = lambda k: [REPO_ROOT / p for p in pk[k]["frames"]]
     return [
         dict(wav="remember_parking", frames=f("p01_b2_c_047/normal"), at=(14, 35),
              expect="You parked on basement level two, zone C, near bay 047. Should I remember this?"),
-        dict(wav="yes", advance=3, expect="saved your parking location", db=lambda r: r.active_parking()["bay"] == 47),
+        dict(wav="yes", advance=3, expect="saved your parking location", db=lambda r: saved_bay(r) == 47),
         dict(restart=True),
         dict(wav="recall_parking", advance=3600, frames=[],
              expect="You parked on basement level two, zone C, near bay 047, at 2:35 PM.", no_camera=True),
@@ -56,7 +62,7 @@ def parking_steps(gt):
              expect="Yes. This is C-047, your saved parking location."),
         dict(wav="remember_parking", frames=f("p03_b1_a_012/normal"), advance=60,
              expect="You parked on basement level one, zone A, near bay 012. This will replace your previous parking location. Should I remember this?"),
-        dict(wav="yes", advance=12, expect="timed out", db=lambda r: r.active_parking()["bay"] == 47,
+        dict(wav="yes", advance=12, expect="timed out", db=lambda r: saved_bay(r) == 47,
              note="confirmation after 12 s > 10 s timeout: memory must not change"),
     ]
 
