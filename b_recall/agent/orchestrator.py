@@ -15,7 +15,7 @@ from b_recall.memory.database import Database
 from b_recall.memory.retrieval import MemoryRepository
 from b_recall.utils.logger import EventLog, get_logger
 from b_recall.utils.profiler import Profiler
-from b_recall.vision.embedder import ENCODER_ID
+from b_recall.vision.embedder import encoder_spec
 
 log = get_logger("b_recall.agent")
 
@@ -53,7 +53,8 @@ class Orchestrator:
         self.threads = threads
         self.prof = Profiler()
         self.db = Database(db_path or self.s.path("paths.user_db"))
-        self.repo = MemoryRepository(self.db, ENCODER_ID, "1", 1024)
+        enc_id, enc_dim = encoder_spec(self.s)
+        self.repo = MemoryRepository(self.db, enc_id, "1", enc_dim)
         self.fsm = AgentStateMachine(clock, float(self.s.get("agent.confirmation_timeout_s")), self.db)
         self.hub = ModelHub(self.s, threads, self.prof)
         self.camera = camera
@@ -65,6 +66,24 @@ class Orchestrator:
         self._tts_enabled = tts
         self.asr_mode = asr_mode or self.s.get("asr.mode")
         self.turn_no = 0
+
+    @property
+    def parser(self):
+        """Intent parser: rules (default), functiongemma, or hybrid (agent.intent_parser)."""
+        if getattr(self, "_parser", None) is None:
+            mode = self.s.get("agent.intent_parser") or "rules"
+            if mode == "rules":
+                self._parser = intent_parser
+            else:
+                from b_recall.agent.llm_parser import FunctionGemmaParser, HybridParser
+
+                path, th = self.s.models_dir / self.s.get("agent.functiongemma_model"), self.threads
+                if mode == "functiongemma":
+                    with self.prof.stage("model_loading"):
+                        self._parser = FunctionGemmaParser(path, threads=th)
+                else:   # hybrid: load FunctionGemma lazily, only when the rules return 'unknown'
+                    self._parser = HybridParser(lambda: FunctionGemmaParser(path, threads=th))
+        return self._parser
 
     # lazily constructed audio models
     @property
@@ -126,7 +145,9 @@ class Orchestrator:
         cam0 = getattr(self.camera, "activations", 0)
         self.hub.invoked = set()
         with self.prof.stage("agent_decision"):
-            it = intent_parser.parse(text)
+            it = self.parser.parse(text)
+            if getattr(it, "rule", "").find("functiongemma") >= 0:
+                self.hub.invoked.add("functiongemma")
             is_conf = it.name in ("confirm", "cancel")
             note = self.fsm.begin_command(is_conf)
         tool, res = self._dispatch(it)

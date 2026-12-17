@@ -1,0 +1,5 @@
+CPU: Intel(R) Xeon(R) Processor  logical=8  threads=4
+  mobilenet_v3_small   mean 0.94 ms  p95 2.39  +RSS 45 MB  peak 79 MB
+  tinyclip_vision      mean 10.82 ms  p95 13.72  +RSS 102 MB  peak 137 MB
+  tinyclip_text        mean 1.69 ms  p95 1.87  +RSS 141 MB  peak 195 MB
+  functiongemma        mean 154.40 ms  p95 197.70  +RSS 441 MB  peak 564 MB

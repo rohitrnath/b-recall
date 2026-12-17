@@ -28,13 +28,17 @@ def img(p):
 
 
 class ObjectModels:
-    def __init__(self, threads=4):
+    def __init__(self, threads=4, encoder="mobilenet_v3_small"):
         from b_recall.vision.detector import YoloV8Detector
-        from b_recall.vision.embedder import MobileNetV3Embedder
+        from b_recall.vision.embedder import MobileNetV3Embedder, TinyClipEmbedder
 
         self.det = YoloV8Detector(S.models_dir / S.get("detector.model"), threads=threads,
                                   conf=S.get("detector.conf_threshold"), iou_thr=S.get("detector.iou_threshold"))
-        self.emb = MobileNetV3Embedder(S.models_dir / S.get("embedder.model"), threads=threads)
+        self.encoder = encoder
+        if encoder == "tinyclip":
+            self.emb = TinyClipEmbedder(S.models_dir / S.get("tinyclip.vision_model"), threads=threads)
+        else:
+            self.emb = MobileNetV3Embedder(S.models_dir / S.get("embedder.model"), threads=threads)
         self.ignore = set(S.get("detector.ignore_classes"))
         self._cache: dict = {}
 
@@ -56,6 +60,14 @@ class ObjectModels:
         v = self.emb.embed(crop)
         self._cache[key] = (v, how)
         return v, how
+
+
+def cal_key(encoder: str) -> str:
+    return "object_matching" if encoder == "mobilenet_v3_small" else f"object_matching_{encoder}"
+
+
+def suffix(encoder: str) -> str:
+    return "" if encoder == "mobilenet_v3_small" else f"_{encoder}"
 
 
 def owner_scores(gallery: dict, q: np.ndarray, n_refs: int = 3) -> dict:

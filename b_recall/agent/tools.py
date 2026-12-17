@@ -67,9 +67,9 @@ class ModelHub:
                                conf=self.s.get("detector.conf_threshold"), iou_thr=self.s.get("detector.iou_threshold"),
                                max_det=self.s.get("detector.max_detections"), profiler=self.profiler)
         elif name == "embedder":
-            from b_recall.vision.embedder import MobileNetV3Embedder
+            from b_recall.vision.embedder import make_embedder
 
-            m = MobileNetV3Embedder(self._path(self.s.get("embedder.model")), threads=self.threads, profiler=self.profiler)
+            m = make_embedder(self.s, threads=self.threads, profiler=self.profiler)
         elif name == "ocr":
             from b_recall.vision.ocr import OcrEngine
 

@@ -32,6 +32,7 @@ detector:
   ignore_classes: [person, dining table, chair, bed, couch, tv, laptop, keyboard, refrigerator, oven, sink, toilet]
 
 embedder:
+  type: mobilenet_v3_small   # mobilenet_v3_small (default) | tinyclip (optional, see docs/Model_Comparison.md)
   model: mobilenet_v3_small.tflite
   input_size: 224
   max_references: 3
@@ -40,6 +41,11 @@ embedder:
   # the values below are only fallbacks if calibration has not been run.
   fallback_min_similarity: 0.80
   fallback_margin: 0.04
+
+tinyclip:                   # optional; exported by scripts/export_tinyclip.py
+  vision_model: tinyclip/tinyclip_vision.onnx
+  text_model: tinyclip/tinyclip_text.onnx
+  tokenizer: tinyclip/tokenizer.json
 
 ocr:
   det_model: ch_PP-OCRv5_det_mobile.onnx
@@ -58,6 +64,8 @@ quality:
 
 agent:
   confirmation_timeout_s: 10
+  intent_parser: rules      # rules (default) | functiongemma | hybrid (rules first, FunctionGemma when rules return unknown)
+  functiongemma_model: functiongemma/functiongemma-270m-it-q8_0.gguf
   parking_frames: 5
   object_frames: 3
   consensus_min_agreement: 0.5

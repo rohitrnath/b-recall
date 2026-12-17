@@ -3,6 +3,7 @@ Ground truth is only used here, to SCORE predictions after they are made."""
 from __future__ import annotations
 
 import json
+import re
 import time
 from collections import defaultdict
 from decimal import Decimal
@@ -10,7 +11,7 @@ from decimal import Decimal
 import numpy as np
 
 from b_recall.benchmarks.calibrate import build, sweep
-from b_recall.benchmarks.common import REPO_ROOT, S, ObjectModels, gt, img, owner_scores, save
+from b_recall.benchmarks.common import RAW, REPO_ROOT, S, ObjectModels, gt, img, owner_scores, save
 from b_recall.skills.object_memory import decide
 
 
@@ -210,12 +211,17 @@ def _metrics(gallery, qs, thr, margin, n_refs=3):
             "overall_accuracy": (tp + nu - fa) / max(len(qs), 1)}
 
 
-def eval_objects(threads=4):
-    cal = S.calibration().get("object_matching", {})
-    thr, margin = cal.get("min_similarity", 0.8), cal.get("margin", 0.04)
+def eval_objects(threads=4, encoder="mobilenet_v3_small"):
+    from b_recall.benchmarks.common import cal_key, suffix
+
+    cal = S.calibration().get(cal_key(encoder), {})
+    if not cal:
+        raise SystemExit(f"no calibration for encoder {encoder}: run 'python -m b_recall calibrate --encoder {encoder}' first")
+    thr, margin = cal["min_similarity"], cal["margin"]
     g = gt()["objects"]
-    models = ObjectModels(threads)
-    out = {"thresholds": {"min_similarity": thr, "margin": margin, "source": "calibration.json (calibration split)"}}
+    models = ObjectModels(threads, encoder)
+    out = {"encoder": models.emb.encoder_id,
+           "thresholds": {"min_similarity": thr, "margin": margin, "source": "calibration.json (calibration split)"}}
     t0 = time.perf_counter()
     gy, qy = build(models, g["test_gallery"], g["test_queries"], "yolo")
     gc, qc = build(models, g["test_gallery"], g["test_queries"], "center")
@@ -253,9 +259,55 @@ def eval_objects(threads=4):
     out["real_photos_note"] = ("Gallery: 1 reference (view1) per real object; 'other view' = a second real photo of the same "
                                "object (3 objects) plus real photos of 5 held-out objects as unknowns; 'augmented' = synthetic "
                                "crop/lighting/perspective of real photos.")
+    # per-query outcomes (used by the visual evaluation)
+    out["per_query_yolo_3refs"] = []
+    for q in qy:
+        sc = owner_scores(gy, q["vec"], 3)
+        d = decide(sc, thr, margin)
+        ok = (d.status != "match") if q["truth"] is None else (d.status == "match" and d.object_id == q["truth"])
+        out["per_query_yolo_3refs"].append({"path": q["path"], "truth": q["truth"], "condition": q["condition"],
+                                            "decision": d.status, "matched": d.object_id, "best": round(d.best, 4),
+                                            "second": round(d.second, 4), "how": q["how"], "ok": bool(ok)})
+    if encoder == "tinyclip":
+        out["zero_shot"] = _zero_shot(models, g, gy)
     out["eval_seconds"] = time.perf_counter() - t0
-    save("eval_objects.json", out)
+    save(f"eval_objects{suffix(encoder)}.json", out)
     return out
+
+
+def _zero_shot(models, g, gallery):
+    """TinyCLIP text tower: (a) category classification of test query crops, (b) text -> instance retrieval
+    over the 10 test gallery objects using their descriptive names, (c) category classification of real photos."""
+    from b_recall.vision.embedder import TinyClipTextEncoder
+
+    te = TinyClipTextEncoder(S.models_dir / S.get("tinyclip.text_model"), S.models_dir / S.get("tinyclip.tokenizer"))
+    cats = sorted(set(g["category"].values()))
+    cv = np.stack([te.embed(f"a photo of a {c}") for c in cats])
+    qs = [q for q in g["test_queries"]]
+    ok = 0
+    for q in qs:
+        v, _ = models.vector(q["path"], "yolo")
+        ok += cats[int(np.argmax(cv @ v))] == q["category"]
+    ids = sorted(gallery)
+    ret_ok, rows = 0, []
+    for oid in ids:
+        name = g["names"][str(oid)]
+        t = te.embed(f"my {name}")
+        scores = {o: float(np.mean([t @ r for r in gallery[o]])) for o in ids}
+        top = max(scores, key=scores.get)
+        ret_ok += top == oid
+        rows.append({"query": f"my {name}", "truth": oid, "top1": top, "top1_name": g["names"][str(top)], "ok": top == oid})
+    rcats = sorted({it["category"] for it in g["real"]})
+    rv = np.stack([te.embed(f"a photo of a {c}") for c in rcats])
+    rok = 0
+    for it in g["real"]:
+        v, _ = models.vector(it["path"], "yolo", it["category"])
+        rok += rcats[int(np.argmax(rv @ v))] == it["category"]
+    return {"category_classification_test_queries": {"n": len(qs), "classes": cats, "accuracy": ok / len(qs)},
+            "text_to_instance_retrieval_test_gallery": {"n": len(ids), "chance": 1 / len(ids), "top1_accuracy": ret_ok / len(ids),
+                                                        "rows": rows},
+            "category_classification_real_photos": {"n": len(g["real"]), "classes": rcats, "accuracy": rok / len(g["real"])},
+            "_note": "Prompts: 'a photo of a {category}' and 'my {descriptive name}'. Names are the generator's descriptions."}
 
 
 def eval_demos():
@@ -272,14 +324,102 @@ def eval_demos():
     return out
 
 
-def evaluate(threads=4, only=None):
+def _norm_ent(ent: dict) -> dict:
+    """Loose entity form: object noun and location noun without preposition / owner words."""
+    out = {}
+    for k, v in ent.items():
+        if k not in ("object", "location") or not v:
+            continue
+        v = re.sub(r"^(?:on|in|at|near|under|inside|beside|by|behind)\s+", "", v.lower())
+        v = re.sub(r"^(?:my|your|the|a|this|that)\s+", "", v)
+        out[k] = v.strip()
+    return out
+
+
+def eval_intents(threads=4):
+    """Rule-based parser vs FunctionGemma-270M vs hybrid on the same command texts:
+    reference phrasings (ground truth text; dev + held-out), restricted-ASR and unrestricted-ASR transcripts."""
+    from b_recall.agent.intent_parser import parse as rule_parse
+    from b_recall.agent.llm_parser import FunctionGemmaParser, HybridParser
+
+    path = S.models_dir / S.get("agent.functiongemma_model")
+    if not path.exists():
+        raise SystemExit(f"FunctionGemma weights missing: {path} (python -m b_recall setup --optional)")
+    rows = json.loads((RAW / "eval_speech.json").read_text())["rows"]
+    gta = {e["path"]: e for e in gt()["audio"]}
+    fg = FunctionGemmaParser(path, threads=threads)
+    hy = HybridParser(fg)
+    cache: dict = {}
+
+    def run(text):
+        if text in cache:
+            return cache[text]
+        r = rule_parse(text)
+        f = fg.parse(text); finfo = dict(fg.last)
+        calls0 = hy.llm_calls
+        h = r if r.name != "unknown" else f
+        res = {"rules": (r.name, r.entities), "functiongemma": (f.name, f.entities), "hybrid": (h.name, h.entities),
+               "llm_info": finfo, "hybrid_used_llm": r.name == "unknown"}
+        cache[text] = res
+        return res
+
+    items = []
+    for row in rows:
+        e = gta[row["path"]]
+        for src, text in (("reference_text", e["text"]), ("asr_restricted", row["restricted"]["hyp"]),
+                          ("asr_unrestricted", row["unrestricted"]["hyp"])):
+            res = run(text)
+            it = {"source": src, "split": e["split"], "text": text, "intent": e["intent"], "entities": e["entities"],
+                  "hybrid_used_llm": res["hybrid_used_llm"]}
+            for k in ("rules", "functiongemma", "hybrid"):
+                name, ent = res[k]
+                it[k] = {"intent": name, "entities": ent, "intent_ok": name == e["intent"],
+                         "entities_ok": (all(ent.get(a) == b for a, b in e["entities"].items()) if e["entities"] else None),
+                         "entities_loose_ok": (all(_norm_ent(ent).get(a) == b for a, b in _norm_ent(e["entities"]).items())
+                                               if e["entities"] else None)}
+            items.append(it)
+
+    def summ(sel):
+        o = {"n": len(sel)}
+        for k in ("rules", "functiongemma", "hybrid"):
+            ents = [x[k]["entities_ok"] for x in sel if x[k]["entities_ok"] is not None]
+            entl = [x[k]["entities_loose_ok"] for x in sel if x[k]["entities_loose_ok"] is not None]
+            both = [x[k]["intent_ok"] and (x[k]["entities_loose_ok"] in (None, True)) for x in sel]
+            o[k] = {"intent_accuracy": float(np.mean([x[k]["intent_ok"] for x in sel])),
+                    "entity_accuracy_strict": float(np.mean(ents)) if ents else None,
+                    "entity_accuracy_loose": float(np.mean(entl)) if entl else None, "n_entity": len(ents),
+                    "intent_and_args_loose": float(np.mean(both))}
+        o["hybrid_llm_call_rate"] = float(np.mean([x["hybrid_used_llm"] for x in sel]))
+        return o
+
+    out = {"summary": {}}
+    for src in ("reference_text", "asr_restricted", "asr_unrestricted"):
+        for split in ("all", "dev", "heldout"):
+            sel = [x for x in items if x["source"] == src and (split == "all" or x["split"] == split)]
+            out["summary"][f"{src}/{split}"] = summ(sel)
+    infos = [v["llm_info"] for v in cache.values()]
+    out["functiongemma_latency_in_eval"] = {
+        "unique_texts": len(cache), "prompt_tokens_mean": float(np.mean([i["prompt_tokens"] for i in infos])),
+        "total_ms_mean": float(np.mean([i["total_ms"] for i in infos])), "total_ms_median": float(np.median([i["total_ms"] for i in infos])),
+        "note": "llama.cpp reuses the KV cache of the shared tool-declaration prefix between calls; see bench_alt_* for cold/warm timings"}
+    out["model"] = fg.model_id
+    out["confusions_functiongemma_reference"] = dict(__import__("collections").Counter(
+        f"{x['intent']}->{x['functiongemma']['intent']}" for x in items
+        if x["source"] == "reference_text" and not x["functiongemma"]["intent_ok"]).most_common(20))
+    out["items"] = items
+    save("eval_intents.json", out)
+    return {k: v for k, v in out.items() if k != "items"}
+
+
+def evaluate(threads=4, only=None, encoder="mobilenet_v3_small"):
     todo = only or ["speech", "parking", "products", "objects", "demos"]
     res = {}
     ocr = _ocr() if ("parking" in todo or "products" in todo) else None
     for k in todo:
         t0 = time.time()
         res[k] = {"speech": eval_speech, "parking": lambda: eval_parking(ocr), "products": lambda: eval_products(ocr),
-                  "objects": lambda: eval_objects(threads), "demos": eval_demos}[k]()
+                  "objects": lambda: eval_objects(threads, encoder), "demos": eval_demos,
+                  "intents": lambda: eval_intents(threads)}[k]()
         print(f"== {k} ({time.time() - t0:.0f}s)")
         print(json.dumps({kk: vv for kk, vv in res[k].items() if not kk.startswith("exp6")}, indent=1, default=str)[:3000])
     return 0

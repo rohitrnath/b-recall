@@ -125,13 +125,13 @@ def cmd_benchmark(a):
 def cmd_calibrate(a):
     from b_recall.benchmarks.calibrate import calibrate
 
-    return calibrate(threads=a.threads)
+    return calibrate(threads=a.threads, encoder=a.encoder)
 
 
 def cmd_evaluate(a):
     from b_recall.benchmarks.evaluate import evaluate
 
-    return evaluate(threads=a.threads, only=a.only)
+    return evaluate(threads=a.threads, only=a.only, encoder=a.encoder)
 
 
 def main(argv=None) -> int:
@@ -158,8 +158,10 @@ def main(argv=None) -> int:
     p.add_argument("--runs", type=int, default=100); p.add_argument("--e2e-runs", type=int, default=30)
     p.add_argument("--only", nargs="*", default=None)
     p.set_defaults(fn=cmd_benchmark)
-    p = sub.add_parser("calibrate"); p.add_argument("--threads", type=int, default=4); p.set_defaults(fn=cmd_calibrate)
+    p = sub.add_parser("calibrate"); p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--encoder", default="mobilenet_v3_small", choices=["mobilenet_v3_small", "tinyclip"]); p.set_defaults(fn=cmd_calibrate)
     p = sub.add_parser("evaluate"); p.add_argument("--threads", type=int, default=4); p.add_argument("--only", nargs="*", default=None)
+    p.add_argument("--encoder", default="mobilenet_v3_small", choices=["mobilenet_v3_small", "tinyclip"])
     p.set_defaults(fn=cmd_evaluate)
     a = ap.parse_args(argv)
     return int(a.fn(a) or 0)

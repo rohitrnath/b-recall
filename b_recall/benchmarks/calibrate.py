@@ -5,7 +5,7 @@ import json
 
 import numpy as np
 
-from b_recall.benchmarks.common import ObjectModels, gt, owner_scores, save, S
+from b_recall.benchmarks.common import ObjectModels, cal_key, gt, owner_scores, save, suffix, S
 from b_recall.skills.object_memory import decide
 
 
@@ -44,22 +44,25 @@ def build(models, split_gallery, split_queries, mode="yolo"):
     return gallery, qs
 
 
-def calibrate(threads=4):
+def calibrate(threads=4, encoder="mobilenet_v3_small"):
     g = gt()["objects"]
-    models = ObjectModels(threads)
+    models = ObjectModels(threads, encoder)
     gallery, qs = build(models, g["cal_gallery"], g["cal_queries"])
     thrs = np.round(np.arange(0.40, 0.951, 0.01), 3)
     margins = [0.0, 0.02, 0.04, 0.06, 0.08, 0.10]
     rows = sweep(gallery, qs, thrs, margins)
     best = min(rows, key=lambda r: (r["balanced_error"], -r["min_similarity"]))
-    cal = {"object_matching": {"min_similarity": best["min_similarity"], "margin": best["margin"],
-                               "criterion": "min balanced error (FAR+FRR)/2 on calibration split",
-                               "calibration_split": {"gallery_objects": len(gallery), "queries": len(qs),
-                                                     "known_queries": best["known"], "unknown_queries": best["unknown"]},
-                               "at_selected": {k: best[k] for k in ("FAR", "FRR", "accuracy", "balanced_error")},
-                               "encoder": "mediapipe/mobilenet_v3_small/float32/1", "crop": "yolo object_crop + centre fallback"},
-           "_note": "Selected on calibration objects only; validated separately on the test split by 'python -m b_recall evaluate'."}
-    S.path("paths.calibration").write_text(json.dumps(cal, indent=1))
-    save("calibration_sweep.json", rows)
-    print(json.dumps(cal, indent=1))
+    entry = {"min_similarity": best["min_similarity"], "margin": best["margin"],
+             "criterion": "min balanced error (FAR+FRR)/2 on calibration split",
+             "calibration_split": {"gallery_objects": len(gallery), "queries": len(qs),
+                                   "known_queries": best["known"], "unknown_queries": best["unknown"]},
+             "at_selected": {k: best[k] for k in ("FAR", "FRR", "accuracy", "balanced_error")},
+             "encoder": models.emb.encoder_id, "crop": "yolo object_crop + centre fallback"}
+    p = S.path("paths.calibration")
+    cal = json.loads(p.read_text()) if p.exists() else {}
+    cal[cal_key(encoder)] = entry
+    cal["_note"] = "Selected on calibration objects only; validated separately on the test split by 'python -m b_recall evaluate'."
+    p.write_text(json.dumps(cal, indent=1))
+    save(f"calibration_sweep{suffix(encoder)}.json", rows)
+    print(json.dumps(entry, indent=1))
     return 0

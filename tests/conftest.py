@@ -35,10 +35,10 @@ def story_paths(key):
 class Agent:
     """Orchestrator + replay camera + simulated clock (no TTS, to keep tests fast)."""
 
-    def __init__(self, db):
+    def __init__(self, db, overrides=None):
         self.clock = SimClock(1_800_000_000.0)
         self.cam = ReplayCamera([], clock=self.clock)
-        self.o = Orchestrator(load_settings(), db, self.cam, self.clock, threads=4, tts=False)
+        self.o = Orchestrator(load_settings(overrides), db, self.cam, self.clock, threads=4, tts=False)
 
     def say(self, text, frames=None, advance=1.0):
         self.clock.advance(advance)

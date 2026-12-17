@@ -18,5 +18,24 @@
   "encoder": "mediapipe/mobilenet_v3_small/float32/1",
   "crop": "yolo object_crop + centre fallback"
  },
- "_note": "Selected on calibration objects only; validated separately on the test split by 'python -m b_recall evaluate'."
+ "_note": "Selected on calibration objects only; validated separately on the test split by 'python -m b_recall evaluate'.",
+ "object_matching_tinyclip": {
+  "min_similarity": 0.81,
+  "margin": 0.04,
+  "criterion": "min balanced error (FAR+FRR)/2 on calibration split",
+  "calibration_split": {
+   "gallery_objects": 8,
+   "queries": 108,
+   "known_queries": 48,
+   "unknown_queries": 60
+  },
+  "at_selected": {
+   "FAR": 0.05,
+   "FRR": 0.375,
+   "accuracy": 0.8055555555555556,
+   "balanced_error": 0.2125
+  },
+  "encoder": "wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M/onnx-fp32",
+  "crop": "yolo object_crop + centre fallback"
+ }
 }

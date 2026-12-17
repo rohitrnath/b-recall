@@ -55,6 +55,33 @@ def complexity_table():
     return rows
 
 
+def complexity_alt():
+    from b_recall.benchmarks.complexity import onnx_complexity
+
+    f = S.models_dir
+    rows = {"tinyclip_vision": {"architecture": "TinyCLIP ViT-8M/16 image tower + projection (ONNX FP32)",
+                                **onnx_complexity(f / S.get("tinyclip.vision_model"), {"pixel_values": [1, 3, 224, 224]})},
+            "tinyclip_text": {"architecture": "TinyCLIP text transformer (3M-class) + projection (ONNX FP32)",
+                              **onnx_complexity(f / S.get("tinyclip.text_model"), {"input_ids": [1, 77], "attention_mask": [1, 77]})}}
+    for k, key in (("tinyclip_vision", "tinyclip.vision_model"), ("tinyclip_text", "tinyclip.text_model")):
+        rows[k]["file_bytes"] = (f / S.get(key)).stat().st_size
+        rows[k]["file_mb"] = round(rows[k]["file_bytes"] / 1e6, 2)
+    try:
+        import llama_cpp
+        from llama_cpp import Llama
+
+        path = f / S.get("agent.functiongemma_model")
+        llm = Llama(model_path=str(path), n_ctx=256, verbose=False)
+        rows["functiongemma"] = {"architecture": "Gemma 3 270M decoder, 18 layers, d=640 (GGUF Q8_0)",
+                                 "parameters": int(llama_cpp.llama_model_n_params(llm.model)),
+                                 "param_method": "llama_model_n_params (GGUF)", "macs": None,
+                                 "mac_method": "not computed (autoregressive; ~2 x params FLOPs per token)",
+                                 "file_bytes": path.stat().st_size, "file_mb": round(path.stat().st_size / 1e6, 2)}
+    except Exception as e:  # pragma: no cover
+        rows["functiongemma"] = {"error": repr(e)}
+    return rows
+
+
 def run_model(name, threads, warmup, runs):
     cmd = [sys.executable, "-m", "b_recall.benchmarks.model_bench", "--model", name, "--threads", str(threads),
            "--warmup", str(warmup), "--runs", str(runs)]
@@ -77,7 +104,7 @@ STORIES = [
 ]
 
 
-def run_e2e(threads, runs, warmup=3):
+def run_e2e(threads, runs, warmup=3, overrides=None, only_stories=None):
     from b_recall.agent.orchestrator import Orchestrator
     from b_recall.vision.camera import ReplayCamera
 
@@ -85,7 +112,10 @@ def run_e2e(threads, runs, warmup=3):
     st = g["audio_story"]
     cam = ReplayCamera([])
     tmp = Path(tempfile.mkdtemp(prefix="brecall_bench_"))
-    o = Orchestrator(S, tmp / "bench.db", cam, threads=threads, tts=True, out_dir=tmp / "wav")
+    from b_recall.config import load_settings
+
+    o = Orchestrator(load_settings(overrides) if overrides else S, tmp / "bench.db", cam, threads=threads, tts=True,
+                     out_dir=tmp / "wav")
     P = lambda xs: [REPO_ROOT / x for x in xs]
 
     def turn(wav, frames):
@@ -99,6 +129,8 @@ def run_e2e(threads, runs, warmup=3):
         turn(w, f)
     out = {}
     for story, wav, frames_fn in STORIES:
+        if only_stories and story not in only_stories:
+            continue
         fr = frames_fn(g)
         for _ in range(warmup):
             turn(wav, fr)
@@ -115,7 +147,7 @@ def run_e2e(threads, runs, warmup=3):
                       "stages_mean_ms": {k: float(np.mean(v)) for k, v in sorted(stages.items(), key=lambda kv: -np.mean(kv[1]))}}
         print(f"  e2e {story:<24s} median {out[story]['to_first_audio']['median_ms']:.0f} ms  models={models}")
     o.close()
-    return {"threads": threads, "runs": runs, "warmup": warmup, "peak_rss_mb_process": peak_rss_mb(),
+    return {"threads": threads, "runs": runs, "warmup": warmup, "peak_rss_mb_process": peak_rss_mb(), "overrides": overrides,
             "measurement": "perf_counter_ns from end of voice command (complete WAV available) to first playable TTS chunk; "
                            "human confirmation time excluded (separate turns).", "stories": out}
 
@@ -162,6 +194,25 @@ def run_benchmarks(device="cpu", threads=1, warmup=10, runs=100, e2e_runs=30, on
                              "+".join(v["models_invoked"]) or "none"])
     if "dbscale" in todo:
         save(f"bench_dbscale_t{threads}.json", db_scale())
+    if "alt" in todo:      # optional alternative models: TinyCLIP, FunctionGemma (isolated subprocess each)
+        res = []
+        for n, w, r in (("mobilenet_v3_small", warmup, runs), ("tinyclip_vision", warmup, runs), ("tinyclip_text", warmup, runs),
+                        ("functiongemma", 3, 30)):
+            r_ = run_model(n, threads, w, r)
+            res.append(r_)
+            print(f"  {n:<20s} " + (f"ERROR {r_['error'][-300:]}" if "error" in r_ else
+                  f"mean {r_['mean_ms']:.2f} ms  p95 {r_['p95_ms']:.2f}  +RSS {r_['incremental_mb']:.0f} MB  peak {r_['peak_rss_mb']:.0f} MB"))
+        save(f"bench_alt_t{threads}.json", res)
+        if threads == 1 or not (RAW / "complexity_alt.json").exists():
+            save("complexity_alt.json", complexity_alt())
+    if "e2e_alt" in todo:
+        obj = ["register_object", "recognize_object", "recall_object"]
+        out = {"tinyclip": run_e2e(threads, e2e_runs, overrides={"embedder": {"type": "tinyclip"}}, only_stories=obj),
+               "mobilenet_same_run": run_e2e(threads, e2e_runs, only_stories=obj),
+               "functiongemma_parser": run_e2e(threads, e2e_runs, overrides={"agent": {"intent_parser": "functiongemma"}}),
+               "hybrid_parser": run_e2e(threads, e2e_runs, overrides={"agent": {"intent_parser": "hybrid"}},
+                                        only_stories=["recall_parking", "register_object", "compare_product_price"])}
+        save(f"bench_e2e_alt_t{threads}.json", out)
     return 0
 
 

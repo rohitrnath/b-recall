@@ -75,7 +75,16 @@ def rss_mb() -> float:
 
 
 def peak_rss_mb() -> float:
-    """Process peak RSS (high-water mark) in MB. Linux: ru_maxrss is KiB."""
+    """Process peak RSS (high-water mark) in MB.
+    Linux: VmHWM from /proc/self/status (per address space, reset by exec). ru_maxrss is NOT used on Linux because
+    it survives fork+exec and can report the parent process's peak for benchmark subprocesses."""
+    try:
+        with open("/proc/self/status") as f:
+            for line in f:
+                if line.startswith("VmHWM:"):
+                    return int(line.split()[1]) * 1024 / 1e6
+    except OSError:
+        pass
     try:
         import resource
 

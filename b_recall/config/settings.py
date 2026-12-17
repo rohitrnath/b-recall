@@ -56,7 +56,9 @@ class Settings:
         return {}
 
     def match_thresholds(self) -> tuple[float, float, str]:
-        cal = self.calibration().get("object_matching", {})
+        key = "object_matching" if (self.get("embedder.type") or "mobilenet_v3_small") == "mobilenet_v3_small" \
+            else f"object_matching_{self.get('embedder.type')}"
+        cal = self.calibration().get(key, {})
         if "min_similarity" in cal and "margin" in cal:
             return float(cal["min_similarity"]), float(cal["margin"]), "calibrated"
         return (float(self.get("embedder.fallback_min_similarity")),
