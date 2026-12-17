@@ -143,7 +143,69 @@ def dbscale():
     fig.tight_layout(); fig.savefig(OUT / "db_scale.png", dpi=130); plt.close(fig)
 
 
+def alt_encoders():
+    """MobileNetV3-small vs TinyCLIP: accuracy, latency, memory (all measured)."""
+    m, t = load("eval_objects.json"), load("eval_objects_tinyclip.json")
+    keys = [("test_yolo_3refs", "YOLO\n3 refs"), ("exp2_center_crop_3refs", "centre\n3 refs"),
+            ("exp3_yolo_1ref", "YOLO\n1 ref"), ("exp3_center_1ref", "centre\n1 ref")]
+    fig, axs = plt.subplots(1, 3, figsize=(15, 4.4))
+    for ax, met, title in zip(axs, ("recognition_accuracy_known", "FAR", "FRR"),
+                              ("Known-object recognition", "False acceptance (unknowns)", "False rejection (known)")):
+        grouped(ax, [k[1] for k in keys], {"MobileNetV3-small": [100 * m[k[0]][met] for k in keys],
+                                           "TinyCLIP ViT-8M": [100 * t[k[0]][met] for k in keys]}, "%", title, 0)
+    fig.suptitle("Object matching ablations, test split (132 queries), thresholds calibrated per encoder")
+    fig.tight_layout(); fig.savefig(OUT / "alt_object_accuracy.png", dpi=130); plt.close(fig)
+
+    conds = list(m["by_condition_yolo_3refs"])
+    fig, axs = plt.subplots(1, 3, figsize=(15, 4.4))
+    for ax, met, title in zip(axs, ("recognition_accuracy_known", "FAR", "FRR"),
+                              ("Known-object recognition", "False acceptance", "False rejection")):
+        grouped(ax, [c.replace("_", "\n") for c in conds],
+                {"MobileNetV3-small": [100 * m["by_condition_yolo_3refs"][c][met] for c in conds],
+                 "TinyCLIP ViT-8M": [100 * t["by_condition_yolo_3refs"][c][met] for c in conds]}, "%", title, 0)
+    fig.suptitle("By condition, YOLO crop, 3 refs (far = distance_far)")
+    fig.tight_layout(); fig.savefig(OUT / "alt_object_by_condition.png", dpi=130); plt.close(fig)
+
+    b1 = {r["model"]: r for r in load("bench_alt_t1.json")}
+    b4 = {r["model"]: r for r in load("bench_alt_t4.json")}
+    mods = ["mobilenet_v3_small", "tinyclip_vision"]
+    fig, axs = plt.subplots(1, 3, figsize=(14, 4.2))
+    grouped(axs[0], mods, {"1 thread": [b1[k]["mean_ms"] for k in mods], "4 threads": [b4[k]["mean_ms"] for k in mods]},
+            "mean ms per crop embedding", "Embedder latency (isolated process)", 0)
+    grouped(axs[1], mods, {"1 thread": [b1[k]["p95_ms"] for k in mods], "4 threads": [b4[k]["p95_ms"] for k in mods]},
+            "p95 ms", "Embedder p95 latency", 0)
+    grouped(axs[2], mods + ["tinyclip_text"], {"RSS added by model load (4 threads)":
+            [b4[k]["incremental_mb"] for k in mods + ["tinyclip_text"]],
+            "peak VmHWM (4 threads)": [b4[k]["peak_rss_mb"] for k in mods + ["tinyclip_text"]]}, "MB", "Memory", 0)
+    fig.tight_layout(); fig.savefig(OUT / "alt_encoder_latency_memory.png", dpi=130); plt.close(fig)
+
+
+def alt_parsers():
+    d = load("eval_intents.json")["summary"]
+    keys = ["reference_text/all", "asr_restricted/all", "asr_restricted/heldout", "asr_unrestricted/all",
+            "asr_unrestricted/heldout"]
+    labels = [k.replace("/", "\n").replace("asr_", "") for k in keys]
+    fig, axs = plt.subplots(1, 2, figsize=(14, 4.6))
+    for ax, met, title in zip(axs, ("intent_accuracy", "entity_accuracy_strict"), ("Intent accuracy", "Argument / entity accuracy")):
+        grouped(ax, labels, {n: [100 * d[k][n][met] for k in keys] for n in ("rules", "functiongemma", "hybrid")}, "%", title, 0)
+        ax.set_ylim(0, 110)
+    fig.suptitle("Command parsing: rules vs FunctionGemma-270M vs hybrid (rules first, LLM when rules return unknown)")
+    fig.tight_layout(); fig.savefig(OUT / "alt_parser_accuracy.png", dpi=130); plt.close(fig)
+
+    fg = {}
+    for t in (1, 4):
+        fg[t] = [r for r in load(f"bench_alt_t{t}.json") if r["model"].startswith("functiongemma")][0]
+    fig, ax = plt.subplots(figsize=(8, 4.4))
+    grouped(ax, ["1 thread", "4 threads"], {
+        "cold: mean": [fg[t]["cold"]["mean_ms"] for t in (1, 4)],
+        "cold: prompt eval": [fg[t]["cold"]["prompt_eval_ms_mean"] for t in (1, 4)],
+        "warm (prefix cached): mean": [fg[t]["warm"]["mean_ms"] for t in (1, 4)],
+        "warm: generation": [fg[t]["warm"]["gen_ms_mean"] for t in (1, 4)]}, "ms",
+        "FunctionGemma-270M Q8_0 tool call, ~787-token prompt, ~10 generated tokens", 0)
+    fig.tight_layout(); fig.savefig(OUT / "alt_functiongemma_latency.png", dpi=130); plt.close(fig)
+
+
 if __name__ == "__main__":
-    for f in (model_latency, e2e, complexity, objects, speech, dbscale):
+    for f in (model_latency, e2e, complexity, objects, speech, dbscale, alt_encoders, alt_parsers):
         f()
     print("charts:", sorted(p.name for p in OUT.glob("*.png")))

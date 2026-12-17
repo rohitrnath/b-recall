@@ -9,3 +9,4 @@ data/*.db*
 *.zip
 ref/
 venv-export/
+reports/visual_eval/

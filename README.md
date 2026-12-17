@@ -24,6 +24,10 @@ cd b-recall
 uv venv --python 3.12 venv            # or: python3.12 -m venv venv
 uv pip install --python venv/bin/python -r requirements.txt
 venv/bin/python -m b_recall setup     # downloads models, verifies SHA-256 (b_recall/config/models.json)
+venv/bin/python -m b_recall setup --optional   # optional: TinyCLIP source + FunctionGemma GGUF; then export TinyCLIP:
+#   venv-export/bin/python scripts/export_tinyclip.py
+# optional parsers/embedders: set embedder.type: tinyclip or agent.intent_parser: functiongemma|hybrid in a config override
+venv/bin/python scripts/make_visual_eval.py   # overlay visual evaluation -> reports/visual_eval/index.html (gitignored; shipped as b-recall-visual-eval.zip); small contact sheets: reports/visual_eval_preview/
 venv/bin/python -m b_recall doctor    # checks runtimes, model files, hashes
 ~~~
 Weights live in models/ (gitignored, ~187 MB unpacked) and can always be re-downloaded with setup.
@@ -52,7 +56,7 @@ A copy of the demo outputs is committed in reports/demo_outputs/.
 
 ## Results at a glance (desktop x86 CPU, shared VM — see Benchmark_Report for caveats)
 - All three demos pass every turn: parking 7/7, object memory 11/11, price comparison 7/7; 0 incorrect memory updates.
-- pytest: 48/48 passed.
+- pytest: 53/53 passed (48 baseline + 5 for the optional TinyCLIP / FunctionGemma backends).
 - End-to-end median (4 threads, end of speech → first playable audio): remember parking 854 ms, verify parking 763 ms, recall parking 166 ms, register object 339 ms, recognize object 172 ms, recall object 188 ms, remember price 349 ms, compare price 324 ms.
 - Peak RAM: 986 MB (benchmark process, 4 threads).
 
@@ -60,6 +64,7 @@ A copy of the demo outputs is committed in reports/demo_outputs/.
 | Document | Content |
 |---|---|
 | [docs/Architecture.md](docs/Architecture.md) | components, data flow, agent FSM, memory schema (Mermaid) |
+| [docs/Model_Comparison.md](docs/Model_Comparison.md) | TinyCLIP vs MobileNetV3-small and FunctionGemma vs rules: accuracy, latency, size, RAM, AR1 recommendation |
 | [docs/Model_Analysis.md](docs/Model_Analysis.md) | models, licences, sizes, formats, precision, AR1 suitability |
 | [docs/Benchmark_Report.md](docs/Benchmark_Report.md) | Tables 1–6, ablations, caveats |
 | [docs/Test_Report.md](docs/Test_Report.md) | test suite and results |
@@ -68,7 +73,7 @@ A copy of the demo outputs is committed in reports/demo_outputs/.
 | [docs/Demo_Script_90s.md](docs/Demo_Script_90s.md) | 90-second hackathon demo script |
 
 ## Known limitations
-- Optional advanced models TinyCLIP and FunctionGemma (spec §10) were **not attempted**.
+- Optional advanced models TinyCLIP and FunctionGemma (spec §10) were evaluated in a follow-up; neither replaced the defaults (see [docs/Model_Comparison.md](docs/Model_Comparison.md)).
 - QNN HTP / Adreno GPU / LiteRT GPU backends are declared but not executed (no Qualcomm hardware here); selecting them raises BackendUnavailable and falls back loudly to CPU.
 - Test audio is Piper TTS (clean or with synthetic noise) — optimistic versus real speech through glasses microphones.
 - Parking signs and price labels are synthetic; object samples are COIL-100 photos composited on backgrounds plus 22 Wikimedia photos.

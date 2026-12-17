@@ -15,6 +15,10 @@
   It is therefore tuned on the test set and optimistic. Before the fixes: price 75.0%, currency 62.5%.
 - Test audio is Piper TTS output; parking signs and price labels are synthetic. No measurement was made on AR1.
 - All table values come from reports/raw/*.json; reports/tables.md is regenerated from them by scripts/make_tables.py.
+- **Follow-up (TinyCLIP / FunctionGemma):** see [Model_Comparison.md](Model_Comparison.md) and the section at the end.
+  Peak RSS is now read from VmHWM (/proc/self/status): ru_maxrss survived fork+exec and made subprocess benchmarks
+  report the parent's peak in peak_incremental_mb. The tables here use per-model latency and RSS-after-load, not that field;
+  the end-to-end peak RAM figures were measured in-process and are unaffected.
 
 ## Table 1 — Model parameters and computational complexity
 | Model | Parameters | MACs per inference | File size |
@@ -194,7 +198,7 @@ numbers from the qdrant-glasses README (commit a5c0327), not measured here**.
 | PP-OCRv5 rec | 5.17 ms mean | not measured | not measured | CPU is sufficient. |
 | Vosk | 57.41 ms restricted | n/a | n/a | CPU; consider the platform's own ASR if available. |
 | Piper | 281.31 ms mean | not measured | unlikely (dynamic graph) | CPU; cache common prompts / stream first chunk. |
-| CLIP/ViT-type embedders (TinyCLIP, not used) | not measured | qdrant-glasses: Adreno GPU delegate takes 198/490 ViT nodes (published reference) | qdrant-glasses: ViT on CPU ~200 ms; HTP takes 44/490 ViT nodes (published reference) | If TinyCLIP is adopted, expect CPU execution on AR1. |
+| TinyCLIP ViT-8M vision (optional, measured follow-up) | 10.82 ms mean, FP32 ONNX (MobileNet same session: 0.94 ms) | qdrant-glasses: Adreno GPU delegate takes 198/490 ViT nodes (published reference) | qdrant-glasses: ViT on CPU ~200 ms; HTP takes 44/490 ViT nodes (published reference) | Not the default (same overall accuracy, ~11x latency); expect CPU execution on AR1. |
 
 ## Bottlenecks
 1. PP-OCRv5 text detection on multi-frame parking captures (~0.5 s at 4 threads, ~1.4–1.6 s at 1 thread).
@@ -206,9 +210,28 @@ numbers from the qdrant-glasses README (commit a5c0327), not measured here**.
 - OCR: run detection on the best-quality frame first and add frames only when confidence is low; lower the detector
   input resolution for close-up labels; INT8 quantisation.
 - TTS: pre-synthesise fixed prompts ("Okay, I saved…") and stream the first sentence chunk.
-- Objects: evaluate TinyCLIP or a stronger embedder; add a margin check; capture closer views (far objects: 10% known recognition).
+- Objects: TinyCLIP was evaluated (Model_Comparison.md): same overall accuracy, lower FAR, higher FRR, ~11x latency at 4 threads.
+  Next: instance-trained or fine-tuned embeddings, add a margin check; capture closer views (far objects: 10% known recognition).
 - Load models at start-up in the background to hide init time.
 
 ## Limitations
 Shared-VM latency noise; synthetic signs/labels and TTS audio; product accuracy tuned on the test set; object FAR/FRR
-high; TinyCLIP and FunctionGemma not attempted; no AR1/GPU/HTP measurements.
+high; TinyCLIP and FunctionGemma evaluated in the follow-up (Model_Comparison.md); no AR1/GPU/HTP measurements.
+
+## Follow-up — optional TinyCLIP and FunctionGemma (summary)
+Full tables, caveats and the AR1 recommendation: [Model_Comparison.md](Model_Comparison.md).
+
+| Item | Existing pipeline | Alternative |
+|---|---|---|
+| Object test split overall accuracy (YOLO crop, 3 refs) | MobileNetV3-small 72.7% | TinyCLIP 72.7% |
+| Known recognition / FAR / FRR | 68.3% / 23.6% / 31.7% | 51.7% / 9.7% / 48.3% |
+| Far objects: known recognition | 10% | 20% |
+| Embedder latency, 4 threads, mean (same session) | 0.94 ms | 10.82 ms |
+| Embedder RSS added | 45 MB | 102 MB |
+| End-to-end register / recognize, 4 threads median | 294 / 173 ms | 347 / 181 ms |
+| Intent accuracy, restricted ASR held-out | rules 83.7% | FunctionGemma 36.3%, hybrid 88.9% |
+| Parser model size / RSS added | rules ~0 | FunctionGemma 291.56 MB / 441 MB |
+| FunctionGemma tool call, 4 threads | — | 154 ms warm, 1245 ms cold (mean) |
+
+![alt object accuracy](../reports/charts/alt_object_accuracy.png)
+![alt parser accuracy](../reports/charts/alt_parser_accuracy.png)

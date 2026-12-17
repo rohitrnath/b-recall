@@ -18,3 +18,10 @@ onnx==1.23.2              # parameter / MAC counting (benchmarks/complexity.py)
 tflite==2.18.0            # TFLite flatbuffer inspection (benchmarks/complexity.py)
 pytest==9.2.0
 # optional, live microphone only: sounddevice
+# optional alternative models (docs/Model_Comparison.md):
+tokenizers==0.23.3        # TinyCLIP text tokenizer at runtime (tokenizers 1.0 dropped the .encode API used here)
+llama-cpp-python==0.3.38  # FunctionGemma GGUF; prebuilt CPU wheel: pip install llama-cpp-python==0.3.38 --only-binary=:all: --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+jinja2==3.1.6             # renders the FunctionGemma chat template stored in the GGUF
+markupsafe==3.0.3
+diskcache==5.6.3
+# export only (venv-export, not needed at runtime): torch 2.16.0+cpu, transformers 5.27.1, onnxscript

@@ -21,6 +21,12 @@ def cmd_setup(a):
 
     for r in run_setup(with_datasets=not a.models_only):
         print(f"  {r['name']}: {r['status']}")
+    if a.optional:
+        from b_recall.setup_models import run_setup_optional
+
+        for r in run_setup_optional():
+            print(f"  {r['name']}: {r['status']}")
+        print("  TinyCLIP ONNX export (optional venv with torch + transformers): venv-export/bin/python scripts/export_tinyclip.py")
     if not a.no_samples:
         import subprocess
 
@@ -137,7 +143,7 @@ def cmd_evaluate(a):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="b_recall", description="B Recall offline visual memory agent")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("setup"); p.add_argument("--models-only", action="store_true"); p.add_argument("--no-samples", action="store_true")
+    p = sub.add_parser("setup"); p.add_argument("--models-only", action="store_true"); p.add_argument("--optional", action="store_true", help="also download TinyCLIP source + FunctionGemma GGUF"); p.add_argument("--no-samples", action="store_true")
     p.set_defaults(fn=cmd_setup)
     p = sub.add_parser("doctor"); p.set_defaults(fn=cmd_doctor)
     p = sub.add_parser("demo")

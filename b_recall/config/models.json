@@ -261,5 +261,79 @@
    "artist": "Aliis Sinisalu aliissinisalu",
    "page": "https://commons.wikimedia.org/wiki/File:Aliis_Sinisalu_2016-03-03_(Unsplash_5S8G5_N_RpQ).jpg"
   }
+ ],
+ "optional_models": [
+  {
+   "name": "TinyCLIP-ViT-8M-16 source config.json",
+   "task": "optional visual/text embedding (source for ONNX export)",
+   "file": "config.json",
+   "subdir": "tinyclip_src",
+   "url": "https://huggingface.co/wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M/resolve/main/config.json",
+   "sha256": "c586d856dbd5589b67525db9e791ee0917402405672c7773aead373efb7d7bca",
+   "version": "wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M",
+   "license": "MIT",
+   "runtime": "export only (venv-export: torch + transformers); exported ONNX in models/tinyclip/ runs on onnxruntime CPU"
+  },
+  {
+   "name": "TinyCLIP-ViT-8M-16 source model.safetensors",
+   "task": "optional visual/text embedding (source for ONNX export)",
+   "file": "model.safetensors",
+   "subdir": "tinyclip_src",
+   "url": "https://huggingface.co/wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M/resolve/main/model.safetensors",
+   "sha256": "9339ee3d736344d0ddcaa6c03edc9f89688f08caaea5401220885233da726fcc",
+   "version": "wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M",
+   "license": "MIT",
+   "runtime": "export only (venv-export: torch + transformers); exported ONNX in models/tinyclip/ runs on onnxruntime CPU"
+  },
+  {
+   "name": "TinyCLIP-ViT-8M-16 source preprocessor_config.json",
+   "task": "optional visual/text embedding (source for ONNX export)",
+   "file": "preprocessor_config.json",
+   "subdir": "tinyclip_src",
+   "url": "https://huggingface.co/wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M/resolve/main/preprocessor_config.json",
+   "sha256": "910e70b3956ac9879ebc90b22fb3bc8a75b6a0677814500101a4c072bd7857bd",
+   "version": "wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M",
+   "license": "MIT",
+   "runtime": "export only (venv-export: torch + transformers); exported ONNX in models/tinyclip/ runs on onnxruntime CPU"
+  },
+  {
+   "name": "TinyCLIP-ViT-8M-16 source tokenizer.json",
+   "task": "optional visual/text embedding (source for ONNX export)",
+   "file": "tokenizer.json",
+   "subdir": "tinyclip_src",
+   "url": "https://huggingface.co/wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M/resolve/main/tokenizer.json",
+   "sha256": "b556ac8c99757ffb677208af34bc8c6721572114111a6e0aaf5fa69ff0b8d842",
+   "version": "wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M",
+   "license": "MIT",
+   "runtime": "export only (venv-export: torch + transformers); exported ONNX in models/tinyclip/ runs on onnxruntime CPU"
+  },
+  {
+   "name": "FunctionGemma 270M IT Q8_0 GGUF",
+   "task": "optional intent / tool-call parsing",
+   "file": "functiongemma-270m-it-q8_0.gguf",
+   "subdir": "functiongemma",
+   "url": "https://huggingface.co/ggml-org/functiongemma-270m-it-GGUF/resolve/main/functiongemma-270m-it-q8_0.gguf",
+   "sha256": "83940d4dd9676710856f43523bed096164a595a96f6b34771610a03937de5270",
+   "version": "ungated GGUF mirror of gated google/functiongemma-270m-it",
+   "license": "Gemma Terms of Use",
+   "runtime": "llama-cpp-python 0.3.38 CPU"
+  }
+ ],
+ "optional_exported": [
+  {
+   "name": "TinyCLIP vision ONNX",
+   "file": "tinyclip/tinyclip_vision.onnx",
+   "sha256": "1c9c1e003fcaa46500d4fb383f3455c14c3f59ba0f81b8591aad4d95d3a93c35"
+  },
+  {
+   "name": "TinyCLIP text ONNX",
+   "file": "tinyclip/tinyclip_text.onnx",
+   "sha256": "01d95f91a466e4794483492223c2f69324b3ca74eeeba0f7c664b045841c53b9"
+  },
+  {
+   "name": "TinyCLIP tokenizer",
+   "file": "tinyclip/tokenizer.json",
+   "sha256": "b556ac8c99757ffb677208af34bc8c6721572114111a6e0aaf5fa69ff0b8d842"
+  }
  ]
 }

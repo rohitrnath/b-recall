@@ -51,13 +51,18 @@ Parameter counts are sums of initializer / constant-buffer elements; MACs count 
   cut WER from 16.5% to 4.8% and latency from 348 ms to 59 ms versus unrestricted decoding (310 utterances).
 - **Agent**: deterministic rules, no LLM (spec: "Do not require an LLM for the baseline").
 
-## 5. Optional advanced models — not attempted
-- **TinyCLIP** (wkcn/TinyCLIP-ViT-40M-32-Text-19M-LAION400M): spec §10 lists it as optional. Not downloaded or
-  evaluated; no comparison against MobileNetV3-small exists. It is the most promising accuracy upgrade for object
-  matching because it is trained contrastively on image–text pairs, but ViT latency on AR1 is a concern (see
-  AR1 plan: published reference numbers from qdrant-glasses).
-- **FunctionGemma** (google/functiongemma-270m-it): optional. Not attempted. The deterministic parser covers the
-  fixed command set; an LLM tool selector would add model size, RAM and latency.
+## 5. Optional advanced models — evaluated (follow-up)
+See [Model_Comparison.md](Model_Comparison.md) for all tables.
+- **TinyCLIP** (wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M, MIT, the smallest public TinyCLIP): exported to ONNX FP32
+  (vision 33.22 MB, 8.28M params; text 60.72 MB, 15.17M params) and run on ONNX Runtime CPU as an alternative crop
+  embedder (embedder.type: tinyclip). Test split, default crop/refs: overall 72.7% (same as MobileNetV3-small),
+  known recognition 51.7% vs 68.3%, FAR 9.7% vs 23.6%, FRR 48.3% vs 31.7%. 10.82 ms vs 0.94 ms mean at 4 threads.
+  Zero-shot: text→instance top-1 50% over 10 objects (chance 10%). Not the default.
+- **FunctionGemma** (google/functiongemma-270m-it, gated; ungated GGUF mirror ggml-org/functiongemma-270m-it-GGUF,
+  Q8_0, 291.56 MB, Gemma licence) via llama-cpp-python: zero-shot intent accuracy 33–48% across sources vs 81–100% for the
+  rules parser; 154 ms mean per call at 4 threads with the tool prefix cached (1245 ms cold); +441 MB RSS. The hybrid
+  (rules first, FunctionGemma only when rules return unknown) improves held-out restricted-ASR intent accuracy from
+  83.7% to 88.9%. Rules remain the default (agent.intent_parser: rules | functiongemma | hybrid).
 
 ## 6. Precision and quantisation outlook (analysis, not measured on AR1)
 | Model | INT8 feasibility | FP16 | Shapes | Notes for accelerators |

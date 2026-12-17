@@ -1,7 +1,8 @@
 # B Recall — Test Report
 
 Command: venv/bin/python -m pytest -v
-Result (latest run, reports/logs/pytest_run.log, reports/raw/pytest_junit.xml): **48 passed, 0 failed, 0 skipped** in 18.46 s.
+Result (latest run, reports/logs/pytest_run.log, reports/raw/pytest_junit.xml): **53 passed, 0 failed, 0 skipped** in 22.61 s
+(48 baseline tests + 5 tests for the optional TinyCLIP / FunctionGemma backends in tests/test_alt_models.py).
 
 All model-backed tests run real inference with the downloaded weights; nothing is mocked. Tests that need
 weights are skipped only if models/ is missing (none were skipped).
@@ -15,7 +16,8 @@ weights are skipped only if models/ is missing (none were skipped).
 | Negative / edge cases | tests/test_negative.py | 7 | 7 |
 | Performance regression | tests/test_performance.py | 3 | 3 |
 | End-to-end user stories, restart, offline | tests/test_e2e_restart_offline.py | 5 | 5 |
-| **Total** | | **48** | **48** |
+| Optional backends (TinyCLIP embedder/text encoder, FunctionGemma parser, hybrid) | tests/test_alt_models.py | 5 | 5 |
+| **Total** | | **53** | **53** |
 
 ## What is covered
 - **Unit:** intent routing for 13 phrasings (including "did i park my car …" → recall_parking and

@@ -92,3 +92,15 @@ def run_setup(with_datasets: bool = True) -> list[dict]:
             cj.write_text(json.dumps(full, indent=1))
         out.append({"name": "wikimedia commons photos", "status": f"{len(man['commons_photos'])} listed"})
     return out
+
+
+def run_setup_optional() -> list[dict]:
+    """Optional models (TinyCLIP source files, FunctionGemma GGUF). TinyCLIP ONNX is produced by scripts/export_tinyclip.py."""
+    s = load_settings()
+    man = json.loads(MANIFEST.read_text())
+    out = []
+    for m in man.get("optional_models", []):
+        d = s.models_dir / m["subdir"]
+        d.mkdir(parents=True, exist_ok=True)
+        out.append(fetch(m, d))
+    return out
