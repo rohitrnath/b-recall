@@ -148,11 +148,14 @@ def candidate_sheet(views: list[np.ndarray], tile_w: int, tile_h: int) -> np.nda
 
 
 class QwenPerception:
+    section = "qwen"        # settings section holding model / runtime config (subclasses override)
+    model_tag = "qwen3vl"
+
     def __init__(self, settings, threads: int, profiler=None, log_dir: Path | None = None):
         from b_recall.config import REPO_ROOT
 
         self.s, self.threads, self.prof = settings, int(threads), profiler
-        q = settings.get("qwen") or {}
+        q = settings.get(self.section) or {}
         md = settings.models_dir
         binary = Path(q.get("server_binary", "qwen3vl/bin/llama-server"))
         self.server = LlamaServer(
@@ -160,9 +163,9 @@ class QwenPerception:
             md / q.get("model", "qwen3vl/Qwen3VL-4B-Instruct-Q4_K_M.gguf"),
             md / q.get("mmproj", "qwen3vl/mmproj-Qwen3VL-4B-Instruct-F16.gguf"),
             threads=self.threads, ctx=int(q.get("context", 4096)),
-            log_path=(log_dir or REPO_ROOT / "outputs" / "qwen") / f"llama_server_t{self.threads}.log",
+            log_path=(log_dir or REPO_ROOT / "outputs" / self.section) / f"llama_server_t{self.threads}.log",
             startup_timeout_s=float(q.get("startup_timeout_s", 180)), seed=int(q.get("seed", 42)),
-            image_max_tokens=q.get("image_max_tokens"))
+            image_max_tokens=q.get("image_max_tokens"), request_extra=q.get("request_extra"))
         self.timeout_s = float(q.get("request_timeout_s", 120))
         self.scene_max_side = int(q.get("scene_max_side", 896))
         self.label_max_side = int(q.get("label_max_side", 896))
@@ -438,3 +441,15 @@ class QwenPerception:
         res = [oid_of[x] for x in sel]          # names are resolved by the caller, after selection
         rec["selected_oids"] = res
         return res, rec
+
+
+class LfmPerception(QwenPerception):
+    """Same prompts, schemas, strict validation, grounding and clarification fallback as QwenPerception;
+    only the GGUF (LiquidAI LFM3-VL-2B) and its settings section differ. The llama-server runtime is the
+    same pinned CPU build (-ngl 0, --no-mmproj-offload)."""
+    section = "lfm"
+    model_tag = "lfm3vl"
+
+
+def perception_class(section: str):
+    return {"qwen": QwenPerception, "lfm": LfmPerception}[section]

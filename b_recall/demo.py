@@ -63,7 +63,7 @@ def parking_steps(gt):
 
 def object_steps(gt, backend="baseline"):
     st = gt["objects"]["story"]
-    reenrol = backend == "qwen"     # qwen keeps enrolment views in memory only: lost on restart by design
+    reenrol = backend in ("qwen", "lfm")     # qwen keeps enrolment views in memory only: lost on restart by design
     p = lambda x: [REPO_ROOT / x] if isinstance(x, str) else [REPO_ROOT / y for y in x]
     return [
         dict(wav="register_bottle", frames=p(st["register"]), at=(17, 10),
@@ -122,7 +122,7 @@ def run_scenario(name: str, threads: int = 4, out_root: Path | None = None, tts:
     db = out / "demo.db"            # separate demonstration database
     clock = SimClock(_today(9, 0))
     cam = ReplayCamera([], clock=clock)
-    settings = load_settings({"perception": {"mode": backend}, "qwen": {"log_dir": str(out)}})
+    settings = load_settings({"perception": {"mode": backend}, "qwen": {"log_dir": str(out)}, "lfm": {"log_dir": str(out)}})
 
     def make():
         return Orchestrator(settings, db, cam, clock, threads=threads, tts=tts, asr_mode=asr_mode, out_dir=out / "wav",
@@ -198,7 +198,9 @@ def run_scenario(name: str, threads: int = 4, out_root: Path | None = None, tts:
         panel = hud(img, {"transcript": tr.transcript, "intent": tr.intent, "state": tr.state["state"],
                           "models": tr.models_invoked, "backend": {"baseline": "onnxruntime-cpu + litert-cpu (XNNPACK)",
                                                                    "qwen": "llama.cpp CPU (Qwen3-VL-4B Q4_K_M)",
-                                                                   "hybrid": "llama.cpp CPU labels + litert/onnxruntime objects"}[backend],
+                                                                   "hybrid": "llama.cpp CPU labels + litert/onnxruntime objects",
+                                                                   "lfm": "llama.cpp CPU (LFM3-VL-2B Q4_K_M)",
+                                                                   "lfm-hybrid": "llama.cpp CPU LFM3-VL labels + litert/onnxruntime objects"}[backend],
                           "similarity": sim, "memory": mem, "response": tr.response,
                           "stages": tr.stages_ms, "e2e": tr.compute_ms, "cpu": cpu, "rss": rss_mb()})
         ip = out / "annotated" / f"step{i:02d}_{st['wav']}.jpg"

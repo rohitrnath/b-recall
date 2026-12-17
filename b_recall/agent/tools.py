@@ -39,7 +39,11 @@ TOOL_MODELS = {
     "cancel_action": [],
 }
 NEEDS_CAMERA = {k for k, v in TOOL_MODELS.items() if v}
-PERCEPTION_MODES = ("baseline", "qwen", "hybrid")
+PERCEPTION_MODES = ("baseline", "qwen", "hybrid", "lfm", "lfm-hybrid")
+# VLM settings section per mode; full-VLM modes also select objects with the VLM (no YOLO / MobileNet / OCR)
+VLM_SECTION = {"qwen": "qwen", "hybrid": "qwen", "lfm": "lfm", "lfm-hybrid": "lfm"}
+FULL_VLM_MODES = {"qwen", "lfm"}
+VLM_TAG = {"qwen": "qwen3vl", "lfm": "lfm3vl"}
 LABEL_TOOLS = {"remember_parking", "verify_parking", "remember_product_price", "compare_product_price"}
 OBJECT_TOOLS = {"register_object", "recognize_object", "scan_scene"}
 BLOCKED_IN_QWEN = {"detector", "embedder", "ocr", "ocr_det", "ocr_rec"}
@@ -50,10 +54,12 @@ def tool_models(tool: str, mode: str = "baseline") -> list[str]:
     base = TOOL_MODELS.get(tool, [])
     if mode == "baseline" or not base:
         return base
+    tag = VLM_TAG[VLM_SECTION[mode]]
+    full = mode in FULL_VLM_MODES
     if tool in LABEL_TOOLS:
-        return ["qwen3vl"]
+        return [tag]
     if tool in OBJECT_TOOLS:
-        return [] if (mode == "qwen" and tool == "register_object") else (["qwen3vl"] if mode == "qwen" else base)
+        return [] if (full and tool == "register_object") else ([tag] if full else base)
     return base
 
 
@@ -82,6 +88,8 @@ class ModelHub:
         if self.mode not in PERCEPTION_MODES:
             raise ValueError(f"perception.mode must be one of {PERCEPTION_MODES}, got {self.mode!r}")
         self.blocked: list[str] = []          # attempted forbidden model calls (must stay empty)
+        self.vlm_section = VLM_SECTION.get(self.mode)
+        self.vlm_tag = VLM_TAG.get(self.vlm_section)
 
     def _path(self, key):
         return self.s.models_dir / key
@@ -89,10 +97,12 @@ class ModelHub:
     def get(self, name: str):
         import time
 
-        if self.mode == "qwen" and name in BLOCKED_IN_QWEN:
+        if self.mode in FULL_VLM_MODES and name in BLOCKED_IN_QWEN:
             self.blocked.append(name)
-            raise RoutingViolation(f"{name} is not allowed in perception mode 'qwen'")
-        self.invoked.add("qwen3vl" if name == "qwen" else name)
+            raise RoutingViolation(f"{name} is not allowed in perception mode '{self.mode}'")
+        if name == "qwen" and not self.vlm_section:
+            raise RoutingViolation(f"no VLM in perception mode '{self.mode}'")
+        self.invoked.add(self.vlm_tag if name == "qwen" else name)
         if name in self._m:
             return self._m[name]
         t0 = time.perf_counter_ns()
@@ -112,10 +122,12 @@ class ModelHub:
                           limit_side=self.s.get("ocr.det_limit_side"), thresh=self.s.get("ocr.det_thresh"),
                           box_thresh=self.s.get("ocr.box_thresh"), unclip_ratio=self.s.get("ocr.unclip_ratio"))
         elif name == "qwen":
-            from b_recall.vlm.qwen_perception import QwenPerception
+            # hub key "qwen" = the active mode's VLM (Qwen3-VL or LFM3-VL), kept for compatibility
+            from b_recall.vlm.qwen_perception import perception_class
 
-            ld = self.s.get("qwen.log_dir")
-            m = QwenPerception(self.s, self.threads, self.profiler, log_dir=Path(ld) if ld else None)
+            ld = self.s.get(f"{self.vlm_section}.log_dir")
+            m = perception_class(self.vlm_section)(self.s, self.threads, self.profiler,
+                                                   log_dir=Path(ld) if ld else None)
         else:
             raise KeyError(name)
         self.load_ms[name] = (time.perf_counter_ns() - t0) / 1e6
@@ -148,9 +160,10 @@ class AgentTools:
                          max_brightness=settings.get("quality.max_brightness"))
         self.last_visual: dict = {}     # for visualisation / debugging
         self.mode = hub.mode
-        self.labels_qwen = self.mode in ("qwen", "hybrid")
-        self.objects_qwen = self.mode == "qwen"
-        self.qwen_max_frames = int(settings.get("qwen.parking_max_frames") or 3)
+        self.labels_qwen = self.mode in VLM_SECTION
+        self.objects_qwen = self.mode in FULL_VLM_MODES
+        sec = VLM_SECTION.get(self.mode, "qwen")
+        self.qwen_max_frames = int(settings.get(f"{sec}.parking_max_frames") or 3)
         # qwen mode: enrolment views are kept in process memory only (lost on restart -> re-enrolment)
         self.qwen_gallery: dict[int, list] = {}
         self.turn_qwen_calls: list[dict] = []
@@ -473,7 +486,7 @@ class AgentTools:
         matches = []
         for oid in sel:                                   # names resolved only after selection
             matches.append({"object_id": oid, "name": self._owner_label(oid), "score": None, "margin": None,
-                            "how": "qwen3vl_selection"})
+                            "how": f"{self.hub.vlm_tag}_selection"})
             with self.prof.stage("sqlite_write"):
                 self.repo.add_observation(oid, location, f.captured_at, None, False, None, "scan")
         names = " and ".join(f"your {m['name']}" for m in matches)
@@ -507,7 +520,7 @@ class AgentTools:
         f = self._capture(1)[0]
         sel = self._qwen_select(f, gal)          # target name is never sent; whole gallery, anonymous IDs
         self.last_visual = {"kind": "objects", "frames": [(f.image, [], None)]}
-        res = {"decision": "match" if sel else "unknown", "selected": sel, "how": "qwen3vl_selection"}
+        res = {"decision": "match" if sel else "unknown", "selected": sel, "how": f"{self.hub.vlm_tag}_selection"}
         if target:
             if target["id"] in sel:
                 with self.prof.stage("sqlite_write"):
