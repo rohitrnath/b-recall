@@ -127,6 +127,39 @@ def cascade_objects_band(base: dict, vlm: dict, thr: float = 0.54, band: float =
     return out
 
 
+def transcribe_rules(vlm: dict, min_agree: float = 0.5) -> dict:
+    """Design variant 'VLM transcribes, rules parse': the VLM's own recorded transcription (sign_lines /
+    label_lines of each call, as returned) is fed to the baseline's deterministic parsers
+    (parking_memory.extract_frame + consensus, product_memory.extract_product). No extra inference and no OCR:
+    re-parsed offline from the raw outputs recorded in the run; latency = the VLM case latency."""
+    from b_recall.benchmarks.qwen_compare import _parking_pred, _product_pred
+    from b_recall.skills import parking_memory as pm
+    from b_recall.skills import product_memory as prm
+    from b_recall.skills.text_utils import Row
+
+    def rows_of(raw, key):
+        try:
+            ls = json.loads(raw or "").get(key) or []
+        except Exception:
+            return []
+        return [Row(text=str(t).strip(), conf=1.0, height=30.0, cx=0.0, cy=40.0 * i) for i, t in enumerate(ls) if str(t).strip()]
+
+    out = {}
+    for k, r in vlm.items():
+        if k[0] not in ("parking", "products"):
+            continue
+        calls = r.get("qwen_calls") or []
+        n = dict(r, clarification=False, clarification_reason=None)
+        if k[0] == "parking":
+            reads = [pm.extract_frame(rows_of(c.get("raw"), "sign_lines")) for c in calls]
+            n["pred"] = _parking_pred(pm.consensus(reads, None, min_agree)) if reads else None
+        else:
+            rws = rows_of(calls[0].get("raw"), "label_lines") if calls else []
+            n["pred"] = _product_pred(prm.extract_product(rws)) if rws else None
+        out[k] = n
+    return out
+
+
 # ------------------------------------------------------------------ timing / memory
 def workflow(run: Path, backend: str) -> dict:
     tr = _load(run / "trials.jsonl")
@@ -190,6 +223,12 @@ def build(a) -> str:
         rows2.update(cascade_labels(base, vr))
         rows2.update(cascade_objects_band(base, vr))
         comp[f"cascade[{vlm}]: labels on doubt + objects in score band"] = rows2
+    for vlm in [k for k in pipes if k in ("qwen", "lfm") or k.startswith("lfm+")]:
+        vr = pipes[vlm][0]
+        tr = transcribe_rules(vr)
+        if tr:
+            objs = {k: v for k, v in vr.items() if k[0] == "objects"}
+            comp[f"{vlm} transcribe->rules (labels re-parsed; objects as {vlm})"] = {**tr, **objs}
     S = {k: summarize(v[0]) for k, v in pipes.items() if v[0]}
     S.update({k: summarize(v) for k, v in comp.items() if v})
 
@@ -217,11 +256,15 @@ def build(a) -> str:
     w("")
     # cascade trigger rates
     for k, rows in comp.items():
+        if not k.startswith("cascade"):
+            continue
         n = defaultdict(lambda: [0, 0])
         for (st, _), r in rows.items():
             n[st][1] += 1
             n[st][0] += r.get("cascade") in ("vlm", "verified")
         w(f"- {k}: VLM called on " + ", ".join(f"{st} {a}/{b}" for st, (a, b) in n.items()))
+    w("\n'transcribe->rules' rows re-parse the VLM's recorded sign_lines / label_lines with the baseline's "
+      "deterministic parsers (no OCR, no extra inference); objects are the VLM's own selections.")
     w("\nCascade rows are composed from the two pipelines' measured per-case outputs on identical inputs; latency = "
       "baseline latency + VLM latency when the VLM is called. Not an end-to-end run.\n")
     # transitions + workflow + standalone

@@ -147,6 +147,18 @@ def candidate_sheet(views: list[np.ndarray], tile_w: int, tile_h: int) -> np.nda
     return np.hstack(out)
 
 
+def transcript_rows(lines) -> list:
+    """VLM transcription -> text rows for the deterministic parsers (uniform height, top-to-bottom order).
+    The text is untrusted data, exactly like OCR text: it is only pattern-matched, never executed."""
+    from b_recall.skills.text_utils import Row
+
+    out = []
+    for i, t in enumerate(lines or []):
+        if isinstance(t, str) and t.strip():
+            out.append(Row(text=t.strip(), conf=1.0, height=30.0, cx=0.0, cy=40.0 * i))
+    return out
+
+
 class QwenPerception:
     section = "qwen"        # settings section holding model / runtime config (subclasses override)
     model_tag = "qwen3vl"
@@ -172,6 +184,9 @@ class QwenPerception:
         self.tile_w, self.tile_h = int(q.get("ref_tile_w", 224)), int(q.get("ref_tile_h", 126))
         self.seed = int(q.get("seed", 42))
         self.parking_prompt = PARKING_PROMPTS[q.get("parking_prompt") or "parking-v1"]
+        # label_parser: "vlm" (default: fields from the model's JSON) | "rules" (design variant: the model only
+        # transcribes sign_lines / label_lines; the baseline's deterministic text parsers extract the fields)
+        self.label_parser = q.get("label_parser") or "vlm"
         self.calls: list[dict] = []          # every request with timings, validity and raw text
 
     # ------------------------------------------------------------ plumbing
@@ -228,6 +243,10 @@ class QwenPerception:
         obj, rec = self._run(pp, content, pp["schema"], prep, [size], nb)
         if obj is None:
             return None, rec
+        if getattr(self, "label_parser", "vlm") == "rules":
+            fr = pm.extract_frame(transcript_rows(obj.get("sign_lines")))
+            rec["parsed"] = fr.__dict__ | {"parser": "rules"}
+            return fr, rec
         try:
             fr = self.to_frame_reading(obj)
         except SchemaError as e:
@@ -315,6 +334,14 @@ class QwenPerception:
         obj, rec = self._run(PRODUCT_PROMPT, content, PRODUCT_PROMPT["schema"], prep, [size], nb)
         if obj is None:
             return None, rec
+        if getattr(self, "label_parser", "vlm") == "rules":
+            rows = transcript_rows(obj.get("label_lines"))
+            if not rows:
+                rec["valid"], rec["error"] = False, "invalid:no label lines"
+                return None, rec
+            rd = prm.extract_product(rows)
+            rec["parsed"] = rd.to_dict() | {"parser": "rules"}
+            return rd, rec
         try:
             rd = self.to_product_reading(obj)
         except SchemaError as e:
