@@ -80,30 +80,64 @@ def _video_frames(path: Path, n: int, clock) -> list[Frame]:
 
 
 class OpenCVCamera(CameraSource):
-    """Live webcam. Opened lazily per capture request (camera off when not needed)."""
+    """One on-demand camera request at a time. A stuck driver cannot spawn unlimited workers."""
+    def __init__(self, index=0, width=1280, height=720, clock=time.time, timeout_s=3.0):
+        import threading
 
-    def __init__(self, index: int = 0, width: int = 1280, height: int = 720, clock=time.time):
         self.index, self.width, self.height = index, width, height
+        self.clock, self.timeout_s = clock, timeout_s
         self.activations = 0
-        self.clock = clock
-        self.last_frame: np.ndarray | None = None
+        self.last_frame = None
+        self._busy = threading.Lock()
+        self._closed = threading.Event()
 
-    def capture(self, n: int = 1, gap_s: float = 0.15) -> list[Frame]:
+    def capture(self, n=1, gap_s=0.08):
+        import threading
+
         self.activations += 1
-        cap = cv2.VideoCapture(self.index)
-        cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.width)
-        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.height)
-        frames = []
-        try:
-            for _ in range(5):  # let auto-exposure settle
-                cap.read()
-            for _ in range(n):
-                t0 = time.perf_counter_ns()
-                ok, img = cap.read()
-                if ok:
-                    frames.append(Frame(img, self.clock(), f"camera:{self.index}", (time.perf_counter_ns() - t0) / 1e6))
-                    self.last_frame = img
-                time.sleep(gap_s)
-        finally:
-            cap.release()
-        return frames
+        self.last_frame = None
+        if self._closed.is_set() or not self._busy.acquire(blocking=False):
+            return []
+        done, cancelled = threading.Event(), threading.Event()
+        result = []
+
+        def read():
+            cap = None
+            try:
+                cap = cv2.VideoCapture(self.index)
+                if not cap.isOpened():
+                    return
+                cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.width)
+                cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.height)
+                cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+                for i in range(n + 3):  # discard initial auto-exposure frames
+                    if cancelled.is_set() or self._closed.is_set():
+                        return
+                    t = time.perf_counter_ns()
+                    ok, img = cap.read()
+                    if i >= 3 and ok and img is not None:
+                        result.append(Frame(img, self.clock(), f"camera:{self.index}",
+                                            (time.perf_counter_ns() - t) / 1e6))
+                    if 3 <= i < n + 2 and cancelled.wait(gap_s):
+                        return
+            except (cv2.error, OSError, RuntimeError):
+                result.clear()
+            finally:
+                try:
+                    if cap is not None:
+                        cap.release()
+                finally:
+                    self._busy.release()
+                    done.set()
+
+        threading.Thread(target=read, name="camera-burst", daemon=True).start()
+        if not done.wait(self.timeout_s):
+            cancelled.set()
+            return []
+        if result:
+            self.last_frame = result[-1].image
+        return result
+
+    def close(self):
+        self._closed.set()
+        self.last_frame = None

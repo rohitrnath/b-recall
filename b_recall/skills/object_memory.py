@@ -37,7 +37,7 @@ def select_target(dets, name: str, img_shape, ignore: set[str]):
     """Pick the detection that matches the spoken object; else the most central large object."""
     H, W = img_shape[:2]
     classes = coco_classes_for(name)
-    pool = [d for d in dets if d.label not in ignore]
+    pool = [d for d in dets if d.label not in ignore or d.label in (classes or [])]
     if classes:
         same = [d for d in pool if d.label in classes]
         if same:

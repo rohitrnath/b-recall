@@ -158,6 +158,9 @@ class AgentTools:
         self.s, self.repo, self.hub, self.camera, self.clock, self.fsm, self.prof = \
             settings, repo, hub, camera, clock, fsm, profiler
         self.min_sim, self.margin, self.thr_source = settings.match_thresholds()
+        self.live = bool(settings.get("agent.live"))
+        if self.live:
+            self.margin = max(self.margin, float(settings.get("agent.live_min_margin")))
         self.ignore = set(settings.get("detector.ignore_classes") or [])
         self.max_refs = int(settings.get("embedder.max_references"))
         self.ref_max_cos = float(settings.get("embedder.distinct_reference_max_cos"))
@@ -178,18 +181,33 @@ class AgentTools:
     # ------------------------------------------------------------ helpers
     def _capture(self, n):
         with self.prof.stage("camera_capture"):
-            frames = self.camera.capture(n)
+            try:
+                frames = self.camera.capture(n) if self.camera is not None else []
+            except (OSError, RuntimeError, ValueError) as exc:
+                raise NeedsClarification("Camera unavailable. Please reconnect it and try again.",
+                                         "camera_error") from exc
+        frames = [f for f in frames if isinstance(f.image, np.ndarray) and f.image.ndim == 3
+                  and f.image.shape[2] == 3 and min(f.image.shape[:2]) >= 16 and f.image.dtype == np.uint8]
+        if not frames:
+            raise NeedsClarification("No camera image. Check the camera and try again.", "no_frames")
         for f in frames:
             self.prof.add("image_acquisition", f.acquire_ms)
             self.prof.add("image_decoding", f.decode_ms)
         # shared freshness check (all modes): never act on a stale photo
         max_age = float(self.s.get("quality.max_frame_age_s") or 0)
+        if self.live:
+            max_age = float(self.s.get("agent.live_max_age_s"))
         if max_age and frames:
-            fresh = [f for f in frames if self.clock() - f.captured_at <= max_age]
+            fresh = [f for f in frames if -0.1 <= self.clock() - f.captured_at <= max_age]
             if not fresh:
                 raise NeedsClarification("That camera image is out of date. Please look at it again and ask me again.",
                                          "stale_frames")
             frames = fresh
+        if self.live:
+            with self.prof.stage("frame_quality"):
+                frames = [f for f in frames if assess_quality(f.image, **self.q_kw).acceptable]
+            if not frames:
+                raise NeedsClarification("Please hold still and try again with better lighting.", "poor_quality")
         return frames
 
     def _ocr_frames(self, frames):
@@ -264,7 +282,12 @@ class AgentTools:
 
     def _embed_crop(self, img):
         emb = self.hub.get("embedder")
-        return emb.embed(img)
+        if img.size == 0:
+            raise NeedsClarification("Please centre the object and try again.", "empty_crop")
+        vec = emb.embed(img)
+        if not np.isfinite(vec).all() or np.linalg.norm(vec) < 1e-6:
+            raise NeedsClarification("I couldn't get a reliable view. Please try again.", "invalid_embedding")
+        return vec
 
     def _object_crops(self, frame, name: str | None, all_objects=False):
         det = self.hub.get("detector")
@@ -369,10 +392,16 @@ class AgentTools:
         for f in frames:
             dets, crops = self._object_crops(f, name)
             crop, box, label, how = crops[0]
+            if not crop.size:
+                continue
             q = assess_quality(crop, **self.q_kw)
+            if self.live and not q.acceptable:
+                continue
             v = self._embed_crop(crop)
             vecs.append(v); quals.append(q.score); labels.append(label); hows.append(how)
             vis.append((f.image, dets, box))
+        if not vecs:
+            raise NeedsClarification("Please centre the object and hold it still.", "poor_crop")
         self.last_visual = {"kind": "objects", "frames": vis}
         order = sorted(range(len(vecs)), key=lambda i: -quals[i])
         keep = [order[i] for i in dedup_embeddings([vecs[i] for i in order], self.ref_max_cos)][: self.max_refs]
@@ -494,8 +523,9 @@ class AgentTools:
         for oid in sel:                                   # names resolved only after selection
             matches.append({"object_id": oid, "name": self._owner_label(oid), "score": None, "margin": None,
                             "how": f"{self.hub.vlm_tag}_selection"})
-            with self.prof.stage("sqlite_write"):
-                self.repo.add_observation(oid, location, f.captured_at, None, False, None, "scan")
+            if not self.live:
+                with self.prof.stage("sqlite_write"):
+                    self.repo.add_observation(oid, location, f.captured_at, None, False, None, "scan")
         names = " and ".join(f"your {m['name']}" for m in matches)
         if location:
             q = f" Should I update {'its' if len(matches) == 1 else 'their'} location to {location_noun(location)}?"
@@ -530,8 +560,9 @@ class AgentTools:
         res = {"decision": "match" if sel else "unknown", "selected": sel, "how": f"{self.hub.vlm_tag}_selection"}
         if target:
             if target["id"] in sel:
-                with self.prof.stage("sqlite_write"):
-                    self.repo.add_observation(target["id"], None, f.captured_at, None, False, None, "recognize")
+                if not self.live:
+                    with self.prof.stage("sqlite_write"):
+                        self.repo.add_observation(target["id"], None, f.captured_at, None, False, None, "recognize")
                 return {"response": f"Yes, this looks like your {target['name']}.", **res}
             if sel:
                 return {"response": f"No, this looks like your {self._owner_label(sel[0])}, not your {target['name']}.", **res}
@@ -583,8 +614,9 @@ class AgentTools:
             matches.append({"object_id": oid, "name": self._owner_label(oid), "score": round(r["decision"].best, 4),
                             "margin": round(r["decision"].margin, 4), "how": r["how"]})
             # record the (unconfirmed) sighting - does not change the confirmed location
-            with self.prof.stage("sqlite_write"):
-                self.repo.add_observation(oid, location, f.captured_at, r["decision"].best, False, None, "scan")
+            if not self.live:
+                with self.prof.stage("sqlite_write"):
+                    self.repo.add_observation(oid, location, f.captured_at, r["decision"].best, False, None, "scan")
         names = " and ".join(f"your {m['name']}" for m in matches)
         if location:
             q = f" Should I update {'its' if len(matches) == 1 else 'their'} location to {location_noun(location)}?"
@@ -622,15 +654,30 @@ class AgentTools:
         f = frames[0]
         dets, crops = self._object_crops(f, name or "")
         r = self._match_crops(crops)[0]
+        # The enrolment may have used the guided crop when YOLO missed the object.
+        # Retry only borderline negatives for a named, class-matched object. Never
+        # override an ambiguous result or a match to a different owner.
+        d = r["decision"]
+        if (self.live and target and r["how"] == "detector:class_match" and d.status == "unknown"
+                and self.min_sim - 0.08 <= r["scores"].get(target["id"], 0.0) < self.min_sim):
+            crop, box = center_crop(f.image, 0.5)
+            alt = self._match_crops([(crop, box, None, "guided_retry")])[0]
+            second = alt["decision"]
+            if (second.status == "match" and second.object_id == target["id"]
+                    and second.best >= max(self.min_sim, float(self.s.get("agent.retry_min_similarity")))):
+                r = alt
         self.last_visual = {"kind": "scan", "frames": [(f.image, dets, r["box"])], "results": [r]}
         d = r["decision"]
         res = {"decision": d.status, "score": round(d.best, 4), "margin": round(d.margin, 4), "how": r["how"]}
+        if self.live and d.status == "ambiguous":
+            return {"response": "Two items look alike. Please show another angle.", "clarification": True, **res}
         if target:
             tscore = r["scores"].get(target["id"], 0.0)
             res["target_score"] = round(tscore, 4)
             if d.status == "match" and d.object_id == target["id"]:
-                with self.prof.stage("sqlite_write"):
-                    self.repo.add_observation(target["id"], None, f.captured_at, d.best, False, None, "recognize")
+                if not self.live:
+                    with self.prof.stage("sqlite_write"):
+                        self.repo.add_observation(target["id"], None, f.captured_at, d.best, False, None, "recognize")
                 return {"response": f"Yes, this looks like your {target['name']}.", **res}
             if d.status == "match":
                 return {"response": f"No, this looks like your {self._owner_label(d.object_id)}, not your {target['name']}.", **res}
@@ -653,7 +700,7 @@ class AgentTools:
     def last_seen_object(self, name: str):
         with self.prof.stage("sqlite_read"):
             o = self.repo.find_object(name)
-            obs = self.repo.last_seen(o["id"]) if o else None
+            obs = (self.repo.latest_confirmed if self.live else self.repo.last_seen)(o["id"]) if o else None
         if not o:
             return {"response": f"I don't remember an object called {name}."}
         if not obs:

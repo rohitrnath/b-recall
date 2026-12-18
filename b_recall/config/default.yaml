@@ -64,9 +64,18 @@ quality:
   max_brightness: 225
   max_frame_age_s: 30       # frames older than this are rejected (stale photo) in every perception mode
 
+router:
+  port: 18085             # loopback-only llama-server with alias qwen35-router
+  timeout_s: 2.0          # per socket operation, rules fallback on error
+
 agent:
+  live: false             # enabled by live CLI, independent of perception backend
+  retry_min_similarity: 0.80
+  live_min_margin: 0.04
+  live_max_age_s: 2.0
+  live_confirmation_timeout_s: 15
   confirmation_timeout_s: 10
-  intent_parser: rules      # rules (default) | functiongemma | hybrid (rules first, FunctionGemma when rules return unknown)
+  intent_parser: rules      # rules (default) | qwen35 | rules-qwen35 | functiongemma | hybrid (rules first, FunctionGemma when rules return unknown)
   functiongemma_model: functiongemma/functiongemma-270m-it-q8_0.gguf
   parking_frames: 5
   object_frames: 3

@@ -1,110 +1,234 @@
-"""Live desktop mode: webcam + push-to-talk microphone (or typed commands), with an OpenCV HUD.
-
-    python -m b_recall live [--camera 0] [--push-to-talk] [--threads 4] [--db path]
-
-* The camera is opened only when a tool needs frames (privacy: camera off by default).
-* With --push-to-talk the microphone is recorded (optional 'sounddevice' package) and decoded by Vosk.
-  Without it, commands are typed on stdin and the HUD marks them "typed" (ASR is skipped, not faked).
-* If no display is available (headless box), HUD frames are written to outputs/live/ instead of shown.
-* If the webcam cannot be opened, live mode says so and continues; vision commands then answer that no frame was
-  captured. Nothing is mocked.
-"""
+"""Offline desktop agent. One worker owns SQLite and the models. HighGUI runs on the main thread."""
 from __future__ import annotations
 
 import os
-import tempfile
+import queue
+import sys
+import threading
 import time
-from pathlib import Path
+from contextlib import closing
 
 import cv2
 import numpy as np
+import psutil
 
-from b_recall.config import REPO_ROOT, load_settings
+from b_recall.agent.orchestrator import Orchestrator
+from b_recall.audio.audio_capture import microphone_blocks, utterance
+from b_recall.audio.speech_synthesis import speak_live
+from b_recall.config import load_settings
+from b_recall.ui.overlay import annotate, hud
+from b_recall.vision.camera import OpenCVCamera
 
 
-def _camera_available(index: int) -> bool:
-    cap = cv2.VideoCapture(index)
-    ok = cap.isOpened() and cap.read()[0]
-    cap.release()
-    return bool(ok)
+class Terminal:
+    """Single reader across all turns. No outstanding input() after a recording times out."""
+    def __init__(self, stopped):
+        self.lines = queue.Queue(maxsize=8)
+        self.stopped = stopped
+        threading.Thread(target=self.read, daemon=True, name="terminal").start()
+
+    def read(self):
+        while not self.stopped.is_set():
+            try:
+                line = input()
+            except (EOFError, OSError):
+                self.lines.put(None)
+                return
+            self.lines.put(line.strip())
+
+    def next(self, block=True):
+        while not self.stopped.is_set():
+            try:
+                line = self.lines.get(timeout=0.1 if block else 0)
+            except queue.Empty:
+                if block:
+                    continue
+                return None
+            if line is None or line.lower() in ("quit", "exit", "q"):
+                raise EOFError
+            return line
+        raise EOFError
 
 
-def _display_available() -> bool:
-    if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY") or os.name == "nt"):
+def _display_available():
+    if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")
+            or os.name == "nt" or sys.platform == "darwin"):
         return False
-    try:  # opencv-python-headless has no GUI backend
-        cv2.namedWindow("B Recall")
+    try:
+        cv2.namedWindow("B Recall", cv2.WINDOW_NORMAL)
         return True
     except cv2.error:
         return False
 
 
-def run_live(camera_index: int = 0, push_to_talk: bool = False, threads: int = 4, db: str | None = None) -> int:
-    import psutil
-
-    from b_recall.agent.orchestrator import Orchestrator
-    from b_recall.audio.speech_synthesis import play_wav
-    from b_recall.ui.overlay import hud
-    from b_recall.vision.camera import OpenCVCamera, ReplayCamera
-
-    s = load_settings()
-    if _camera_available(camera_index):
-        cam = OpenCVCamera(camera_index)
-        print(f"[live] webcam {camera_index} available (opened only on demand)")
+def _visual(vis):
+    if not vis.get("frames"):
+        return np.zeros((720, 900, 3), np.uint8)
+    frame = vis["frames"][0]
+    if vis["kind"] == "ocr":
+        image = annotate(frame[0], ocr_lines=frame[1])
     else:
-        cam = ReplayCamera([])
-        print(f"[live] WARNING: webcam {camera_index} could not be opened; vision commands will report no frame.")
-    show = _display_available()
-    out = REPO_ROOT / "outputs" / "live"
-    out.mkdir(parents=True, exist_ok=True)
-    if not show:
-        print(f"[live] no display detected; HUD frames are written to {out}")
-    o = Orchestrator(s, db, cam, threads=threads, tts=True, out_dir=out / "wav",
-                     event_log=out / "execution_log.jsonl")
+        image = annotate(frame[0], detections=frame[1], target_box=frame[2], matches=vis.get("results"))
+    height, width = image.shape[:2]
+    return cv2.resize(image, (max(1, round(width * 720 / height)), 720))
+
+
+def strip_wake(text, wake):
+    """A wake prefix is required even for confirmation. No ambient 'yes' can stand alone."""
+    words, prefix = text.lower().split(), wake.lower().split()
+    if not prefix or words[:len(prefix)] != prefix:
+        return ""
+    return " ".join(words[len(prefix):])
+
+
+def _listen(o, terminal, stopped, voice, wake, threshold, partial):
+    asr = o.asr  # load the speech model before inviting the user to speak
+    if not voice:
+        print("[mic] Enter to start, Enter again to finish, q to exit", flush=True)
+        terminal.next()
+    else:
+        print(f"[mic] Say '{wake}' before each command, including yes or no", flush=True)
+
+    def stop():
+        return stopped.is_set() or (not voice and terminal.next(False) is not None)
+
+    if asr.mode == "restricted":
+        names = [r["name"] for r in o.repo.list_objects()]
+        from b_recall.agent.intent_parser import grammar_phrases
+        asr.vocabulary = sorted(set(grammar_phrases() + names + [wake]))
+    with closing(microphone_blocks(stop)) as blocks:
+        result, last_voice = asr.stream(utterance(blocks, hands_free=voice, threshold=threshold),
+                                          partial=None if voice else partial)
+    if not result or stopped.is_set():
+        return None
+    text = strip_wake(result.text, wake) if voice else result.text
+    if not text:
+        return None
+    return text, last_voice, result.__dict__
+
+
+def _warmup(o):
+    if "qwen35" in o.s.get("agent.intent_parser"):
+        import http.client
+        from b_recall.agent.qwen_router import QwenRouter
+        try:
+            QwenRouter(port=o.parser.port, timeout_s=30).classify("warm up")
+        except (OSError, ValueError, KeyError, IndexError, TypeError, http.client.HTTPException):
+            print("[router] Qwen unavailable. Using rules on failed requests.")
+    if not o.tools.objects_qwen:
+        for model in ("detector", "embedder"):
+            o.hub.get(model)
+    if not o.tools.parking_qwen:
+        o.hub.get("ocr")
+    o.prof.reset()
+
+
+def run_live(camera_index=0, push_to_talk=False, threads=4, db=None, *, backend="baseline",
+             orchestrator="rules", asr_mode="restricted", voice=False, wake="hey recall",
+             no_tts=False, headless=False, vad_threshold=0.012, warmup=False):
+    if not 0 < vad_threshold < 1 or (voice and not wake.strip()):
+        raise ValueError("Set a non-empty wake prefix and a VAD threshold between 0 and 1")
+    s = load_settings({"agent": {"live": True, "intent_parser": orchestrator}, "perception": {"mode": backend}})
+    s.set("agent.confirmation_timeout_s", s.get("agent.live_confirmation_timeout_s"))
+    show = not headless and _display_available()
+    stopped, frames, errors = threading.Event(), queue.Queue(maxsize=1), []
     proc = psutil.Process()
-    print("[live] ready. Commands: 'Remember where I parked', 'Where did I park my car?', 'Remember this as my "
-          "work bottle', 'Is this my work bottle?', 'Remember this price', 'Compare this price', 'yes' / 'no'. "
-          "Type 'quit' to exit.")
-    try:
-        while True:
+    proc.cpu_percent()
+
+    def display(**info):
+        if show:
+            vis = info.pop("vis", {})
+            img = hud(_visual(vis), dict(info, title="B Recall   /   Live", backend=f"{backend} + {orchestrator}",
+                                         cpu=proc.cpu_percent(), rss=proc.memory_info().rss / 2**20))
             try:
-                if push_to_talk:
-                    from b_recall.audio.audio_capture import record_push_to_talk, save_wav
-                    audio, sr = record_push_to_talk()
-                    tmp = Path(tempfile.mkdtemp()) / "cmd.wav"
-                    save_wav(tmp, audio, sr)
-                    tr = o.handle_audio(tmp)
-                    source = "microphone"
+                frames.get_nowait()
+            except queue.Empty:
+                pass
+            frames.put_nowait(img)
+
+    def session():
+        cam = OpenCVCamera(camera_index)
+        with closing(Orchestrator(s, db, cam, threads=threads, tts=not no_tts, asr_mode=asr_mode)) as o:
+            mic = push_to_talk or voice
+            speaker = not no_tts and o.tts.available
+            if not no_tts and not speaker:
+                print("[speaker] Piper unavailable. Text output enabled.")
+            if warmup:
+                _warmup(o)
+            terminal = None if voice else Terminal(stopped)
+            print("[live] Camera opens on demand. Ctrl+C to exit. No raw captures or transcript logs.", flush=True)
+            display(state="Ready")
+            while not stopped.is_set():
+                if mic:
+                    try:
+                        turn = _listen(o, terminal, stopped, voice, wake, vad_threshold,
+                                       lambda t: display(transcript=t, state="Listening"))
+                    except (ImportError, OSError, RuntimeError, ValueError) as exc:
+                        print(f"[mic] {exc}. Switching to typed input.", flush=True)
+                        mic = False
+                        terminal = terminal or Terminal(stopped)
+                        continue
+                    if turn is None:
+                        continue
+                    text, start, asr = turn
                 else:
-                    text = input("you> ").strip()
+                    print("you> ", end="", flush=True)
+                    text = terminal.next()
                     if not text:
                         continue
-                    if text.lower() in ("quit", "exit", "q"):
-                        break
-                    tr = o.handle_text(text)
-                    source = "typed (ASR skipped)"
-            except (EOFError, KeyboardInterrupt):
-                break
-            print(f"b-recall> {tr.response}")
-            print(f"          intent={tr.intent} models={tr.models_invoked} first-audio={tr.compute_ms:.0f} ms")
-            if tr.output_wav:
-                play_wav(tr.output_wav)
-            frame = getattr(cam, "last_frame", None)
-            base = frame if frame is not None else np.zeros((720, 960, 3), np.uint8)
-            info = {"transcript": f"{tr.transcript}  [{source}]", "intent": tr.intent, "state": tr.state.get("state", ""),
-                    "models": tr.models_invoked, "backend": f"CPU ({threads} threads)",
-                    "similarity": tr.extra.get("similarity", "-"), "memory": tr.extra.get("memory", "-"),
-                    "response": tr.response, "stages": {k: round(v, 1) for k, v in tr.stages_ms.items()},
-                    "e2e_ms": round(tr.compute_ms, 1), "cpu_percent": psutil.cpu_percent(),
-                    "rss_mb": round(proc.memory_info().rss / 2**20)}
-            img = hud(base, info)
+                    start, asr = time.perf_counter_ns(), None
+                display(transcript=text, state="Processing")
+                tr = o.handle_text(text, t_start_ns=start, asr_info=asr, speak=False)
+                print(f"B Recall> {tr.response}\n  {tr.intent} [{tr.extra['intent_route']}] "
+                      f"response {tr.total_ms:.0f} ms", flush=True)
+                info = dict(transcript=text, state=tr.state["state"], models=tr.models_invoked, intent=tr.intent,
+                            stages=tr.stages_ms, similarity=tr.extra.get("score", "-"), response=tr.response,
+                            memory=tr.state["pending"] or "-", vis=o.tools.last_visual,
+                            latency_label="To response", e2e=tr.total_ms)
+                display(**info)
+                if speaker:
+                    try:
+                        first = speak_live(o.tts, tr.response)
+                        if first is not None:
+                            delay = (first - start) / 1e6
+                            print(f"  first speaker write {delay:.0f} ms", flush=True)
+                            display(**dict(info, latency_label="To speaker write", e2e=delay))
+                    except (ImportError, OSError, RuntimeError, ValueError) as exc:
+                        print(f"[speaker] {exc}. Text output enabled.")
+                        speaker = False
+                o.fsm.prompt_finished()
+                o.tools.last_visual = {}
+                cam.last_frame = None
+                del info
+
+    def worker():
+        try:
+            session()
+        except (EOFError, KeyboardInterrupt):
+            pass
+        except Exception as exc:
+            errors.append(exc)
+        finally:
+            stopped.set()
+
+    thread = threading.Thread(target=worker, name="live-agent")
+    thread.start()
+    try:
+        while not stopped.wait(0.03):
             if show:
-                cv2.imshow("B Recall", img)
-                cv2.waitKey(1)
-            else:
-                cv2.imwrite(str(out / f"hud_{int(time.time() * 1000)}.jpg"), img)
+                try:
+                    cv2.imshow("B Recall", frames.get_nowait())
+                except queue.Empty:
+                    pass
+                if cv2.waitKey(1) & 0xff in (27, ord("q")) or cv2.getWindowProperty("B Recall", cv2.WND_PROP_VISIBLE) < 1:
+                    break
+    except KeyboardInterrupt:
+        pass
     finally:
-        o.close()
+        stopped.set()
+        thread.join()
         if show:
             cv2.destroyAllWindows()
+    if errors:
+        raise errors[0]
     return 0

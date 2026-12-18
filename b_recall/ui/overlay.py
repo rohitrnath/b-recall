@@ -51,7 +51,7 @@ def hud(img, info: dict, width=520):
     h = img.shape[0]
     panel = np.full((h, width, 3), 25, np.uint8)
     y = 26
-    _put(panel, "B Recall  (desktop CPU replay)", (12, y), 0.65, (0, 255, 255), 2)
+    _put(panel, info.get("title", "B Recall  (desktop CPU replay)"), (12, y), 0.65, (0, 255, 255), 2)
     y += 30
     rows = [("Command", info.get("transcript", "")), ("Intent", info.get("intent", "")),
             ("Agent state", info.get("state", "")), ("Models", ", ".join(info.get("models", [])) or "none (DB only)"),
@@ -69,7 +69,7 @@ def hud(img, info: dict, width=520):
     _put(panel, "Latency (ms):", (12, y), 0.55, (255, 180, 180)); y += 22
     for k, v in list(info.get("stages", {}).items())[:12]:
         _put(panel, f"{k:<24s}{v:8.1f}", (12, y), 0.45, (230, 200, 200)); y += 18
-    _put(panel, f"end-to-end (to first audio): {info.get('e2e', 0):.0f} ms", (12, y + 6), 0.5, (255, 120, 120)); y += 28
+    _put(panel, f"{info.get('latency_label', 'end-to-end (to first audio)')}: {info.get('e2e', 0):.0f} ms", (12, y + 6), 0.5, (255, 120, 120)); y += 28
     _put(panel, f"CPU {info.get('cpu', 0):.0f}%  RSS {info.get('rss', 0):.0f} MB", (12, y), 0.5, (200, 200, 255))
     if img.shape[0] != h:
         img = cv2.resize(img, (int(img.shape[1] * h / img.shape[0]), h))

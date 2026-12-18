@@ -18,7 +18,7 @@ scan look at check kitchen shelf study desk table drawer bag bedroom living room
 work bottle water wallet keys phone mobile cup mug glasses bag backpack laptop charger umbrella book
 blue red black green white brown leather coffee
 leave put left find a an on in at near under inside beside of to
-please update its new
+please update its new as before have you this recall hey bee b kept here
 """.split()))
 
 
@@ -34,6 +34,8 @@ _TEMPLATES = [
     "delete my parking location", "remember the price of this product", "remember the price",
     "is this cheaper than last time", "is this more expensive", "what objects do you remember",
     "yes", "yes please", "okay", "ok", "sure", "no", "cancel", "stop",
+    "remember this as my {o}", "have you seen this before", "compare this price",
+    "what did i ask you to remember", "do you recognize this", "where did i keep my {o}",
     "remember my {o}", "remember my {o} on the {l}", "remember my {o} on my {l}", "remember my {o} in the {l}",
     "scan the {l}", "scan this {l}", "where did i leave my {o}", "where is my {o}", "is this my {o}",
     "when did you last see my {o}", "forget my {o}", "delete my {o}",
@@ -89,18 +91,18 @@ def split_object_location(rest: str) -> tuple[str, str | None]:
 
 
 RULES: list[tuple[str, str]] = [
-    ("confirm", r"^(?:yes|yeah|yep|yup|sure|ok|okay|confirm|correct|please do|do it|save it|that's right|right)\b(?!.*\b(?:where|what|is this)\b)"),
+    ("confirm", r"^(?:yes|yeah|yep|yup|sure|ok|okay|confirm|correct|please do|do it|save it|that's right|right)(?: please)?$"),
     ("cancel", r"^(?:no|nope|cancel|stop|don't|do not|never mind|nevermind|wrong|not now)\b"),
     ("clear_parking", r"\b(?:clear|delete|forget|reset|remove|end)\b.*\bpark(?:ing|ed)?\b"),
     ("verify_parking", r"\b(?:is this|is that|am i at|this is)\b.*\b(?:where i parked|my (?:parking|car|spot)|where my car)\b"),
     ("remember_parking", r"\b(?:remember|save|note|mark|store)\b.*\b(?:park|parked|parking|my car|spot)\b"),
     ("recall_parking", r"\bwhere\b.*\b(?:park|parked|parking|my car)\b|\b(?:find|locate)\s+my\s+car\b|\bdid i park\b|\bmy car (?:parked|is)\b"),
-    ("compare_product_price", r"\b(?:cheaper|costlier|more expensive|price (?:drop|change)|compare (?:the )?price|than last time|price went)\b"),
+    ("compare_product_price", r"\b(?:cheaper|costlier|more expensive|price (?:drop|change)|compare (?:(?:the|this) )?price|than last time|price went)\b"),
     ("remember_product_price", r"\b(?:remember|save|note|store)\b.*\b(?:price|cost)\b"),
-    ("list_memories", r"\bwhat\b.*\b(?:objects|things|items)\b.*\b(?:remember|know|saved)\b|\blist\b.*\b(?:memories|objects|things)\b|\bwhat do you remember\b"),
+    ("list_memories", r"\bwhat\b.*\b(?:objects|things|items)\b.*\b(?:remember|know|saved)\b|\blist\b.*\b(?:memories|objects|things)\b|\bwhat do you remember\b|\bwhat did i ask you to remember\b"),
     ("last_seen_object", r"\bwhen did you (?:last )?(?:see|saw)\s+(?:my\s+)?(?P<obj>.+)$"),
     ("forget_memory", r"\b(?:forget|delete|remove|erase)\s+(?:about\s+)?(?P<obj>.+)$"),
-    ("recall_object", r"\bwhere\b.*?\b(?:did i (?:leave|put|keep)|is|are|'s|was)\s+(?:my\s+)?(?P<obj>.+?)(?:\s+(?:last|now|again))?$|\bfind my (?P<obj2>.+)$|\bwhere's my (?P<obj3>.+)$"),
+    ("recall_object", r"\bwhere\b.*?\b(?:did i (?:leave|put|keep)|is|are|'s|was)\s+(?:my\s+)?(?P<obj>.+?)(?:\s+(?:last|now|again))?$|\b(?:find|locate) my (?P<obj2>.+)$|\bwhere's my (?P<obj3>.+)$"),
     ("recognize_object", r"\b(?:is|was) (?:this|that|it) my (?P<obj>.+)$|\bis this the (?P<obj2>.+)$"),
     ("scan_scene", r"\b(?:scan|look at|check|look around)\b\s*(?P<loc>.*)$"),
     ("register_object", r"\b(?:remember|save|register|memorize|store)\s+(?:my|this|the)\s+(?P<rest>.+)$"),
@@ -108,10 +110,19 @@ RULES: list[tuple[str, str]] = [
 
 
 def parse(text: str) -> Intent:
-    t = re.sub(r"[?.!,]", "", text.lower()).strip()
+    t = re.sub(r"[?.!,]", " ", text.lower().replace("’", "'")).strip()
     t = re.sub(r"\s+", " ", t)
     if not t:
         return Intent("unknown", {}, 0.0, "empty")
+    if re.search(r"\b(?:cancel|stop|no|nope|don't|do not|never mind|nevermind|not now)\b", t):
+        return Intent("cancel", rule="cancel")
+    if re.search(r"\b(?:not|never|dont|won't|cannot)\b|\[unk\]", t):
+        return Intent("unknown", {}, 0.0, "unsafe")
+    if re.fullmatch(r"(?:have you seen (?:this|that) before|do you recogni[sz]e (?:this|that))", t):
+        return Intent("recognize_object", rule="visual_query")
+    if re.fullmatch(r"(?:remind me )?where my (.+?) (?:is|are)", t):
+        t = re.sub(r"^(?:remind me )?where my (.+?) (?:is|are)$", r"where is my \1", t)
+    t = re.sub(r"^(remember|save|register|store) (?:this|that) as (?:my |the |a )?", r"\1 my ", t)
     for name, pat in RULES:
         m = re.search(pat, t)
         if not m:

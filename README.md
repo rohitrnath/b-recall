@@ -18,6 +18,14 @@ measured on a desktop x86 CPU; nothing has been run on AR1 hardware (see [docs/A
 - Replay (headless) camera and live webcam / push-to-talk modes; HUD overlay, annotated images, demo videos, WAV answers, JSONL execution log.
 - The offline flag blocks socket connections for the process.
 
+## Live demo and Qwen3.5-0.8B
+
+See the [desktop setup, measurements and demo script](docs/Live_Demo.md) and [per-case results](results/live/).
+Use a separate environment with requirements-live.txt for GUI OpenCV and microphone support.
+Start with `python -m b_recall live --offline --push-to-talk --warmup`.
+For optional local routing, add `--orchestrator rules-qwen35` after starting the text server.
+The existing `--backend qwen` selects a different model for vision.
+
 ## Setup
 ~~~bash
 cd b-recall

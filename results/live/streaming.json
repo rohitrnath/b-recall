@@ -1,0 +1,242 @@
+[
+ {
+  "key": "remember_parking",
+  "mode": "ptt",
+  "transcript": "remember where i parked",
+  "intent": "remember_parking",
+  "expected": "remember_parking",
+  "ok": true
+ },
+ {
+  "key": "remember_parking",
+  "mode": "voice",
+  "transcript": "remember where i parked",
+  "intent": "remember_parking",
+  "expected": "remember_parking",
+  "ok": true
+ },
+ {
+  "key": "recall_parking",
+  "mode": "ptt",
+  "transcript": "where did i park my car",
+  "intent": "recall_parking",
+  "expected": "recall_parking",
+  "ok": true
+ },
+ {
+  "key": "recall_parking",
+  "mode": "voice",
+  "transcript": "where did i park my car",
+  "intent": "recall_parking",
+  "expected": "recall_parking",
+  "ok": true
+ },
+ {
+  "key": "verify_parking",
+  "mode": "ptt",
+  "transcript": "is this where i parked",
+  "intent": "verify_parking",
+  "expected": "verify_parking",
+  "ok": true
+ },
+ {
+  "key": "verify_parking",
+  "mode": "voice",
+  "transcript": "is this where i parked",
+  "intent": "verify_parking",
+  "expected": "verify_parking",
+  "ok": true
+ },
+ {
+  "key": "clear_parking",
+  "mode": "ptt",
+  "transcript": "clear my parking location",
+  "intent": "clear_parking",
+  "expected": "clear_parking",
+  "ok": true
+ },
+ {
+  "key": "clear_parking",
+  "mode": "voice",
+  "transcript": "clear my parking location",
+  "intent": "clear_parking",
+  "expected": "clear_parking",
+  "ok": true
+ },
+ {
+  "key": "register_bottle",
+  "mode": "ptt",
+  "transcript": "remember my work bottle on my study desk",
+  "intent": "register_object",
+  "expected": "register_object",
+  "ok": true
+ },
+ {
+  "key": "register_bottle",
+  "mode": "voice",
+  "transcript": "remember my work bottle on my study desk",
+  "intent": "register_object",
+  "expected": "register_object",
+  "ok": true
+ },
+ {
+  "key": "scan_kitchen",
+  "mode": "ptt",
+  "transcript": "scan the kitchen shelf",
+  "intent": "scan_scene",
+  "expected": "scan_scene",
+  "ok": true
+ },
+ {
+  "key": "scan_kitchen",
+  "mode": "voice",
+  "transcript": "scan the kitchen shelf",
+  "intent": "scan_scene",
+  "expected": "scan_scene",
+  "ok": true
+ },
+ {
+  "key": "recall_bottle",
+  "mode": "ptt",
+  "transcript": "where did i leave my work bottle",
+  "intent": "recall_object",
+  "expected": "recall_object",
+  "ok": true
+ },
+ {
+  "key": "recall_bottle",
+  "mode": "voice",
+  "transcript": "where did i leave my work bottle",
+  "intent": "recall_object",
+  "expected": "recall_object",
+  "ok": true
+ },
+ {
+  "key": "is_this_bottle",
+  "mode": "ptt",
+  "transcript": "is this my bottle",
+  "intent": "recognize_object",
+  "expected": "recognize_object",
+  "ok": true
+ },
+ {
+  "key": "is_this_bottle",
+  "mode": "voice",
+  "transcript": "is this my bottle",
+  "intent": "recognize_object",
+  "expected": "recognize_object",
+  "ok": true
+ },
+ {
+  "key": "list_objects",
+  "mode": "ptt",
+  "transcript": "what objects do you remember",
+  "intent": "list_memories",
+  "expected": "list_memories",
+  "ok": true
+ },
+ {
+  "key": "list_objects",
+  "mode": "voice",
+  "transcript": "check see remember",
+  "intent": "scan_scene",
+  "expected": "list_memories",
+  "ok": false
+ },
+ {
+  "key": "forget_bottle",
+  "mode": "ptt",
+  "transcript": "forget my work bottle",
+  "intent": "forget_memory",
+  "expected": "forget_memory",
+  "ok": true
+ },
+ {
+  "key": "forget_bottle",
+  "mode": "voice",
+  "transcript": "forget my work bottle",
+  "intent": "forget_memory",
+  "expected": "forget_memory",
+  "ok": true
+ },
+ {
+  "key": "last_seen_bottle",
+  "mode": "ptt",
+  "transcript": "when did you last see my bottle",
+  "intent": "last_seen_object",
+  "expected": "last_seen_object",
+  "ok": true
+ },
+ {
+  "key": "last_seen_bottle",
+  "mode": "voice",
+  "transcript": "when did you last see my bottle",
+  "intent": "last_seen_object",
+  "expected": "last_seen_object",
+  "ok": true
+ },
+ {
+  "key": "remember_price",
+  "mode": "ptt",
+  "transcript": "remember the price of this product",
+  "intent": "remember_product_price",
+  "expected": "remember_product_price",
+  "ok": true
+ },
+ {
+  "key": "remember_price",
+  "mode": "voice",
+  "transcript": "remember the price of this product",
+  "intent": "remember_product_price",
+  "expected": "remember_product_price",
+  "ok": true
+ },
+ {
+  "key": "compare_price",
+  "mode": "ptt",
+  "transcript": "is this cheaper than last time",
+  "intent": "compare_product_price",
+  "expected": "compare_product_price",
+  "ok": true
+ },
+ {
+  "key": "compare_price",
+  "mode": "voice",
+  "transcript": "is this cheaper than last time",
+  "intent": "compare_product_price",
+  "expected": "compare_product_price",
+  "ok": true
+ },
+ {
+  "key": "yes",
+  "mode": "ptt",
+  "transcript": "yes",
+  "intent": "confirm",
+  "expected": "confirm",
+  "ok": true
+ },
+ {
+  "key": "yes",
+  "mode": "voice",
+  "transcript": "yes",
+  "intent": "confirm",
+  "expected": "confirm",
+  "ok": true
+ },
+ {
+  "key": "no",
+  "mode": "ptt",
+  "transcript": "no",
+  "intent": "cancel",
+  "expected": "cancel",
+  "ok": true
+ },
+ {
+  "key": "no",
+  "mode": "voice",
+  "transcript": "no",
+  "intent": "cancel",
+  "expected": "cancel",
+  "ok": true
+ }
+]

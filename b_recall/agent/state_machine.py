@@ -77,6 +77,11 @@ class AgentStateMachine:
                                      on_reject or "Okay, I won't change anything.")
         self._to(State.AWAITING_CONFIRMATION, action)
 
+    def prompt_finished(self):
+        """Start the live confirmation period after output has drained."""
+        if self.pending and self.state == State.AWAITING_CONFIRMATION:
+            self.pending.created_at = self.clock()
+
     def resolve(self, confirmed: bool) -> tuple[str, str]:
         """Returns (outcome, response). Memory is modified ONLY on an unexpired confirmation."""
         p = self.pending

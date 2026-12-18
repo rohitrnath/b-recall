@@ -88,6 +88,7 @@ def fetch(entry: dict, dest_dir: Path, keep_archives: Path | None = None) -> dic
     if f.exists() and sha256(f) == entry["sha256"]:
         status = "cached+verified"
     else:
+        status = "downloaded+verified"
         got = None
         if entry.get("release") and fetch_release_file(entry["release"], f):
             got = sha256(f)

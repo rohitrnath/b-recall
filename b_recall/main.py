@@ -20,6 +20,12 @@ def cmd_setup(a):
     from b_recall.setup_models import run_setup
 
     backend = getattr(a, "backend", "baseline")
+    if backend == "router":
+        from b_recall.setup_models import MANIFEST, fetch
+        entry = json.loads(MANIFEST.read_text())["qwen35_router"]
+        result = fetch(entry, load_settings().models_dir / "qwen35")
+        print(f"{result['name']} {result['status']}")
+        return 0
     if backend in ("baseline", "all"):
         for r in run_setup(with_datasets=not a.models_only):
             print(f"  {r['name']}: {r['status']}")
@@ -151,11 +157,15 @@ def cmd_demo(a):
     allres = []
     for n in names:
         print(f"\n=== scenario: {n} (threads={a.threads}, asr={a.asr_mode}, headless replay) ===")
-        r = run_scenario(n, threads=a.threads, tts=not a.no_tts, asr_mode=a.asr_mode, backend=a.backend)
+        r = run_scenario(n, threads=a.threads, tts=not a.no_tts, asr_mode=a.asr_mode, backend=a.backend,
+                         orchestrator=a.orchestrator)
         q = f", Qwen server peak RSS {r['qwen_server_peak_rss_mb']} MB" if r.get("qwen_server_peak_rss_mb") else ""
         print(f"=> {n} [{a.backend}]: {r['n_passed']}/{r['n_turns']} turns passed, peak RSS {r['peak_rss_mb']} MB{q}")
         allres.append(r)
-    out = REPO_ROOT / "outputs" / "demo" / ("summary.json" if a.backend == "baseline" else f"summary_{a.backend}.json")
+    root = REPO_ROOT / "outputs" / "demo"
+    if a.orchestrator != "rules":
+        root = root / a.orchestrator
+    out = root / ("summary.json" if a.backend == "baseline" else f"summary_{a.backend}.json")
     out.write_text(json.dumps([{k: v for k, v in r.items() if k != "turns"} for r in allres], indent=1))
     return 0 if all(r["passed"] for r in allres) else 1
 
@@ -168,12 +178,13 @@ def cmd_ask(a):
     from b_recall.vision.camera import ReplayCamera
 
     cam = ReplayCamera(a.frames or [])
-    o = Orchestrator(load_settings({"perception": {"mode": a.backend}}), a.db, cam, threads=a.threads, tts=not a.no_tts,
+    settings = load_settings({"perception": {"mode": a.backend}, "agent": {"intent_parser": a.orchestrator}})
+    o = Orchestrator(settings, a.db, cam, threads=a.threads, tts=not a.no_tts, asr_mode=a.asr_mode,
                      out_dir=Path(a.out) if a.out else None)
     tr = o.handle_audio(a.wav) if a.wav else o.handle_text(a.text, speak=not a.no_tts)
     print(json.dumps({"transcript": tr.transcript, "intent": tr.intent, "response": tr.response,
                       "models_invoked": tr.models_invoked, "camera_activated": tr.camera_activated,
-                      "compute_ms": round(tr.compute_ms, 1)}, indent=1))
+                      "intent_route": tr.extra["intent_route"], "compute_ms": round(tr.compute_ms, 1)}, indent=1))
     o.close()
     return 0
 
@@ -181,7 +192,12 @@ def cmd_ask(a):
 def cmd_live(a):
     from b_recall.live import run_live
 
-    return run_live(camera_index=a.camera, push_to_talk=a.push_to_talk, threads=a.threads, db=a.db)
+    if a.offline:
+        _block_network()
+    return run_live(camera_index=a.camera, push_to_talk=a.push_to_talk, threads=a.threads, db=a.db,
+                    backend=a.backend, orchestrator=a.orchestrator, asr_mode=a.asr_mode,
+                    voice=a.voice, wake=a.wake, no_tts=a.no_tts, headless=a.headless,
+                    vad_threshold=a.vad_threshold, warmup=a.warmup)
 
 
 def cmd_benchmark(a):
@@ -214,9 +230,14 @@ def cmd_compare(a):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="b_recall", description="B Recall offline visual memory agent")
     sub = ap.add_subparsers(dest="cmd", required=True)
+    def routing(p):
+        p.add_argument("--orchestrator", default="rules", choices=["rules", "qwen35", "rules-qwen35"],
+                       help="local text router, independent of --backend (perception)")
+        p.add_argument("--asr-mode", default="restricted", choices=["restricted", "unrestricted"])
+        p.add_argument("--backend", default="baseline", choices=["baseline", "qwen", "hybrid", "lfm", "lfm-hybrid", "lfm-router"])
     p = sub.add_parser("setup"); p.add_argument("--models-only", action="store_true"); p.add_argument("--optional", action="store_true", help="also download TinyCLIP source + FunctionGemma GGUF"); p.add_argument("--no-samples", action="store_true")
-    p.add_argument("--backend", default="baseline", choices=["baseline", "qwen", "all"],
-                   help="qwen/all: also fetch the pinned Qwen3-VL GGUFs (SHA-256 verified) and build llama.cpp b13401")
+    p.add_argument("--backend", default="baseline", choices=["baseline", "qwen", "all", "router"],
+                   help="router fetches Qwen3.5-0.8B only. qwen/all fetch Qwen3-VL and build llama.cpp b13401")
     p.set_defaults(fn=cmd_setup)
     p = sub.add_parser("doctor"); p.add_argument("--backend", default="baseline", choices=["baseline", "qwen", "all"])
     p.set_defaults(fn=cmd_doctor)
@@ -224,15 +245,24 @@ def main(argv=None) -> int:
     p.add_argument("--all", action="store_true"); p.add_argument("--scenario", choices=["parking", "object_memory", "price_comparison"])
     p.add_argument("--headless", action="store_true", default=True); p.add_argument("--offline", action="store_true")
     p.add_argument("--threads", type=int, default=4); p.add_argument("--no-tts", action="store_true")
-    p.add_argument("--asr-mode", default="restricted", choices=["restricted", "unrestricted"])
-    p.add_argument("--backend", default="baseline", choices=["baseline", "qwen", "hybrid", "lfm", "lfm-hybrid", "lfm-router"], help="perception mode")
+    routing(p)
     p.set_defaults(fn=cmd_demo)
     p = sub.add_parser("ask"); p.add_argument("--text"); p.add_argument("--wav"); p.add_argument("--frames", nargs="*")
     p.add_argument("--db", required=True); p.add_argument("--threads", type=int, default=4); p.add_argument("--no-tts", action="store_true")
     p.add_argument("--offline", action="store_true"); p.add_argument("--out")
-    p.add_argument("--backend", default="baseline", choices=["baseline", "qwen", "hybrid", "lfm", "lfm-hybrid", "lfm-router"], help="perception mode")
+    routing(p)
     p.set_defaults(fn=cmd_ask)
-    p = sub.add_parser("live"); p.add_argument("--camera", type=int, default=0); p.add_argument("--push-to-talk", action="store_true")
+    p = sub.add_parser("live"); p.add_argument("--camera", type=int, default=0)
+    routing(p)
+    audio = p.add_mutually_exclusive_group()
+    audio.add_argument("--push-to-talk", action="store_true", help="Enter to start and stop recording")
+    audio.add_argument("--voice", action="store_true", help="hands-free speech endpointing, requires wake prefix")
+    p.add_argument("--wake", default="hey recall", help="spoken prefix for each hands-free turn")
+    p.add_argument("--vad-threshold", type=float, default=0.012, help="RMS speech threshold for --voice")
+    p.add_argument("--warmup", action="store_true", help="preload selected models before the first turn")
+    p.add_argument("--offline", action="store_true")
+    p.add_argument("--headless", action="store_true")
+    p.add_argument("--no-tts", action="store_true")
     p.add_argument("--threads", type=int, default=4); p.add_argument("--db", default=None)
     p.set_defaults(fn=cmd_live)
     p = sub.add_parser("benchmark"); p.add_argument("--device", default="cpu", choices=["cpu"])

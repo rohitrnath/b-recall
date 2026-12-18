@@ -26,3 +26,6 @@ outputs/
 models/lfm_vl
 results/lfm_comparison/smoke*/
 results/lfm_comparison/*/logs/
+
+models/qwen35/
+.venv/

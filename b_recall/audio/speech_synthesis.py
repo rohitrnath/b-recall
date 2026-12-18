@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from b_recall.audio.audio_capture import MicGate
+from b_recall.audio.audio_capture import MicGate, audio_errors
 
 
 @dataclass
@@ -46,7 +46,7 @@ class PiperTTS:
             self.error = repr(e)
 
     def synthesize(self, text: str, out_path: str | Path | None, length_scale: float | None = None,
-                   noise_scale: float | None = None) -> TtsResult:
+                   noise_scale: float | None = None, on_pcm=None) -> TtsResult:
         if not self.available:
             if out_path:
                 Path(out_path).with_suffix(".txt").write_text(text)
@@ -59,13 +59,19 @@ class PiperTTS:
         t0 = time.perf_counter_ns()
         first = None
         chunks = []
+        size = 0
         for ch in self.voice.synthesize(text, syn_config=cfg):
             if first is None:
                 first = (time.perf_counter_ns() - t0) / 1e6
-            chunks.append(ch.audio_int16_bytes)
+            pcm = ch.audio_int16_bytes
+            size += len(pcm)
+            if on_pcm is not None:
+                on_pcm(pcm, self.sr)
+            if out_path:
+                chunks.append(pcm)
         total = (time.perf_counter_ns() - t0) / 1e6
         data = b"".join(chunks)
-        audio_s = len(data) / 2 / self.sr
+        audio_s = size / 2 / self.sr
         if out_path:
             Path(out_path).parent.mkdir(parents=True, exist_ok=True)
             with wave.open(str(out_path), "wb") as w:
@@ -98,3 +104,36 @@ def play_wav(path: str | Path) -> bool:
         return False
     finally:
         MicGate.muted.clear()
+
+
+def speak_live(tts, text):
+    """Write each chunk as it arrives. Return the first output write timestamp, before DAC latency."""
+    with audio_errors() as sd:
+        return _play_chunks(tts, text, sd)
+
+
+def _play_chunks(tts, text, sd):
+    stream = first = None
+
+    def play(pcm, sr):
+        nonlocal stream, first
+        if stream is None:
+            stream = sd.RawOutputStream(samplerate=sr, channels=1, dtype="int16")
+            stream.start()
+        if first is None:
+            first = time.perf_counter_ns()
+        stream.write(pcm)
+
+    MicGate.muted.set()
+    try:
+        tts.synthesize(text, None, on_pcm=play)
+        return first
+    finally:
+        try:
+            if stream is not None:
+                try:
+                    stream.stop()  # blocking drain
+                finally:
+                    stream.close()
+        finally:
+            MicGate.muted.clear()

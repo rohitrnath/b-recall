@@ -74,7 +74,12 @@ class Orchestrator:
             mode = self.s.get("agent.intent_parser") or "rules"
             if mode == "rules":
                 self._parser = intent_parser
-            else:
+            elif mode in ("qwen35", "rules-qwen35"):
+                from b_recall.agent.qwen_router import QwenRouter
+
+                self._parser = QwenRouter(mode == "rules-qwen35", self.s.get("router.port"),
+                                          self.s.get("router.timeout_s"))
+            elif mode in ("functiongemma", "hybrid"):
                 from b_recall.agent.llm_parser import FunctionGemmaParser, HybridParser
 
                 path, th = self.s.models_dir / self.s.get("agent.functiongemma_model"), self.threads
@@ -83,6 +88,8 @@ class Orchestrator:
                         self._parser = FunctionGemmaParser(path, threads=th)
                 else:   # hybrid: load FunctionGemma lazily, only when the rules return 'unknown'
                     self._parser = HybridParser(lambda: FunctionGemmaParser(path, threads=th))
+            else:
+                raise ValueError(f"Unknown intent parser {mode}")
         return self._parser
 
     # lazily constructed audio models
@@ -105,6 +112,8 @@ class Orchestrator:
     def close(self):
         """Application shutdown: closes SQLite and unloads Qwen (stops the llama-server child)."""
         self.hub.close()
+        if self.camera is not None and hasattr(self.camera, "close"):
+            self.camera.close()
         self.db.close()
 
     # ------------------------------------------------------------------
@@ -137,6 +146,14 @@ class Orchestrator:
         }
         if n in table:
             try:
+                if n in {"forget_memory", "recall_object", "last_seen_object", "recognize_object"}:
+                    name = e.get("object")
+                    if name and not self.repo.find_object(name):
+                        choices = self.repo.object_candidates(name)
+                        if len(choices) > 1:
+                            names = ", ".join(row["name"] for row in choices[:4])
+                            raise NeedsClarification(f"Which one do you mean? Please ask again using {names}.",
+                                                     "ambiguous_name")
                 return n, table[n]()
             except NeedsClarification as e:      # invalid / timed-out / conflicting perception: no write
                 return n, {"response": e.message, "clarification": True, "clarification_reason": e.detail}
@@ -150,10 +167,13 @@ class Orchestrator:
         cam0 = getattr(self.camera, "activations", 0)
         self.hub.invoked = set()
         self.tools.turn_qwen_calls = []
+        self.tools.last_visual = {}
         with self.prof.stage("agent_decision"):
             it = self.parser.parse(text)
             if getattr(it, "rule", "").find("functiongemma") >= 0:
                 self.hub.invoked.add("functiongemma")
+            if it.rule.startswith("qwen35") and not it.rule.endswith("unavailable"):
+                self.hub.invoked.add("qwen35-router")
             is_conf = it.name in ("confirm", "cancel")
             note = self.fsm.begin_command(is_conf)
         tool, res = self._dispatch(it)
@@ -177,7 +197,7 @@ class Orchestrator:
                         getattr(self.camera, "activations", 0) > cam0, self.fsm.snapshot(), stages,
                         (first_audio_ns - t0) / 1e6, (t_end - t0) / 1e6, asr_info, tts_info, out_wav,
                         {k: v for k, v in res.items() if k != "response"} | ({"note": note} if note else {})
-                        | {"perception_mode": self.hub.mode}
+                        | {"perception_mode": self.hub.mode, "intent_route": it.rule}
                         | ({"qwen_calls": self.tools.turn_qwen_calls} if self.tools.turn_qwen_calls else {}))
         self.events.write("turn", **{k: v for k, v in tr.to_dict().items() if k != "extra"},
                           extra=json.loads(json.dumps(tr.extra, default=str)))

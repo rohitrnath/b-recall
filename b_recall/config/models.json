@@ -1,5 +1,12 @@
 {
  "_note": "Model manifest. SHA-256 verified on download (python -m b_recall setup). Versions are the upstream release identifiers.",
+ "qwen35_router": {
+  "name": "Qwen3.5-0.8B Q4_0 (Unsloth, text routing only)",
+  "file": "Qwen3.5-0.8B-Q4_0.gguf",
+  "url": "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/Qwen3.5-0.8B-Q4_0.gguf",
+  "sha256": "444406ddd926550c724ec18d5120a9d40ded44908a063b0e66e9a7e5464c652c",
+  "license": "Apache-2.0"
+ },
  "models": [
   {
    "name": "vosk-model-small-en-in-0.4",

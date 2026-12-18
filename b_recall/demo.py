@@ -117,10 +117,13 @@ SCENARIOS = {"parking": parking_steps, "object_memory": object_steps, "price_com
 
 
 def run_scenario(name: str, threads: int = 4, out_root: Path | None = None, tts: bool = True,
-                 asr_mode: str = "restricted", verbose: bool = True, backend: str = "baseline") -> dict:
+                 asr_mode: str = "restricted", verbose: bool = True, backend: str = "baseline",
+                 orchestrator: str = "rules") -> dict:
     gt = _gt()
     steps = SCENARIOS[name](gt, backend) if name == "object_memory" else SCENARIOS[name](gt)
     root = out_root or REPO_ROOT / "outputs" / "demo"
+    if orchestrator != "rules":
+        root = root / orchestrator
     out = (root / name) if backend == "baseline" else (root / backend / name)
     if out.exists():
         shutil.rmtree(out)
@@ -129,6 +132,8 @@ def run_scenario(name: str, threads: int = 4, out_root: Path | None = None, tts:
     clock = SimClock(_today(9, 0))
     cam = ReplayCamera([], clock=clock)
     settings = load_settings({"perception": {"mode": backend}, "qwen": {"log_dir": str(out)}, "lfm": {"log_dir": str(out)}})
+
+    settings.set("agent.intent_parser", orchestrator)
 
     def make():
         return Orchestrator(settings, db, cam, clock, threads=threads, tts=tts, asr_mode=asr_mode, out_dir=out / "wav",

@@ -55,14 +55,16 @@ class MemoryRepository:
         r = self.db.q1("SELECT * FROM objects WHERE deleted_at IS NULL AND name=?", (n,))
         if r:
             return dict(r)
-        r = self.db.q1("SELECT o.* FROM objects o JOIN object_aliases a ON a.object_id=o.id "
-                       "WHERE o.deleted_at IS NULL AND a.alias=?", (n,))
-        if r:
-            return dict(r)
-        # partial: "bottle" -> "work bottle" only if unique
-        rows = self.db.q("SELECT * FROM objects WHERE deleted_at IS NULL AND (name LIKE ? OR name LIKE ?)",
-                         (f"% {n}", f"{n} %"))
-        return dict(rows[0]) if len(rows) == 1 else None
+        rows = self.object_candidates(n)
+        return rows[0] if len(rows) == 1 else None
+
+    def object_candidates(self, name: str) -> list[dict]:
+        """Treat '%' and '_' literally and never select the first of multiple aliases."""
+        n = name.lower().strip()
+        return [dict(r) for r in self.db.q(
+            "SELECT DISTINCT o.* FROM objects o LEFT JOIN object_aliases a ON a.object_id=o.id "
+            "WHERE o.deleted_at IS NULL AND (a.alias=? OR instr(' ' || o.name || ' ', ' ' || ? || ' ')>0) "
+            "ORDER BY o.name", (n, n))]
 
     def object_by_id(self, oid: int) -> dict | None:
         r = self.db.q1("SELECT * FROM objects WHERE id=?", (oid,))

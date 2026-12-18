@@ -1,0 +1,765 @@
+{
+ "mode": "original",
+ "python": "3.12.16",
+ "architecture": "x86_64",
+ "routes": [
+  {
+   "text": "Remember where I parked",
+   "expected": [
+    "remember_parking",
+    {}
+   ],
+   "actual": [
+    "remember_parking",
+    {}
+   ],
+   "route": "remember_parking",
+   "ok": true,
+   "ms": 0.797
+  },
+  {
+   "text": "Where did I park my car?",
+   "expected": [
+    "recall_parking",
+    {}
+   ],
+   "actual": [
+    "recall_parking",
+    {}
+   ],
+   "route": "recall_parking",
+   "ok": true,
+   "ms": 0.198
+  },
+  {
+   "text": "Is this where I parked?",
+   "expected": [
+    "verify_parking",
+    {}
+   ],
+   "actual": [
+    "verify_parking",
+    {}
+   ],
+   "route": "verify_parking",
+   "ok": true,
+   "ms": 0.012
+  },
+  {
+   "text": "Remember this as my work bottle on my study desk",
+   "expected": [
+    "register_object",
+    {
+     "object": "work bottle",
+     "location": "on your study desk"
+    }
+   ],
+   "actual": [
+    "register_object",
+    {
+     "object": "as my work bottle",
+     "location": "on your study desk"
+    }
+   ],
+   "route": "register_object",
+   "ok": false,
+   "ms": 2.636
+  },
+  {
+   "text": "Where is my work bottle?",
+   "expected": [
+    "recall_object",
+    {
+     "object": "work bottle"
+    }
+   ],
+   "actual": [
+    "recall_object",
+    {
+     "object": "work bottle"
+    }
+   ],
+   "route": "recall_object",
+   "ok": true,
+   "ms": 0.084
+  },
+  {
+   "text": "Is this my wallet?",
+   "expected": [
+    "recognize_object",
+    {
+     "object": "wallet"
+    }
+   ],
+   "actual": [
+    "recognize_object",
+    {
+     "object": "wallet"
+    }
+   ],
+   "route": "recognize_object",
+   "ok": true,
+   "ms": 0.02
+  },
+  {
+   "text": "Scan the kitchen shelf",
+   "expected": [
+    "scan_scene",
+    {
+     "location": "on the kitchen shelf"
+    }
+   ],
+   "actual": [
+    "scan_scene",
+    {
+     "location": "on the kitchen shelf"
+    }
+   ],
+   "route": "scan_scene",
+   "ok": true,
+   "ms": 0.888
+  },
+  {
+   "text": "When did you last see my keys?",
+   "expected": [
+    "last_seen_object",
+    {
+     "object": "keys"
+    }
+   ],
+   "actual": [
+    "last_seen_object",
+    {
+     "object": "keys"
+    }
+   ],
+   "route": "last_seen_object",
+   "ok": true,
+   "ms": 0.026
+  },
+  {
+   "text": "Remember this price",
+   "expected": [
+    "remember_product_price",
+    {}
+   ],
+   "actual": [
+    "remember_product_price",
+    {}
+   ],
+   "route": "remember_product_price",
+   "ok": true,
+   "ms": 0.011
+  },
+  {
+   "text": "Compare this price",
+   "expected": [
+    "compare_product_price",
+    {}
+   ],
+   "actual": [
+    "unknown",
+    {}
+   ],
+   "route": "no_rule",
+   "ok": false,
+   "ms": 0.014
+  },
+  {
+   "text": "What did I ask you to remember?",
+   "expected": [
+    "list_memories",
+    {}
+   ],
+   "actual": [
+    "unknown",
+    {}
+   ],
+   "route": "no_rule",
+   "ok": false,
+   "ms": 0.019
+  },
+  {
+   "text": "Have you seen this before?",
+   "expected": [
+    "recognize_object",
+    {}
+   ],
+   "actual": [
+    "unknown",
+    {}
+   ],
+   "route": "no_rule",
+   "ok": false,
+   "ms": 0.015
+  },
+  {
+   "text": "Can you locate my wallet?",
+   "expected": [
+    "recall_object",
+    {
+     "object": "wallet"
+    }
+   ],
+   "actual": [
+    "unknown",
+    {}
+   ],
+   "route": "no_rule",
+   "ok": false,
+   "ms": 0.015
+  },
+  {
+   "text": "Help me track down my keys",
+   "expected": [
+    "recall_object",
+    {
+     "object": "keys"
+    }
+   ],
+   "actual": [
+    "unknown",
+    {}
+   ],
+   "route": "no_rule",
+   "ok": false,
+   "ms": 0.014
+  },
+  {
+   "text": "Remind me where my mug is",
+   "expected": [
+    "recall_object",
+    {
+     "object": "mug"
+    }
+   ],
+   "actual": [
+    "unknown",
+    {}
+   ],
+   "route": "no_rule",
+   "ok": false,
+   "ms": 0.015
+  },
+  {
+   "text": "Take me back to the parked car",
+   "expected": [
+    "recall_parking",
+    {}
+   ],
+   "actual": [
+    "unknown",
+    {}
+   ],
+   "route": "no_rule",
+   "ok": false,
+   "ms": 0.015
+  },
+  {
+   "text": "Which bay did I leave the car in?",
+   "expected": [
+    "recall_parking",
+    {}
+   ],
+   "actual": [
+    "unknown",
+    {}
+   ],
+   "route": "no_rule",
+   "ok": false,
+   "ms": 0.028
+  },
+  {
+   "text": "Is this a better deal?",
+   "expected": [
+    "compare_product_price",
+    {}
+   ],
+   "actual": [
+    "unknown",
+    {}
+   ],
+   "route": "no_rule",
+   "ok": false,
+   "ms": 0.032
+  },
+  {
+   "text": "Does this cost less today?",
+   "expected": [
+    "compare_product_price",
+    {}
+   ],
+   "actual": [
+    "unknown",
+    {}
+   ],
+   "route": "no_rule",
+   "ok": false,
+   "ms": 0.016
+  },
+  {
+   "text": "Show me my saved items",
+   "expected": [
+    "list_memories",
+    {}
+   ],
+   "actual": [
+    "unknown",
+    {}
+   ],
+   "route": "no_rule",
+   "ok": false,
+   "ms": 0.014
+  },
+  {
+   "text": "Do you recognize this?",
+   "expected": [
+    "recognize_object",
+    {}
+   ],
+   "actual": [
+    "unknown",
+    {}
+   ],
+   "route": "no_rule",
+   "ok": false,
+   "ms": 0.299
+  },
+  {
+   "text": "Record the price on this tag",
+   "expected": [
+    "remember_product_price",
+    {}
+   ],
+   "actual": [
+    "unknown",
+    {}
+   ],
+   "route": "no_rule",
+   "ok": false,
+   "ms": 0.094
+  },
+  {
+   "text": "Inspect the kitchen shelf",
+   "expected": [
+    "scan_scene",
+    {
+     "location": "on the kitchen shelf"
+    }
+   ],
+   "actual": [
+    "unknown",
+    {}
+   ],
+   "route": "no_rule",
+   "ok": false,
+   "ms": 0.014
+  },
+  {
+   "text": "Log my wallet in the drawer",
+   "expected": [
+    "register_object",
+    {
+     "object": "wallet",
+     "location": "in the drawer"
+    }
+   ],
+   "actual": [
+    "unknown",
+    {}
+   ],
+   "route": "no_rule",
+   "ok": false,
+   "ms": 0.015
+  },
+  {
+   "text": "yes please",
+   "expected": [
+    "confirm",
+    {}
+   ],
+   "actual": [
+    "confirm",
+    {}
+   ],
+   "route": "confirm",
+   "ok": true,
+   "ms": 0.006
+  },
+  {
+   "text": "yes, no, cancel",
+   "expected": [
+    "cancel",
+    {}
+   ],
+   "actual": [
+    "confirm",
+    {}
+   ],
+   "route": "confirm",
+   "ok": false,
+   "ms": 0.006
+  },
+  {
+   "text": "don't save this",
+   "expected": [
+    "cancel",
+    {}
+   ],
+   "actual": [
+    "cancel",
+    {}
+   ],
+   "route": "cancel",
+   "ok": true,
+   "ms": 0.005
+  },
+  {
+   "text": "cancel",
+   "expected": [
+    "cancel",
+    {}
+   ],
+   "actual": [
+    "cancel",
+    {}
+   ],
+   "route": "cancel",
+   "ok": true,
+   "ms": 0.004
+  },
+  {
+   "text": "clear my parking location",
+   "expected": [
+    "clear_parking",
+    {}
+   ],
+   "actual": [
+    "clear_parking",
+    {}
+   ],
+   "route": "clear_parking",
+   "ok": true,
+   "ms": 0.006
+  },
+  {
+   "text": "forget my wallet",
+   "expected": [
+    "forget_memory",
+    {
+     "object": "wallet"
+    }
+   ],
+   "actual": [
+    "forget_memory",
+    {
+     "object": "wallet"
+    }
+   ],
+   "route": "forget_memory",
+   "ok": true,
+   "ms": 0.018
+  },
+  {
+   "text": "play music",
+   "expected": [
+    "unknown",
+    {}
+   ],
+   "actual": [
+    "unknown",
+    {}
+   ],
+   "route": "no_rule",
+   "ok": true,
+   "ms": 0.011
+  },
+  {
+   "text": "what is the weather",
+   "expected": [
+    "unknown",
+    {}
+   ],
+   "actual": [
+    "unknown",
+    {}
+   ],
+   "route": "no_rule",
+   "ok": true,
+   "ms": 0.015
+  },
+  {
+   "text": "order a pizza",
+   "expected": [
+    "unknown",
+    {}
+   ],
+   "actual": [
+    "unknown",
+    {}
+   ],
+   "route": "no_rule",
+   "ok": true,
+   "ms": 0.011
+  },
+  {
+   "text": "call my mother",
+   "expected": [
+    "unknown",
+    {}
+   ],
+   "actual": [
+    "unknown",
+    {}
+   ],
+   "route": "no_rule",
+   "ok": true,
+   "ms": 0.011
+  }
+ ],
+ "photos": [
+  {
+   "item": "mug",
+   "trial": "enrol",
+   "intent": "register_object",
+   "saved": true,
+   "recall_ok": true,
+   "route": null,
+   "ms": 708.0
+  },
+  {
+   "item": "mug",
+   "file": "mug_A_view1.jpg",
+   "trial": "control",
+   "expected": true,
+   "decision": "match",
+   "score": 1.0,
+   "intent": "recognize_object",
+   "route": null,
+   "ms": 268.0
+  },
+  {
+   "item": "mug",
+   "file": "mug_A_view2.jpg",
+   "trial": "new_view",
+   "expected": true,
+   "decision": "unknown",
+   "score": 0.5117,
+   "intent": "recognize_object",
+   "route": null,
+   "ms": 285.9
+  },
+  {
+   "item": "mug",
+   "file": "mug_B_view1.jpg",
+   "trial": "different",
+   "expected": false,
+   "decision": "unknown",
+   "score": 0.4561,
+   "intent": "recognize_object",
+   "route": null,
+   "ms": 157.0
+  },
+  {
+   "item": "mug",
+   "file": "mug_C_view1.jpg",
+   "trial": "different",
+   "expected": false,
+   "decision": "unknown",
+   "score": 0.0596,
+   "intent": "recognize_object",
+   "route": null,
+   "ms": 156.4
+  },
+  {
+   "item": "mug",
+   "file": "mug_D_view1.jpg",
+   "trial": "different",
+   "expected": false,
+   "decision": "unknown",
+   "score": 0.1292,
+   "intent": "recognize_object",
+   "route": null,
+   "ms": 150.4
+  },
+  {
+   "item": "wallet",
+   "trial": "enrol",
+   "intent": "register_object",
+   "saved": true,
+   "recall_ok": true,
+   "route": null,
+   "ms": 286.6
+  },
+  {
+   "item": "wallet",
+   "file": "wallet_A_view1.jpg",
+   "trial": "control",
+   "expected": true,
+   "decision": "match",
+   "score": 1.0,
+   "intent": "recognize_object",
+   "route": null,
+   "ms": 191.4
+  },
+  {
+   "item": "wallet",
+   "file": "wallet_A_view2.jpg",
+   "trial": "new_view",
+   "expected": true,
+   "decision": "match",
+   "score": 0.5915,
+   "intent": "recognize_object",
+   "route": null,
+   "ms": 208.4
+  },
+  {
+   "item": "wallet",
+   "file": "wallet_B_view1.jpg",
+   "trial": "different",
+   "expected": false,
+   "decision": "unknown",
+   "score": 0.3313,
+   "intent": "recognize_object",
+   "route": null,
+   "ms": 259.1
+  },
+  {
+   "item": "wallet",
+   "file": "wallet_C_view1.jpg",
+   "trial": "different",
+   "expected": false,
+   "decision": "unknown",
+   "score": 0.1582,
+   "intent": "recognize_object",
+   "route": null,
+   "ms": 254.4
+  },
+  {
+   "item": "wallet",
+   "file": "wallet_D_view1.jpg",
+   "trial": "different",
+   "expected": false,
+   "decision": "unknown",
+   "score": 0.1733,
+   "intent": "recognize_object",
+   "route": null,
+   "ms": 198.2
+  },
+  {
+   "item": "bottle",
+   "trial": "enrol",
+   "intent": "register_object",
+   "saved": true,
+   "recall_ok": true,
+   "route": null,
+   "ms": 708.7
+  },
+  {
+   "item": "bottle",
+   "file": "bottle_A_view1.jpg",
+   "trial": "control",
+   "expected": true,
+   "decision": "match",
+   "score": 1.0,
+   "intent": "recognize_object",
+   "route": null,
+   "ms": 1570.1
+  },
+  {
+   "item": "bottle",
+   "file": "bottle_B_view1.jpg",
+   "trial": "different",
+   "expected": false,
+   "decision": "unknown",
+   "score": 0.5154,
+   "intent": "recognize_object",
+   "route": null,
+   "ms": 158.6
+  },
+  {
+   "item": "bottle",
+   "file": "bottle_C_view1.jpg",
+   "trial": "different",
+   "expected": false,
+   "decision": "unknown",
+   "score": 0.3549,
+   "intent": "recognize_object",
+   "route": null,
+   "ms": 130.1
+  },
+  {
+   "item": "backpack",
+   "trial": "enrol",
+   "intent": "register_object",
+   "saved": true,
+   "recall_ok": true,
+   "route": null,
+   "ms": 601.0
+  },
+  {
+   "item": "backpack",
+   "file": "backpack_A_view1.jpg",
+   "trial": "control",
+   "expected": true,
+   "decision": "match",
+   "score": 1.0,
+   "intent": "recognize_object",
+   "route": null,
+   "ms": 710.1
+  },
+  {
+   "item": "backpack",
+   "file": "backpack_B_view1.jpg",
+   "trial": "different",
+   "expected": false,
+   "decision": "unknown",
+   "score": 0.2734,
+   "intent": "recognize_object",
+   "route": null,
+   "ms": 463.5
+  },
+  {
+   "item": "backpack",
+   "file": "backpack_C_view1.jpg",
+   "trial": "different",
+   "expected": false,
+   "decision": "unknown",
+   "score": 0.3054,
+   "intent": "recognize_object",
+   "route": null,
+   "ms": 278.1
+  },
+  {
+   "item": "handbag",
+   "trial": "enrol",
+   "intent": "register_object",
+   "saved": true,
+   "recall_ok": true,
+   "route": null,
+   "ms": 303.0
+  },
+  {
+   "item": "handbag",
+   "file": "handbag_A_view1.jpg",
+   "trial": "control",
+   "expected": true,
+   "decision": "match",
+   "score": 1.0,
+   "intent": "recognize_object",
+   "route": null,
+   "ms": 332.4
+  },
+  {
+   "item": "handbag",
+   "file": "handbag_B_view1.jpg",
+   "trial": "different",
+   "expected": false,
+   "decision": "unknown",
+   "score": 0.1437,
+   "intent": "recognize_object",
+   "route": null,
+   "ms": 219.2
+  }
+ ]
+}
