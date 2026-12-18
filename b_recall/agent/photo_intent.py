@@ -3,6 +3,11 @@ import re
 
 PHOTO = r"(?:photo(?:graph)?|image|picture|snapshot)"
 PLATE = r"\b(?:(?:vehicle|car|bike|truck|registration|plate|licen[cs]e) (?:registration )?(?:number|plate)|number plate|license tag)\b"
+VIEW_SPOKEN = [
+    "what do you see", "what can you see", "what you see", "what objects can you see",
+    "what is in front of me", "describe this scene", "what color is this bottle",
+    "read this text", "look now", "what was the vehicle number in the last photo",
+]
 SPOKEN = [
     "capture an image", "take a photo", "remember this photo", "save this picture", "list my photos",
     "what was the vehicle number in the image you captured", "what is the number plate in the last photo",
@@ -20,7 +25,23 @@ def parse_photo(t):
 
     t = re.sub(r"^(?:(?:could|can|would) you |please )+", "", t)
     t = re.sub(r" please$", "", t)
-    # Protect against switching on the camera on a question about an old picture.
+    # Explicit photo references take precedence over even a "look now" prefix.
+    if not re.search(rf"\b{PHOTO}s?\b", t):
+        live = re.fullmatch(r"(?:look now|live view|look here) (.+)", t)
+        question = live[1] if live else t
+        objects = re.fullmatch(r"what (?:(?:do|can) )?you see(?: right now)?|what is in front of me|"
+                               r"what objects (?:are here|can you see)", question)
+        if live or objects or re.fullmatch(r"describe (?:this|the) (?:scene|view)|"
+                                           r"what colou?r is this(?: .+)?|read (?:this|the) text", t):
+            if re.search(PLATE, question):
+                kind = "plate"
+            elif re.search(r"\b(?:read|text|written|transcribe)\b", question):
+                kind = "text"
+            elif objects or re.fullmatch(r"(?:what|which|list) (?:the )?(?:objects|items|things).*", question):
+                kind = "objects"
+            else:
+                kind = "visual"
+            return make("ask_view", kind=kind, question=question)
     capture = re.fullmatch(rf"(?:take|capture|save|remember|store|snap) (?:a |an |this |the )?{PHOTO}"
                            r"(?: of .+?| (?:called|named|as) ([\w -]{1,48}))?", t)
     if capture:

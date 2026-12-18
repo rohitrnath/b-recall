@@ -199,7 +199,8 @@ def cmd_live(a):
     return run_live(camera_index=a.camera, push_to_talk=a.push_to_talk, threads=a.threads, db=a.db,
                     backend=a.backend, orchestrator=a.orchestrator, asr_mode=a.asr_mode,
                     voice=a.voice, wake=a.wake, no_tts=a.no_tts, headless=a.headless,
-                    vad_threshold=a.vad_threshold, warmup=a.warmup, photo_vlm=a.photo_vlm)
+                    vad_threshold=a.vad_threshold, warmup=a.warmup, photo_vlm=a.photo_vlm,
+                    gui=a.gui, preview_file=a.preview_file, pipeline=a.pipeline)
 
 
 def cmd_benchmark(a):
@@ -264,7 +265,12 @@ def main(argv=None) -> int:
     p.add_argument("--vad-threshold", type=float, default=0.012, help="RMS speech threshold for --voice")
     p.add_argument("--warmup", action="store_true", help="preload selected models before the first turn")
     p.add_argument("--offline", action="store_true")
-    p.add_argument("--headless", action="store_true")
+    view = p.add_mutually_exclusive_group()
+    view.add_argument("--headless", action="store_true", help="terminal only, camera on demand")
+    view.add_argument("--gui", action="store_true", help="continuous camera preview with live captions and controls")
+    p.add_argument("--preview-file", type=Path, help="feed a local still or looping video to --gui instead of a webcam")
+    p.add_argument("--pipeline", choices=("generic", "lightweight"),
+                   help="Qwen3.5 visual questions or detector first with selective Qwen3.5")
     p.add_argument("--no-tts", action="store_true")
     p.add_argument("--threads", type=int, default=4); p.add_argument("--db", default=None)
     p.add_argument("--photo-vlm", action="store_true")
@@ -294,4 +300,13 @@ def main(argv=None) -> int:
     p.add_argument("--qwen-workflow-runs-t1", type=int, default=None, help="qwen/hybrid replays per story at 1 thread")
     p.set_defaults(fn=cmd_compare)
     a = ap.parse_args(argv)
+    if a.cmd == "live":
+        if a.preview_file and not a.gui:
+            ap.error("--preview-file requires --gui")
+        if a.pipeline and a.backend != "baseline":
+            ap.error("--pipeline uses the baseline tools and Qwen3.5. Omit the legacy --backend selection.")
+        try:
+            return int(a.fn(a) or 0)
+        except (RuntimeError, OSError, ValueError) as exc:
+            ap.exit(1, f"Live session failed. {exc}\n")
     return int(a.fn(a) or 0)

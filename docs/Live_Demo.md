@@ -1,5 +1,9 @@
 # B Recall desktop demo and Qwen3.5 routing
 
+For the optional [live GUI, setup, architecture and tested examples](../README.md#live-desktop-gui), add `--gui --pipeline lightweight` or `--gui --pipeline generic` to the live command and start the local vision server as shown there. Both profiles also work with `--headless`. In the GUI, press F4 or click Talk to start and stop recording. Enter submits typed text. The camera stays open while preview is active. Use `--preview-file` with an image or video for a camera-free rehearsal.
+
+## Terminal workflow
+
 Start with a quiet room, push-to-talk and a single object. Keep the object centred while you finish speaking. The camera opens on demand when a visual command is recognized. For a location, say the location aloud. B Recall does not infer which room you are in.
 
 ## Run

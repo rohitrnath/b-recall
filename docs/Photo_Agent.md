@@ -2,6 +2,8 @@
 
 The agent can save an explicit snapshot, retrieve it after a restart and choose a tool based on a later question. You can ask a question that was unknown at capture time. Existing parking, personal object and shopping commands still use their dedicated tools.
 
+[Live preview and two perception profiles](../README.md#live-desktop-gui) are optional. The following commands describe the default terminal mode. In GUI mode the preview stays active even during recall. The inset identifies the analyzed frame or saved photo. The agent reads the saved JPEG when you ask about a photo. To ask about a fresh frame without saving, say “What can you see?” or “Look now, what is on the shelf?”
+
 ## Demo
 
 Start with the environment in [Live Demo](Live_Demo.md). Use one clear, well-lit test plate that you have permission to store. Show a close-up and turn away after saving. For a second example save an object photo and ask about its colour.
@@ -52,7 +54,7 @@ The general question handler supplies one resized image and the question to Qwen
 
 ## Local storage
 
-Only explicitly requested and confirmed photos are stored. Ordinary vision commands keep their existing transient behaviour. The JPEG is in the local SQLite database, unencrypted. Protect the database and its WAL and backups. Deletion removes the logical record and is not a secure wipe. A pending photo is held in memory until resolved, replaced or the session exits. The default limit is ten photos and 4 MiB per JPEG. When full the agent asks you to remove an existing photo. The photos section in b_recall/config/default.yaml controls limits and conversational context. The camera does not turn on for saved-image queries. With --photo-vlm a resized copy is sent to the local process on 127.0.0.1 only. The server has no authentication. Use a trusted desktop.
+Only explicitly requested and confirmed photos are stored. Ordinary vision commands keep their existing transient behaviour. The JPEG is in the local SQLite database, unencrypted. Protect the database and its WAL and backups. Deletion removes the logical record and is not a secure wipe. A pending photo is held in memory until resolved, replaced or the session exits. The default limit is ten photos and 4 MiB per JPEG. When full the agent asks you to remove an existing photo. The photos section in b_recall/config/default.yaml controls limits and conversational context. Saved-image queries never request a new frame. A continuous GUI preview runs independently. When selected by a profile or --photo-vlm, a resized image is sent to the local process on 127.0.0.1 only. The server has no authentication. Use a trusted desktop.
 
 ## Measured checks
 

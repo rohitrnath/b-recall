@@ -134,6 +134,7 @@ class Orchestrator:
             return "cancel_action", {"response": msg, "outcome": outcome}
         table = {
             "save_photo": lambda: self.photos.save(**e),
+            "ask_view": lambda: self.photos.live_view(**e),
             "ask_photo": lambda: self.photos.handle(**e),
             "delete_photo": lambda: self.photos.handle(delete=True, **e),
             "list_photos": self.photos.list_photos,

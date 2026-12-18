@@ -106,13 +106,13 @@ def play_wav(path: str | Path) -> bool:
         MicGate.muted.clear()
 
 
-def speak_live(tts, text):
+def speak_live(tts, text, on_first=None):
     """Write each chunk as it arrives. Return the first output write timestamp, before DAC latency."""
     with audio_errors() as sd:
-        return _play_chunks(tts, text, sd)
+        return _play_chunks(tts, text, sd, on_first)
 
 
-def _play_chunks(tts, text, sd):
+def _play_chunks(tts, text, sd, on_first=None):
     stream = first = None
 
     def play(pcm, sr):
@@ -122,6 +122,8 @@ def _play_chunks(tts, text, sd):
             stream.start()
         if first is None:
             first = time.perf_counter_ns()
+            if on_first:
+                on_first(first)
         stream.write(pcm)
 
     MicGate.muted.set()

@@ -122,7 +122,13 @@ class PhotoMemory:
         self.t.last_visual = {"kind": "objects", "frames": [(image, [], None)]}
         return {**meta, **self._answer(image, kind, question)}
 
-    def _answer(self, image, kind, question):
+    def live_view(self, kind, question):
+        frame = self.t._capture(1)[0]
+        self.t.last_visual = {"kind": "objects", "frames": [(frame.image, [], None)]}
+        return {"source": "view", **self._answer(frame.image, kind, question, live=True)}
+
+    def _answer(self, image, kind, question, live=False):
+        source = "current view" if live else "saved photo"
         if kind in {"plate", "text"}:
             if self.t.labels_qwen:
                 return uncertain("For saved text or plates use the baseline OCR backend.", "ocr_disabled")
@@ -137,18 +143,16 @@ class PhotoMemory:
                 return {"response": "The plate appears to read " + " ".join(plates[0]) + ".", "plate": plates[0]}
             text = " / ".join(r.text for r in group_rows([l for l in lines if l.confidence >= 0.75]))
             if not text:
-                return uncertain("I couldn't read text in that photo.", "no_text")
+                return uncertain(f"I couldn't read text in the {source}.", "no_text")
             return {"response": "I can read " + text[:320], "text": text}
 
-        if kind == "visual" and self.s.get("photos.use_vlm"):
-            from b_recall.vlm.photo_qa import answer_photo
-            self.t.hub.invoked.add("qwen35-vision")
-            with self.t.prof.stage("saved_photo_qa"):
-                answer = answer_photo(image, question, self.s.get("router.port"), self.s.get("photos.timeout_s"))
-            if not answer or answer.lower().rstrip(".") == "unclear":
-                return uncertain("I couldn't verify an answer. Check the local vision server or try another photo.",
-                                 "vision_unavailable_or_unclear")
-            return {"response": f"From the saved photo, {answer}", "visual_answer": answer}
+        pipeline = self.s.get("photos.pipeline")
+        use_vision = self.s.get("photos.use_vlm")
+        # Both profiles share the same storage and safety checks. Only scene perception changes.
+        if kind == "objects" and pipeline == "generic":
+            return self._vision(image, question, source)
+        if kind == "visual" and use_vision:
+            return self._vision(image, question, source)
 
         if kind == "visual" and not re.search(r"\b(?:what (?:is|was|do you see) (?:shown )?in|describe|identify)\b",
                                               question.lower()):
@@ -160,6 +164,18 @@ class PhotoMemory:
         self.t.last_visual = {"kind": "objects", "frames": [(image, dets, None)]}
         counts = Counter(d.label for d in dets)
         if not counts:
-            return uncertain("I couldn't identify objects in the saved photo.", "no_objects")
+            if pipeline == "lightweight" and use_vision:
+                return self._vision(image, question, source)
+            return uncertain(f"I couldn't identify objects in the {source}.", "no_objects")
         detail = ", ".join(f"{name} ({n})" for name, n in counts.most_common(8))
-        return {"response": "Detected objects in the photo: " + detail + ".", "objects": dict(counts)}
+        return {"response": f"Detected objects in the {source}: " + detail + ".", "objects": dict(counts)}
+
+    def _vision(self, image, question, source):
+        from b_recall.vlm.photo_qa import answer_photo
+        self.t.hub.invoked.add("qwen35-vision")
+        with self.t.prof.stage("photo_qa"):
+            answer = answer_photo(image, question, self.s.get("router.port"), self.s.get("photos.timeout_s"))
+        if not answer or answer.lower().rstrip(".") == "unclear":
+            return uncertain("I couldn't verify an answer. Check the local vision server or try another photo.",
+                             "vision_unavailable_or_unclear")
+        return {"response": f"From the {source}, {answer}", "visual_answer": answer}

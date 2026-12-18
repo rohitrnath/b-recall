@@ -58,7 +58,7 @@ def grammar_phrases() -> list[str]:
     return sorted(set(out + SPOKEN)) + VOCABULARY
 
 
-ACTIONS = ["save_photo", "ask_photo", "list_photos", "delete_photo", "photo_reference_error",
+ACTIONS = ["ask_view", "save_photo", "ask_photo", "list_photos", "delete_photo", "photo_reference_error",
            "remember_parking", "recall_parking", "verify_parking", "clear_parking", "register_object",
            "recognize_object", "recall_object", "last_seen_object", "scan_scene", "remember_product_price",
            "compare_product_price", "list_memories", "forget_memory", "confirm", "cancel", "unknown"]
