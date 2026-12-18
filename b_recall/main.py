@@ -20,6 +20,12 @@ def cmd_setup(a):
     from b_recall.setup_models import run_setup
 
     backend = getattr(a, "backend", "baseline")
+    if backend == "yolox":
+        from b_recall.setup_models import MANIFEST, fetch
+        for model in json.loads(MANIFEST.read_text())["yolox"]:
+            result = fetch(model, load_settings().models_dir / "detectors")
+            print(f"{result['name']} {result['status']}")
+        return 0
     if backend in ("router", "photo-qa"):
         from b_recall.setup_models import MANIFEST, fetch
         manifest = json.loads(MANIFEST.read_text())
@@ -181,6 +187,10 @@ def cmd_ask(a):
     cam = ReplayCamera(a.frames or [])
     settings = load_settings({"perception": {"mode": a.backend}, "agent": {"intent_parser": a.orchestrator}})
     settings.set("photos.use_vlm", a.photo_vlm)
+    if a.detector:
+        settings.set("detector.type", a.detector)
+    if a.detector_conf is not None:
+        settings.set("detector.conf_threshold", a.detector_conf)
     o = Orchestrator(settings, a.db, cam, threads=a.threads, tts=not a.no_tts, asr_mode=a.asr_mode,
                      out_dir=Path(a.out) if a.out else None)
     tr = o.handle_audio(a.wav) if a.wav else o.handle_text(a.text, speak=not a.no_tts)
@@ -200,7 +210,8 @@ def cmd_live(a):
                     backend=a.backend, orchestrator=a.orchestrator, asr_mode=a.asr_mode,
                     voice=a.voice, wake=a.wake, no_tts=a.no_tts, headless=a.headless,
                     vad_threshold=a.vad_threshold, warmup=a.warmup, photo_vlm=a.photo_vlm,
-                    gui=a.gui, preview_file=a.preview_file, pipeline=a.pipeline)
+                    gui=a.gui, preview_file=a.preview_file, pipeline=a.pipeline,
+                    detector=a.detector, detector_conf=a.detector_conf)
 
 
 def cmd_benchmark(a):
@@ -233,14 +244,19 @@ def cmd_compare(a):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="b_recall", description="B Recall offline visual memory agent")
     sub = ap.add_subparsers(dest="cmd", required=True)
+    def detector_options(p):
+        from b_recall.vision.detector import DETECTORS
+        p.add_argument("--detector", choices=sorted(DETECTORS), help="override detector.type for object tools")
+        p.add_argument("--detector-conf", type=float, help="override the detector score threshold (default 0.25)")
+
     def routing(p):
         p.add_argument("--orchestrator", default="rules", choices=["rules", "qwen35", "rules-qwen35"],
                        help="local text router, independent of --backend (perception)")
         p.add_argument("--asr-mode", default="restricted", choices=["restricted", "unrestricted"])
         p.add_argument("--backend", default="baseline", choices=["baseline", "qwen", "hybrid", "lfm", "lfm-hybrid", "lfm-router"])
     p = sub.add_parser("setup"); p.add_argument("--models-only", action="store_true"); p.add_argument("--optional", action="store_true", help="also download TinyCLIP source + FunctionGemma GGUF"); p.add_argument("--no-samples", action="store_true")
-    p.add_argument("--backend", default="baseline", choices=["baseline", "qwen", "all", "router", "photo-qa"],
-                   help="router fetches Qwen3.5-0.8B only. qwen/all fetch Qwen3-VL and build llama.cpp b13401")
+    p.add_argument("--backend", default="baseline", choices=["baseline", "qwen", "all", "router", "photo-qa", "yolox"],
+                   help="yolox fetches Nano, Tiny and S. router fetches Qwen3.5-0.8B only. qwen/all fetch Qwen3-VL and build llama.cpp b13401")
     p.set_defaults(fn=cmd_setup)
     p = sub.add_parser("doctor"); p.add_argument("--backend", default="baseline", choices=["baseline", "qwen", "all"])
     p.set_defaults(fn=cmd_doctor)
@@ -254,10 +270,12 @@ def main(argv=None) -> int:
     p.add_argument("--db", required=True); p.add_argument("--threads", type=int, default=4); p.add_argument("--no-tts", action="store_true")
     p.add_argument("--offline", action="store_true"); p.add_argument("--out")
     routing(p)
+    detector_options(p)
     p.add_argument("--photo-vlm", action="store_true")
     p.set_defaults(fn=cmd_ask)
     p = sub.add_parser("live"); p.add_argument("--camera", type=int, default=0)
     routing(p)
+    detector_options(p)
     audio = p.add_mutually_exclusive_group()
     audio.add_argument("--push-to-talk", action="store_true", help="Enter to start and stop recording")
     audio.add_argument("--voice", action="store_true", help="hands-free speech endpointing, requires wake prefix")
@@ -300,6 +318,8 @@ def main(argv=None) -> int:
     p.add_argument("--qwen-workflow-runs-t1", type=int, default=None, help="qwen/hybrid replays per story at 1 thread")
     p.set_defaults(fn=cmd_compare)
     a = ap.parse_args(argv)
+    if a.cmd in ("live", "ask") and a.detector_conf is not None and not 0 < a.detector_conf <= 1:
+        ap.error("--detector-conf must be greater than 0 and no more than 1")
     if a.cmd == "live":
         if a.preview_file and not a.gui:
             ap.error("--preview-file requires --gui")

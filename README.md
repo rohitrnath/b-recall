@@ -60,6 +60,17 @@ Close the first window before switching profiles. Use `--camera 1` for a second 
 
 For hands-free input replace `--push-to-talk` with `--voice`. Say “hey recall” before **every** turn including confirmations. This mode uses speech endpointing and a transcript prefix. Typing is disabled while hands-free listening is active. Restricted Vosk favours known commands. For new words try `--asr-mode unrestricted` or type. If microphone or speaker initialization fails, the UI falls back to typed input or text output.
 
+### Optional YOLOX detector for real scenes
+
+The [YOLOX comparison](docs/YOLOX_Field_Photos.md) covers 600 annotated real photographs and 22 separate Wikimedia photos. On 400 held-out photos YOLOX-S at 0.35 raised recall from 48.9% to 54.8% at similar precision. The four-thread desktop median increased from 87 to 163 ms per frame. YOLOv8n stays the default.
+
+~~~bash
+python -m b_recall setup --backend yolox
+python -m b_recall live --gui --pipeline lightweight --offline --warmup --push-to-talk --detector yolox-s --detector-conf 0.35
+~~~
+
+Use the same vision server as above. The optional detector affects lightweight object questions and dedicated object-memory tools. Generic scene questions still go directly to Qwen. OCR stays unchanged. Model choices include `yolov8n`, `yolox-nano`, `yolox-tiny` and `yolox-s`. Both `ask` and `live` accept the detector flags.
+
 ### Replay without a webcam or run without a GUI
 
 ~~~bash
@@ -105,7 +116,7 @@ flowchart TD
 
 | Request | `--pipeline lightweight` | `--pipeline generic` |
 |---|---|---|
-| “What can you see?” or “What objects are in photo 1?” | YOLOv8n reports labels and counts. An empty result invokes Qwen vision. | Qwen vision describes the frame directly. |
+| “What can you see?” or “What objects are in photo 1?” | The selected detector (YOLOv8n by default) reports labels and counts. An empty result invokes Qwen vision. | Qwen vision describes the frame directly. |
 | “Describe this scene” or “What color is this bottle?” | Qwen vision | Qwen vision |
 | “Read this text” or “What was the vehicle number in the last photo?” | PP-OCRv5 with confidence checks and a format check for plates | Same OCR path |
 | Parking, object registration, recognition and price comparison | Dedicated OCR, detection, MobileNetV3 embeddings and comparison tools as needed | Same tools |

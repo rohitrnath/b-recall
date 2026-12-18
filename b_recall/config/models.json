@@ -353,6 +353,26 @@
    "sha256": "b556ac8c99757ffb677208af34bc8c6721572114111a6e0aaf5fa69ff0b8d842"
   }
  ],
+ "yolox": [
+  {
+   "name": "YOLOX-nano",
+   "file": "yolox_nano.onnx",
+   "url": "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_nano.onnx",
+   "sha256": "c789161ed43c8269fcd4e67c67eeeb4e80c622da2eb296a20bc6007bd18a0b7d"
+  },
+  {
+   "name": "YOLOX-tiny",
+   "file": "yolox_tiny.onnx",
+   "url": "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_tiny.onnx",
+   "sha256": "427cc366d34e27ff7a03e2899b5e3671425c262ea2291f88bb942bc1cc70b0f7"
+  },
+  {
+   "name": "YOLOX-s",
+   "file": "yolox_s.onnx",
+   "url": "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_s.onnx",
+   "sha256": "c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063"
+  }
+ ],
  "optional_detectors": [
   {
    "name": "yolo11n",

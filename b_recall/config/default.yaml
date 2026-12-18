@@ -24,7 +24,7 @@ tts:
   mute_mic_during_playback: true
 
 detector:
-  type: yolov8n     # yolov8n (default) | yolo11n | yolo26n | yolo26s | rtdetr-l | dfine-n | rtdetrv2-s (docs/Detector_Comparison.md)
+  type: yolov8n     # yolov8n (default) | yolox-nano | yolox-tiny | yolox-s | yolo11n | yolo26n | yolo26s | rtdetr-l | dfine-n | rtdetrv2-s (docs/Detector_Comparison.md)
   model: yolov8n.onnx
   input_size: 640
   conf_threshold: 0.25

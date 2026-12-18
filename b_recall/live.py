@@ -141,7 +141,7 @@ def _warmup(o):
 def run_live(camera_index=0, push_to_talk=False, threads=4, db=None, *, backend="baseline",
              orchestrator="rules", asr_mode="restricted", voice=False, wake="hey recall",
              no_tts=False, headless=False, vad_threshold=0.012, warmup=False, photo_vlm=False,
-             gui=False, preview_file=None, pipeline=None):
+             gui=False, preview_file=None, pipeline=None, detector=None, detector_conf=None):
     if (headless and gui) or (preview_file and not gui):
         raise ValueError("Use --gui for file preview and omit --headless")
     if pipeline and (pipeline not in {"generic", "lightweight"} or backend != "baseline"):
@@ -151,6 +151,10 @@ def run_live(camera_index=0, push_to_talk=False, threads=4, db=None, *, backend=
     s = load_settings({"agent": {"live": True, "intent_parser": orchestrator}, "perception": {"mode": backend}})
     s.set("photos.use_vlm", bool(pipeline) or photo_vlm)
     s.set("photos.pipeline", pipeline)
+    if detector:
+        s.set("detector.type", detector)
+    if detector_conf is not None:
+        s.set("detector.conf_threshold", detector_conf)
     s.set("agent.confirmation_timeout_s", s.get("agent.live_confirmation_timeout_s"))
     show = not gui and not headless and _display_available()
     stopped, frames, errors = threading.Event(), queue.Queue(maxsize=1), []
@@ -181,7 +185,8 @@ def run_live(camera_index=0, push_to_talk=False, threads=4, db=None, *, backend=
         """Show the reply before synthesis. Only the legacy HUD needs the full visual twice."""
         detail = ""
         if window:
-            models = ", ".join(turn.models_invoked) or "Local tools"
+            models = ", ".join(s.get("detector.type") if m == "detector" else m
+                               for m in turn.models_invoked) or "Local tools"
             detail = f"{turn.intent}    /    {models}    /    Answer {turn.total_ms:.0f} ms"
             source = (f"Saved photo #{turn.extra['photo_id']}" if turn.extra.get("source") == "saved_photo"
                       else "Analyzed frame")

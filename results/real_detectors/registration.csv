@@ -1,0 +1,1201 @@
+model,threshold,image,query,method,correct,response
+yolov8n,0.25,97994,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,135561,Remember my bottle,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your bottle?
+yolov8n,0.25,241319,Remember my bottle,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your bottle?
+yolov8n,0.25,113720,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,100238,Remember my bottle,detector:central_object(class_mismatch:frisbee),0,I found the object in front of you (the detector labels it 'frisbee'). Should I remember this as your bottle?
+yolov8n,0.25,519569,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,147415,Remember my bottle,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your bottle?
+yolov8n,0.25,248111,Remember my bottle,detector:class_match,0,I see a bottle. Should I remember this as your bottle?
+yolov8n,0.25,262631,Remember my bottle,detector:central_object(class_mismatch:vase),0,I found the object in front of you (the detector labels it 'vase'). Should I remember this as your bottle?
+yolov8n,0.25,563267,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,191580,Remember my bottle,detector:central_object(class_mismatch:broccoli),0,I found the object in front of you (the detector labels it 'broccoli'). Should I remember this as your bottle?
+yolov8n,0.25,305609,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,187249,Remember my bottle,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your bottle?
+yolov8n,0.25,474167,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolov8n,0.25,463527,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolov8n,0.25,229358,Remember my bottle,detector:class_match,0,I see a bottle. Should I remember this as your bottle?
+yolov8n,0.25,45229,Remember my bottle,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your bottle?
+yolov8n,0.25,89670,Remember my bottle,detector:central_object(class_mismatch:sandwich),0,I found the object in front of you (the detector labels it 'sandwich'). Should I remember this as your bottle?
+yolov8n,0.25,388258,Remember my bottle,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your bottle?
+yolov8n,0.25,253835,Remember my bottle,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your bottle?
+yolov8n,0.25,35279,Remember my bottle,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your bottle?
+yolov8n,0.25,5193,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolov8n,0.25,300039,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,132329,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolov8n,0.25,239717,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,151938,Remember my bottle,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your bottle?
+yolov8n,0.25,414034,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolov8n,0.25,515828,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,393569,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,523807,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,3845,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,110999,Remember my cup,poor_quality,0,Please hold still and try again with better lighting.
+yolov8n,0.25,66771,Remember my cup,detector:class_match,1,I see a cup. Should I remember this as your cup?
+yolov8n,0.25,156643,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,488673,Remember my cup,detector:class_match,0,I see a cup. Should I remember this as your cup?
+yolov8n,0.25,25986,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,329219,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,537270,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,496571,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,156076,Remember my cup,detector:class_match,0,I see a cup. Should I remember this as your cup?
+yolov8n,0.25,372466,Remember my cup,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cup?
+yolov8n,0.25,128476,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,32901,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,276285,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,324927,Remember my cup,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cup?
+yolov8n,0.25,31620,Remember my cup,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cup?
+yolov8n,0.25,322429,Remember my cup,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cup?
+yolov8n,0.25,194875,Remember my cup,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cup?
+yolov8n,0.25,231822,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,93437,Remember my cup,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cup?
+yolov8n,0.25,318114,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,507081,Remember my cup,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cup?
+yolov8n,0.25,356248,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,578922,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,157767,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,226171,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,170670,Remember my cup,detector:class_match,1,I see a cup. Should I remember this as your cup?
+yolov8n,0.25,175364,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,356531,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,15335,Remember my cup,poor_quality,0,Please hold still and try again with better lighting.
+yolov8n,0.25,166478,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolov8n,0.25,292488,Remember my cell phone,poor_quality,0,Please hold still and try again with better lighting.
+yolov8n,0.25,345356,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolov8n,0.25,562843,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolov8n,0.25,216277,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolov8n,0.25,226147,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolov8n,0.25,146489,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolov8n,0.25,112997,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolov8n,0.25,334309,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolov8n,0.25,36660,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolov8n,0.25,389109,Remember my cell phone,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,194716,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolov8n,0.25,176799,Remember my cell phone,detector:central_object(class_mismatch:skateboard),0,I found the object in front of you (the detector labels it 'skateboard'). Should I remember this as your cell phone?
+yolov8n,0.25,384808,Remember my cell phone,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,302452,Remember my cell phone,detector:central_object(class_mismatch:giraffe),0,I found the object in front of you (the detector labels it 'giraffe'). Should I remember this as your cell phone?
+yolov8n,0.25,273420,Remember my cell phone,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,202001,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolov8n,0.25,194724,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolov8n,0.25,22623,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolov8n,0.25,174371,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolov8n,0.25,341828,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolov8n,0.25,288391,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolov8n,0.25,231831,Remember my cell phone,detector:central_object(class_mismatch:cat),0,I found the object in front of you (the detector labels it 'cat'). Should I remember this as your cell phone?
+yolov8n,0.25,59598,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolov8n,0.25,498747,Remember my cell phone,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,527427,Remember my cell phone,detector:class_match,0,I see a cell phone. Should I remember this as your cell phone?
+yolov8n,0.25,414510,Remember my cell phone,detector:central_object(class_mismatch:car),0,I found the object in front of you (the detector labels it 'car'). Should I remember this as your cell phone?
+yolov8n,0.25,506933,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolov8n,0.25,445792,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolov8n,0.25,499266,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolov8n,0.25,16439,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolov8n,0.25,111609,Remember my laptop,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your laptop?
+yolov8n,0.25,275749,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolov8n,0.25,176446,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolov8n,0.25,564336,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolov8n,0.25,287347,Remember my laptop,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your laptop?
+yolov8n,0.25,22371,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolov8n,0.25,99428,Remember my laptop,detector:central_object(class_mismatch:cell phone),0,I found the object in front of you (the detector labels it 'cell phone'). Should I remember this as your laptop?
+yolov8n,0.25,433192,Remember my laptop,poor_quality,0,Please hold still and try again with better lighting.
+yolov8n,0.25,358525,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolov8n,0.25,326082,Remember my laptop,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your laptop?
+yolov8n,0.25,547144,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolov8n,0.25,494634,Remember my laptop,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,574315,Remember my laptop,detector:central_object(class_mismatch:cat),0,I found the object in front of you (the detector labels it 'cat'). Should I remember this as your laptop?
+yolov8n,0.25,383842,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolov8n,0.25,181499,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolov8n,0.25,271728,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolov8n,0.25,26465,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolov8n,0.25,537991,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolov8n,0.25,1503,Remember my laptop,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,182202,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolov8n,0.25,367569,Remember my laptop,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your laptop?
+yolov8n,0.25,433103,Remember my laptop,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your laptop?
+yolov8n,0.25,60449,Remember my laptop,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,343076,Remember my laptop,detector:central_object(class_mismatch:cat),0,I found the object in front of you (the detector labels it 'cat'). Should I remember this as your laptop?
+yolov8n,0.25,541664,Remember my laptop,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your laptop?
+yolov8n,0.25,492110,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolov8n,0.25,427034,Remember my laptop,detector:class_match,0,I see a laptop. Should I remember this as your laptop?
+yolov8n,0.25,51008,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolov8n,0.25,367095,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolov8n,0.25,287649,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolov8n,0.25,430056,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,301421,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolov8n,0.25,363840,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolov8n,0.25,311789,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,363461,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolov8n,0.25,248314,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolov8n,0.25,491366,Remember my keyboard,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your keyboard?
+yolov8n,0.25,135872,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolov8n,0.25,186282,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolov8n,0.25,364297,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,353096,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolov8n,0.25,178469,Remember my keyboard,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your keyboard?
+yolov8n,0.25,571313,Remember my keyboard,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your keyboard?
+yolov8n,0.25,549674,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolov8n,0.25,3661,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,472678,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,246308,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolov8n,0.25,190236,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolov8n,0.25,366884,Remember my keyboard,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your keyboard?
+yolov8n,0.25,360951,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolov8n,0.25,529148,Remember my keyboard,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your keyboard?
+yolov8n,0.25,435208,Remember my keyboard,detector:class_match,0,I see a keyboard. Should I remember this as your keyboard?
+yolov8n,0.25,555009,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,160556,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolov8n,0.25,198641,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,197004,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,371677,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,333772,Remember my keyboard,detector:class_match,0,I see a keyboard. Should I remember this as your keyboard?
+yolov8n,0.25,119365,Remember my keyboard,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your keyboard?
+yolov8n,0.25,409630,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,385719,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,554291,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,524456,Remember my mouse,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your mouse?
+yolov8n,0.25,86582,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,486040,Remember my mouse,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your mouse?
+yolov8n,0.25,27620,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,195918,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,570782,Remember my mouse,detector:class_match,1,I see a mouse. Should I remember this as your mouse?
+yolov8n,0.25,546717,Remember my mouse,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your mouse?
+yolov8n,0.25,465718,Remember my mouse,detector:class_match,1,I see a mouse. Should I remember this as your mouse?
+yolov8n,0.25,453341,Remember my mouse,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your mouse?
+yolov8n,0.25,232088,Remember my mouse,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your mouse?
+yolov8n,0.25,516916,Remember my mouse,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your mouse?
+yolov8n,0.25,154705,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,215778,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,149222,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,131138,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,68765,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,9483,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,15497,Remember my mouse,detector:central_object(class_mismatch:cat),0,I found the object in front of you (the detector labels it 'cat'). Should I remember this as your mouse?
+yolov8n,0.25,435003,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,387098,Remember my mouse,detector:central_object(class_mismatch:cup),0,I found the object in front of you (the detector labels it 'cup'). Should I remember this as your mouse?
+yolov8n,0.25,432085,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,348481,Remember my mouse,detector:class_match,0,I see a mouse. Should I remember this as your mouse?
+yolov8n,0.25,335658,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,507575,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,426241,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,148620,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,225757,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,442323,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,110449,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,532058,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,515077,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,293625,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,371749,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,302536,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,157046,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolov8n,0.25,77396,Remember my remote,detector:central_object(class_mismatch:dog),0,I found the object in front of you (the detector labels it 'dog'). Should I remember this as your remote?
+yolov8n,0.25,489611,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,512657,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,3934,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,50828,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolov8n,0.25,320642,Remember my remote,detector:class_match,0,I see a remote. Should I remember this as your remote?
+yolov8n,0.25,144984,Remember my remote,detector:class_match,1,I see a remote. Should I remember this as your remote?
+yolov8n,0.25,107339,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,571598,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolov8n,0.25,383838,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolov8n,0.25,344621,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolov8n,0.25,23899,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,411817,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolov8n,0.25,556193,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolov8n,0.25,56344,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolov8n,0.25,338901,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,75612,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolov8n,0.25,543581,Remember my remote,detector:central_object(class_mismatch:dog),0,I found the object in front of you (the detector labels it 'dog'). Should I remember this as your remote?
+yolov8n,0.25,396729,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,498032,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolov8n,0.25,455937,Remember my remote,detector:central_object(class_mismatch:book),0,I found the object in front of you (the detector labels it 'book'). Should I remember this as your remote?
+yolov8n,0.25,201646,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolov8n,0.25,423123,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolov8n,0.25,465836,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolov8n,0.25,413247,Remember my backpack,detector:central_object(class_mismatch:bottle),0,I found the object in front of you (the detector labels it 'bottle'). Should I remember this as your backpack?
+yolov8n,0.25,534041,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolov8n,0.25,424162,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,146667,Remember my backpack,detector:central_object(class_mismatch:motorcycle),0,I found the object in front of you (the detector labels it 'motorcycle'). Should I remember this as your backpack?
+yolov8n,0.25,441247,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,425221,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolov8n,0.25,226417,Remember my backpack,detector:central_object(class_mismatch:car),0,I found the object in front of you (the detector labels it 'car'). Should I remember this as your backpack?
+yolov8n,0.25,203294,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,250619,Remember my backpack,detector:central_object(class_mismatch:umbrella),0,I found the object in front of you (the detector labels it 'umbrella'). Should I remember this as your backpack?
+yolov8n,0.25,490515,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolov8n,0.25,449432,Remember my backpack,detector:class_match,0,I see a backpack. Should I remember this as your backpack?
+yolov8n,0.25,192699,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolov8n,0.25,548780,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolov8n,0.25,420916,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolov8n,0.25,52996,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolov8n,0.25,280710,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,190753,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolov8n,0.25,236308,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,309964,Remember my backpack,detector:central_object(class_mismatch:umbrella),0,I found the object in front of you (the detector labels it 'umbrella'). Should I remember this as your backpack?
+yolov8n,0.25,306139,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,54592,Remember my backpack,detector:class_match,1,I see a backpack. Should I remember this as your backpack?
+yolov8n,0.25,114884,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolov8n,0.25,132796,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolov8n,0.25,187144,Remember my backpack,detector:central_object(class_mismatch:bus),0,I found the object in front of you (the detector labels it 'bus'). Should I remember this as your backpack?
+yolov8n,0.25,365745,Remember my backpack,detector:central_object(class_mismatch:truck),0,I found the object in front of you (the detector labels it 'truck'). Should I remember this as your backpack?
+yolov8n,0.25,137727,Remember my backpack,detector:central_object(class_mismatch:train),0,I found the object in front of you (the detector labels it 'train'). Should I remember this as your backpack?
+yolov8n,0.25,179898,Remember my backpack,detector:central_object(class_mismatch:hot dog),0,I found the object in front of you (the detector labels it 'hot dog'). Should I remember this as your backpack?
+yolov8n,0.25,23034,Remember my backpack,detector:central_object(class_mismatch:horse),0,I found the object in front of you (the detector labels it 'horse'). Should I remember this as your backpack?
+yolov8n,0.25,329456,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolov8n,0.25,326970,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolov8n,0.25,281754,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolov8n,0.25,413689,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,365208,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolov8n,0.25,580410,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,42628,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolov8n,0.25,158956,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolov8n,0.25,333745,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolov8n,0.25,308394,Remember my handbag,poor_quality,0,Please hold still and try again with better lighting.
+yolov8n,0.25,456303,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,548339,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolov8n,0.25,16451,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,448076,Remember my handbag,detector:central_object(class_mismatch:potted plant),0,I found the object in front of you (the detector labels it 'potted plant'). Should I remember this as your handbag?
+yolov8n,0.25,303863,Remember my handbag,detector:central_object(class_mismatch:train),0,I found the object in front of you (the detector labels it 'train'). Should I remember this as your handbag?
+yolov8n,0.25,377368,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolov8n,0.25,1268,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,295713,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,252219,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolov8n,0.25,554579,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolov8n,0.25,559956,Remember my handbag,detector:central_object(class_mismatch:sheep),0,I found the object in front of you (the detector labels it 'sheep'). Should I remember this as your handbag?
+yolov8n,0.25,413404,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolov8n,0.25,417249,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,492362,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolov8n,0.25,172595,Remember my handbag,detector:central_object(class_mismatch:mouse),0,I found the object in front of you (the detector labels it 'mouse'). Should I remember this as your handbag?
+yolov8n,0.25,380913,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolov8n,0.25,518770,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolov8n,0.25,230993,Remember my handbag,detector:class_match,1,I see a handbag. Should I remember this as your handbag?
+yolov8n,0.25,338625,Remember my handbag,detector:central_object(class_mismatch:bus),0,I found the object in front of you (the detector labels it 'bus'). Should I remember this as your handbag?
+yolov8n,0.25,517069,Remember my handbag,detector:central_object(class_mismatch:car),0,I found the object in front of you (the detector labels it 'car'). Should I remember this as your handbag?
+yolov8n,0.25,26941,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolov8n,0.25,361551,Remember my suitcase,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your suitcase?
+yolov8n,0.25,341469,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolov8n,0.25,370478,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,172617,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolov8n,0.25,440507,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolov8n,0.25,127660,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolov8n,0.25,579158,Remember my suitcase,detector:central_object(class_mismatch:airplane),0,I found the object in front of you (the detector labels it 'airplane'). Should I remember this as your suitcase?
+yolov8n,0.25,361586,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,308328,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,304545,Remember my suitcase,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your suitcase?
+yolov8n,0.25,337055,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,12280,Remember my suitcase,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your suitcase?
+yolov8n,0.25,47819,Remember my suitcase,detector:central_object(class_mismatch:horse),0,I found the object in front of you (the detector labels it 'horse'). Should I remember this as your suitcase?
+yolov8n,0.25,329080,Remember my suitcase,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your suitcase?
+yolov8n,0.25,233370,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,80340,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolov8n,0.25,265108,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,112110,Remember my suitcase,detector:central_object(class_mismatch:skateboard),0,I found the object in front of you (the detector labels it 'skateboard'). Should I remember this as your suitcase?
+yolov8n,0.25,469246,Remember my suitcase,detector:central_object(class_mismatch:train),0,I found the object in front of you (the detector labels it 'train'). Should I remember this as your suitcase?
+yolov8n,0.25,475387,Remember my suitcase,detector:central_object(class_mismatch:train),0,I found the object in front of you (the detector labels it 'train'). Should I remember this as your suitcase?
+yolov8n,0.25,186449,Remember my suitcase,detector:central_object(class_mismatch:bench),0,I found the object in front of you (the detector labels it 'bench'). Should I remember this as your suitcase?
+yolov8n,0.25,170191,Remember my suitcase,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your suitcase?
+yolov8n,0.25,114049,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,400815,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolov8n,0.25,560911,Remember my suitcase,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your suitcase?
+yolov8n,0.25,485424,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,453860,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolov8n,0.25,153529,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolov8n,0.25,210388,Remember my suitcase,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your suitcase?
+yolox-s,0.25,97994,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,135561,Remember my bottle,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your bottle?
+yolox-s,0.25,241319,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolox-s,0.25,113720,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,100238,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,519569,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolox-s,0.25,147415,Remember my bottle,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your bottle?
+yolox-s,0.25,248111,Remember my bottle,detector:class_match,0,I see a bottle. Should I remember this as your bottle?
+yolox-s,0.25,262631,Remember my bottle,detector:central_object(class_mismatch:vase),0,I found the object in front of you (the detector labels it 'vase'). Should I remember this as your bottle?
+yolox-s,0.25,563267,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,191580,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolox-s,0.25,305609,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,187249,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,474167,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolox-s,0.25,463527,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolox-s,0.25,229358,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,45229,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,89670,Remember my bottle,detector:central_object(class_mismatch:sandwich),0,I found the object in front of you (the detector labels it 'sandwich'). Should I remember this as your bottle?
+yolox-s,0.25,388258,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolox-s,0.25,253835,Remember my bottle,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your bottle?
+yolox-s,0.25,35279,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,5193,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolox-s,0.25,300039,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,132329,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,239717,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,151938,Remember my bottle,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your bottle?
+yolox-s,0.25,414034,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolox-s,0.25,515828,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,393569,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,523807,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,3845,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,110999,Remember my cup,poor_quality,0,Please hold still and try again with better lighting.
+yolox-s,0.25,66771,Remember my cup,detector:class_match,1,I see a cup. Should I remember this as your cup?
+yolox-s,0.25,156643,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,488673,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,25986,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,329219,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,537270,Remember my cup,detector:class_match,1,I see a cup. Should I remember this as your cup?
+yolox-s,0.25,496571,Remember my cup,detector:class_match,1,I see a cup. Should I remember this as your cup?
+yolox-s,0.25,156076,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,372466,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,128476,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,32901,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,276285,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,324927,Remember my cup,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cup?
+yolox-s,0.25,31620,Remember my cup,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cup?
+yolox-s,0.25,322429,Remember my cup,detector:class_match,1,I see a cup. Should I remember this as your cup?
+yolox-s,0.25,194875,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,231822,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,93437,Remember my cup,detector:central_object(class_mismatch:potted plant),0,I found the object in front of you (the detector labels it 'potted plant'). Should I remember this as your cup?
+yolox-s,0.25,318114,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,507081,Remember my cup,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cup?
+yolox-s,0.25,356248,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,578922,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,157767,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,226171,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,170670,Remember my cup,detector:class_match,1,I see a cup. Should I remember this as your cup?
+yolox-s,0.25,175364,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,356531,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,15335,Remember my cup,poor_quality,0,Please hold still and try again with better lighting.
+yolox-s,0.25,166478,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolox-s,0.25,292488,Remember my cell phone,poor_quality,0,Please hold still and try again with better lighting.
+yolox-s,0.25,345356,Remember my cell phone,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,562843,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.25,216277,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.25,226147,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolox-s,0.25,146489,Remember my cell phone,detector:central_object(class_mismatch:bottle),0,I found the object in front of you (the detector labels it 'bottle'). Should I remember this as your cell phone?
+yolox-s,0.25,112997,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.25,334309,Remember my cell phone,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,36660,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.25,389109,Remember my cell phone,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,194716,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.25,176799,Remember my cell phone,detector:central_object(class_mismatch:skateboard),0,I found the object in front of you (the detector labels it 'skateboard'). Should I remember this as your cell phone?
+yolox-s,0.25,384808,Remember my cell phone,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,302452,Remember my cell phone,detector:central_object(class_mismatch:giraffe),0,I found the object in front of you (the detector labels it 'giraffe'). Should I remember this as your cell phone?
+yolox-s,0.25,273420,Remember my cell phone,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,202001,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.25,194724,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.25,22623,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.25,174371,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.25,341828,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.25,288391,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.25,231831,Remember my cell phone,detector:central_object(class_mismatch:cat),0,I found the object in front of you (the detector labels it 'cat'). Should I remember this as your cell phone?
+yolox-s,0.25,59598,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.25,498747,Remember my cell phone,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,527427,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolox-s,0.25,414510,Remember my cell phone,detector:central_object(class_mismatch:car),0,I found the object in front of you (the detector labels it 'car'). Should I remember this as your cell phone?
+yolox-s,0.25,506933,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.25,445792,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolox-s,0.25,499266,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolox-s,0.25,16439,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.25,111609,Remember my laptop,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your laptop?
+yolox-s,0.25,275749,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.25,176446,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.25,564336,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.25,287347,Remember my laptop,detector:central_object(class_mismatch:pizza),0,I found the object in front of you (the detector labels it 'pizza'). Should I remember this as your laptop?
+yolox-s,0.25,22371,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.25,99428,Remember my laptop,detector:central_object(class_mismatch:cell phone),0,I found the object in front of you (the detector labels it 'cell phone'). Should I remember this as your laptop?
+yolox-s,0.25,433192,Remember my laptop,poor_quality,0,Please hold still and try again with better lighting.
+yolox-s,0.25,358525,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.25,326082,Remember my laptop,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your laptop?
+yolox-s,0.25,547144,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.25,494634,Remember my laptop,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,574315,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.25,383842,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.25,181499,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.25,271728,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.25,26465,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.25,537991,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.25,1503,Remember my laptop,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,182202,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.25,367569,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.25,433103,Remember my laptop,detector:central_object(class_mismatch:book),0,I found the object in front of you (the detector labels it 'book'). Should I remember this as your laptop?
+yolox-s,0.25,60449,Remember my laptop,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,343076,Remember my laptop,detector:central_object(class_mismatch:cat),0,I found the object in front of you (the detector labels it 'cat'). Should I remember this as your laptop?
+yolox-s,0.25,541664,Remember my laptop,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your laptop?
+yolox-s,0.25,492110,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.25,427034,Remember my laptop,detector:class_match,0,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.25,51008,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.25,367095,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.25,287649,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,430056,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,301421,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.25,363840,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.25,311789,Remember my keyboard,detector:central_object(class_mismatch:cat),0,I found the object in front of you (the detector labels it 'cat'). Should I remember this as your keyboard?
+yolox-s,0.25,363461,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.25,248314,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.25,491366,Remember my keyboard,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your keyboard?
+yolox-s,0.25,135872,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.25,186282,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.25,364297,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,353096,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.25,178469,Remember my keyboard,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your keyboard?
+yolox-s,0.25,571313,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.25,549674,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.25,3661,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,472678,Remember my keyboard,detector:class_match,0,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.25,246308,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.25,190236,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.25,366884,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,360951,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.25,529148,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,435208,Remember my keyboard,detector:class_match,0,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.25,555009,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,160556,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.25,198641,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,197004,Remember my keyboard,detector:central_object(class_mismatch:sandwich),0,I found the object in front of you (the detector labels it 'sandwich'). Should I remember this as your keyboard?
+yolox-s,0.25,371677,Remember my keyboard,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your keyboard?
+yolox-s,0.25,333772,Remember my keyboard,detector:central_object(class_mismatch:cat),0,I found the object in front of you (the detector labels it 'cat'). Should I remember this as your keyboard?
+yolox-s,0.25,119365,Remember my keyboard,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your keyboard?
+yolox-s,0.25,409630,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,385719,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,554291,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,524456,Remember my mouse,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your mouse?
+yolox-s,0.25,86582,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,486040,Remember my mouse,detector:class_match,1,I see a mouse. Should I remember this as your mouse?
+yolox-s,0.25,27620,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,195918,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,570782,Remember my mouse,detector:class_match,1,I see a mouse. Should I remember this as your mouse?
+yolox-s,0.25,546717,Remember my mouse,detector:class_match,1,I see a mouse. Should I remember this as your mouse?
+yolox-s,0.25,465718,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,453341,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,232088,Remember my mouse,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your mouse?
+yolox-s,0.25,516916,Remember my mouse,detector:class_match,0,I see a mouse. Should I remember this as your mouse?
+yolox-s,0.25,154705,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,215778,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,149222,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,131138,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,68765,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,9483,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,15497,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,435003,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,387098,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,432085,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,348481,Remember my mouse,detector:class_match,1,I see a mouse. Should I remember this as your mouse?
+yolox-s,0.25,335658,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,507575,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,426241,Remember my mouse,detector:class_match,1,I see a mouse. Should I remember this as your mouse?
+yolox-s,0.25,148620,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,225757,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,442323,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,110449,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,532058,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,515077,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,293625,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,371749,Remember my remote,detector:class_match,1,I see a remote. Should I remember this as your remote?
+yolox-s,0.25,302536,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,157046,Remember my remote,detector:class_match,0,I see a remote. Should I remember this as your remote?
+yolox-s,0.25,77396,Remember my remote,detector:central_object(class_mismatch:cat),0,I found the object in front of you (the detector labels it 'cat'). Should I remember this as your remote?
+yolox-s,0.25,489611,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,512657,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,3934,Remember my remote,detector:class_match,1,I see a remote. Should I remember this as your remote?
+yolox-s,0.25,50828,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolox-s,0.25,320642,Remember my remote,detector:class_match,1,I see a remote. Should I remember this as your remote?
+yolox-s,0.25,144984,Remember my remote,detector:class_match,1,I see a remote. Should I remember this as your remote?
+yolox-s,0.25,107339,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,571598,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolox-s,0.25,383838,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolox-s,0.25,344621,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolox-s,0.25,23899,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,411817,Remember my remote,detector:class_match,1,I see a remote. Should I remember this as your remote?
+yolox-s,0.25,556193,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolox-s,0.25,56344,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolox-s,0.25,338901,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,75612,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolox-s,0.25,543581,Remember my remote,detector:central_object(class_mismatch:dog),0,I found the object in front of you (the detector labels it 'dog'). Should I remember this as your remote?
+yolox-s,0.25,396729,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,498032,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,455937,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,201646,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolox-s,0.25,423123,Remember my backpack,detector:class_match,1,I see a backpack. Should I remember this as your backpack?
+yolox-s,0.25,465836,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,413247,Remember my backpack,detector:central_object(class_mismatch:bottle),0,I found the object in front of you (the detector labels it 'bottle'). Should I remember this as your backpack?
+yolox-s,0.25,534041,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolox-s,0.25,424162,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,146667,Remember my backpack,detector:class_match,0,I see a backpack. Should I remember this as your backpack?
+yolox-s,0.25,441247,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,425221,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolox-s,0.25,226417,Remember my backpack,detector:central_object(class_mismatch:car),0,I found the object in front of you (the detector labels it 'car'). Should I remember this as your backpack?
+yolox-s,0.25,203294,Remember my backpack,detector:central_object(class_mismatch:bus),0,I found the object in front of you (the detector labels it 'bus'). Should I remember this as your backpack?
+yolox-s,0.25,250619,Remember my backpack,detector:central_object(class_mismatch:umbrella),0,I found the object in front of you (the detector labels it 'umbrella'). Should I remember this as your backpack?
+yolox-s,0.25,490515,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolox-s,0.25,449432,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,192699,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolox-s,0.25,548780,Remember my backpack,detector:central_object(class_mismatch:bench),0,I found the object in front of you (the detector labels it 'bench'). Should I remember this as your backpack?
+yolox-s,0.25,420916,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,52996,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolox-s,0.25,280710,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,190753,Remember my backpack,detector:class_match,0,I see a backpack. Should I remember this as your backpack?
+yolox-s,0.25,236308,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,309964,Remember my backpack,detector:class_match,1,I see a backpack. Should I remember this as your backpack?
+yolox-s,0.25,306139,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,54592,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,114884,Remember my backpack,detector:central_object(class_mismatch:bus),0,I found the object in front of you (the detector labels it 'bus'). Should I remember this as your backpack?
+yolox-s,0.25,132796,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolox-s,0.25,187144,Remember my backpack,detector:central_object(class_mismatch:bus),0,I found the object in front of you (the detector labels it 'bus'). Should I remember this as your backpack?
+yolox-s,0.25,365745,Remember my backpack,detector:central_object(class_mismatch:truck),0,I found the object in front of you (the detector labels it 'truck'). Should I remember this as your backpack?
+yolox-s,0.25,137727,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,179898,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,23034,Remember my backpack,detector:central_object(class_mismatch:horse),0,I found the object in front of you (the detector labels it 'horse'). Should I remember this as your backpack?
+yolox-s,0.25,329456,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.25,326970,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,281754,Remember my handbag,detector:class_match,1,I see a handbag. Should I remember this as your handbag?
+yolox-s,0.25,413689,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,365208,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.25,580410,Remember my handbag,detector:class_match,1,I see a handbag. Should I remember this as your handbag?
+yolox-s,0.25,42628,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,158956,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.25,333745,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.25,308394,Remember my handbag,poor_quality,0,Please hold still and try again with better lighting.
+yolox-s,0.25,456303,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,548339,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.25,16451,Remember my handbag,detector:class_match,1,I see a handbag. Should I remember this as your handbag?
+yolox-s,0.25,448076,Remember my handbag,detector:class_match,0,I see a handbag. Should I remember this as your handbag?
+yolox-s,0.25,303863,Remember my handbag,detector:central_object(class_mismatch:train),0,I found the object in front of you (the detector labels it 'train'). Should I remember this as your handbag?
+yolox-s,0.25,377368,Remember my handbag,detector:central_object(class_mismatch:cake),0,I found the object in front of you (the detector labels it 'cake'). Should I remember this as your handbag?
+yolox-s,0.25,1268,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,295713,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,252219,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.25,554579,Remember my handbag,detector:class_match,1,I see a handbag. Should I remember this as your handbag?
+yolox-s,0.25,559956,Remember my handbag,detector:central_object(class_mismatch:bottle),0,I found the object in front of you (the detector labels it 'bottle'). Should I remember this as your handbag?
+yolox-s,0.25,413404,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,417249,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,492362,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.25,172595,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,380913,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,518770,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,230993,Remember my handbag,detector:class_match,1,I see a handbag. Should I remember this as your handbag?
+yolox-s,0.25,338625,Remember my handbag,detector:central_object(class_mismatch:bus),0,I found the object in front of you (the detector labels it 'bus'). Should I remember this as your handbag?
+yolox-s,0.25,517069,Remember my handbag,detector:central_object(class_mismatch:car),0,I found the object in front of you (the detector labels it 'car'). Should I remember this as your handbag?
+yolox-s,0.25,26941,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.25,361551,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,341469,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.25,370478,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,172617,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.25,440507,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,127660,Remember my suitcase,detector:class_match,0,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.25,579158,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.25,361586,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,308328,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,304545,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.25,337055,Remember my suitcase,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your suitcase?
+yolox-s,0.25,12280,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,47819,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.25,329080,Remember my suitcase,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your suitcase?
+yolox-s,0.25,233370,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,80340,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.25,265108,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,112110,Remember my suitcase,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your suitcase?
+yolox-s,0.25,469246,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,475387,Remember my suitcase,detector:central_object(class_mismatch:train),0,I found the object in front of you (the detector labels it 'train'). Should I remember this as your suitcase?
+yolox-s,0.25,186449,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,170191,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.25,114049,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,400815,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,560911,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.25,485424,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,453860,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,153529,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.25,210388,Remember my suitcase,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your suitcase?
+yolox-s,0.3,97994,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,135561,Remember my bottle,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your bottle?
+yolox-s,0.3,241319,Remember my bottle,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your bottle?
+yolox-s,0.3,113720,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,100238,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,519569,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolox-s,0.3,147415,Remember my bottle,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your bottle?
+yolox-s,0.3,248111,Remember my bottle,detector:class_match,0,I see a bottle. Should I remember this as your bottle?
+yolox-s,0.3,262631,Remember my bottle,detector:central_object(class_mismatch:vase),0,I found the object in front of you (the detector labels it 'vase'). Should I remember this as your bottle?
+yolox-s,0.3,563267,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,191580,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolox-s,0.3,305609,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,187249,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,474167,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolox-s,0.3,463527,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolox-s,0.3,229358,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,45229,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,89670,Remember my bottle,detector:central_object(class_mismatch:sandwich),0,I found the object in front of you (the detector labels it 'sandwich'). Should I remember this as your bottle?
+yolox-s,0.3,388258,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolox-s,0.3,253835,Remember my bottle,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your bottle?
+yolox-s,0.3,35279,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,5193,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolox-s,0.3,300039,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,132329,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,239717,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,151938,Remember my bottle,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your bottle?
+yolox-s,0.3,414034,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolox-s,0.3,515828,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,393569,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,523807,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,3845,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,110999,Remember my cup,poor_quality,0,Please hold still and try again with better lighting.
+yolox-s,0.3,66771,Remember my cup,detector:class_match,1,I see a cup. Should I remember this as your cup?
+yolox-s,0.3,156643,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,488673,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,25986,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,329219,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,537270,Remember my cup,detector:class_match,1,I see a cup. Should I remember this as your cup?
+yolox-s,0.3,496571,Remember my cup,detector:class_match,1,I see a cup. Should I remember this as your cup?
+yolox-s,0.3,156076,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,372466,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,128476,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,32901,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,276285,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,324927,Remember my cup,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cup?
+yolox-s,0.3,31620,Remember my cup,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cup?
+yolox-s,0.3,322429,Remember my cup,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cup?
+yolox-s,0.3,194875,Remember my cup,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cup?
+yolox-s,0.3,231822,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,93437,Remember my cup,detector:central_object(class_mismatch:potted plant),0,I found the object in front of you (the detector labels it 'potted plant'). Should I remember this as your cup?
+yolox-s,0.3,318114,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,507081,Remember my cup,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cup?
+yolox-s,0.3,356248,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,578922,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,157767,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,226171,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,170670,Remember my cup,detector:class_match,1,I see a cup. Should I remember this as your cup?
+yolox-s,0.3,175364,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,356531,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,15335,Remember my cup,poor_quality,0,Please hold still and try again with better lighting.
+yolox-s,0.3,166478,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolox-s,0.3,292488,Remember my cell phone,poor_quality,0,Please hold still and try again with better lighting.
+yolox-s,0.3,345356,Remember my cell phone,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,562843,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.3,216277,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.3,226147,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolox-s,0.3,146489,Remember my cell phone,detector:central_object(class_mismatch:bottle),0,I found the object in front of you (the detector labels it 'bottle'). Should I remember this as your cell phone?
+yolox-s,0.3,112997,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.3,334309,Remember my cell phone,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,36660,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.3,389109,Remember my cell phone,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,194716,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.3,176799,Remember my cell phone,detector:central_object(class_mismatch:skateboard),0,I found the object in front of you (the detector labels it 'skateboard'). Should I remember this as your cell phone?
+yolox-s,0.3,384808,Remember my cell phone,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,302452,Remember my cell phone,detector:central_object(class_mismatch:giraffe),0,I found the object in front of you (the detector labels it 'giraffe'). Should I remember this as your cell phone?
+yolox-s,0.3,273420,Remember my cell phone,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,202001,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.3,194724,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.3,22623,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.3,174371,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolox-s,0.3,341828,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.3,288391,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.3,231831,Remember my cell phone,detector:central_object(class_mismatch:cat),0,I found the object in front of you (the detector labels it 'cat'). Should I remember this as your cell phone?
+yolox-s,0.3,59598,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.3,498747,Remember my cell phone,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,527427,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolox-s,0.3,414510,Remember my cell phone,detector:central_object(class_mismatch:car),0,I found the object in front of you (the detector labels it 'car'). Should I remember this as your cell phone?
+yolox-s,0.3,506933,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.3,445792,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolox-s,0.3,499266,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolox-s,0.3,16439,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.3,111609,Remember my laptop,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your laptop?
+yolox-s,0.3,275749,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.3,176446,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.3,564336,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.3,287347,Remember my laptop,detector:central_object(class_mismatch:pizza),0,I found the object in front of you (the detector labels it 'pizza'). Should I remember this as your laptop?
+yolox-s,0.3,22371,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.3,99428,Remember my laptop,detector:central_object(class_mismatch:cell phone),0,I found the object in front of you (the detector labels it 'cell phone'). Should I remember this as your laptop?
+yolox-s,0.3,433192,Remember my laptop,poor_quality,0,Please hold still and try again with better lighting.
+yolox-s,0.3,358525,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.3,326082,Remember my laptop,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your laptop?
+yolox-s,0.3,547144,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.3,494634,Remember my laptop,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,574315,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.3,383842,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.3,181499,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.3,271728,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.3,26465,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.3,537991,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.3,1503,Remember my laptop,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,182202,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.3,367569,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.3,433103,Remember my laptop,detector:central_object(class_mismatch:book),0,I found the object in front of you (the detector labels it 'book'). Should I remember this as your laptop?
+yolox-s,0.3,60449,Remember my laptop,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,343076,Remember my laptop,detector:central_object(class_mismatch:cat),0,I found the object in front of you (the detector labels it 'cat'). Should I remember this as your laptop?
+yolox-s,0.3,541664,Remember my laptop,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your laptop?
+yolox-s,0.3,492110,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.3,427034,Remember my laptop,detector:class_match,0,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.3,51008,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.3,367095,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.3,287649,Remember my keyboard,detector:central_object(class_mismatch:cat),0,I found the object in front of you (the detector labels it 'cat'). Should I remember this as your keyboard?
+yolox-s,0.3,430056,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,301421,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.3,363840,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.3,311789,Remember my keyboard,detector:central_object(class_mismatch:cat),0,I found the object in front of you (the detector labels it 'cat'). Should I remember this as your keyboard?
+yolox-s,0.3,363461,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.3,248314,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.3,491366,Remember my keyboard,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your keyboard?
+yolox-s,0.3,135872,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.3,186282,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.3,364297,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,353096,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.3,178469,Remember my keyboard,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your keyboard?
+yolox-s,0.3,571313,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.3,549674,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.3,3661,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,472678,Remember my keyboard,detector:class_match,0,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.3,246308,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.3,190236,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.3,366884,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,360951,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.3,529148,Remember my keyboard,detector:class_match,0,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.3,435208,Remember my keyboard,detector:class_match,0,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.3,555009,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,160556,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.3,198641,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,197004,Remember my keyboard,detector:central_object(class_mismatch:sandwich),0,I found the object in front of you (the detector labels it 'sandwich'). Should I remember this as your keyboard?
+yolox-s,0.3,371677,Remember my keyboard,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your keyboard?
+yolox-s,0.3,333772,Remember my keyboard,detector:central_object(class_mismatch:cat),0,I found the object in front of you (the detector labels it 'cat'). Should I remember this as your keyboard?
+yolox-s,0.3,119365,Remember my keyboard,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your keyboard?
+yolox-s,0.3,409630,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,385719,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,554291,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,524456,Remember my mouse,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your mouse?
+yolox-s,0.3,86582,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,486040,Remember my mouse,detector:class_match,1,I see a mouse. Should I remember this as your mouse?
+yolox-s,0.3,27620,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,195918,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,570782,Remember my mouse,detector:class_match,1,I see a mouse. Should I remember this as your mouse?
+yolox-s,0.3,546717,Remember my mouse,detector:class_match,1,I see a mouse. Should I remember this as your mouse?
+yolox-s,0.3,465718,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,453341,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,232088,Remember my mouse,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your mouse?
+yolox-s,0.3,516916,Remember my mouse,detector:class_match,0,I see a mouse. Should I remember this as your mouse?
+yolox-s,0.3,154705,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,215778,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,149222,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,131138,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,68765,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,9483,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,15497,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,435003,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,387098,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,432085,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,348481,Remember my mouse,detector:class_match,1,I see a mouse. Should I remember this as your mouse?
+yolox-s,0.3,335658,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,507575,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,426241,Remember my mouse,detector:class_match,1,I see a mouse. Should I remember this as your mouse?
+yolox-s,0.3,148620,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,225757,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,442323,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,110449,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,532058,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,515077,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,293625,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,371749,Remember my remote,detector:class_match,1,I see a remote. Should I remember this as your remote?
+yolox-s,0.3,302536,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,157046,Remember my remote,detector:class_match,0,I see a remote. Should I remember this as your remote?
+yolox-s,0.3,77396,Remember my remote,detector:central_object(class_mismatch:cat),0,I found the object in front of you (the detector labels it 'cat'). Should I remember this as your remote?
+yolox-s,0.3,489611,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,512657,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,3934,Remember my remote,detector:class_match,1,I see a remote. Should I remember this as your remote?
+yolox-s,0.3,50828,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolox-s,0.3,320642,Remember my remote,detector:class_match,1,I see a remote. Should I remember this as your remote?
+yolox-s,0.3,144984,Remember my remote,detector:class_match,1,I see a remote. Should I remember this as your remote?
+yolox-s,0.3,107339,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,571598,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolox-s,0.3,383838,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolox-s,0.3,344621,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolox-s,0.3,23899,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,411817,Remember my remote,detector:class_match,1,I see a remote. Should I remember this as your remote?
+yolox-s,0.3,556193,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolox-s,0.3,56344,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolox-s,0.3,338901,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,75612,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolox-s,0.3,543581,Remember my remote,detector:central_object(class_mismatch:dog),0,I found the object in front of you (the detector labels it 'dog'). Should I remember this as your remote?
+yolox-s,0.3,396729,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,498032,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,455937,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,201646,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolox-s,0.3,423123,Remember my backpack,detector:class_match,1,I see a backpack. Should I remember this as your backpack?
+yolox-s,0.3,465836,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolox-s,0.3,413247,Remember my backpack,detector:central_object(class_mismatch:bottle),0,I found the object in front of you (the detector labels it 'bottle'). Should I remember this as your backpack?
+yolox-s,0.3,534041,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolox-s,0.3,424162,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,146667,Remember my backpack,detector:class_match,0,I see a backpack. Should I remember this as your backpack?
+yolox-s,0.3,441247,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,425221,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolox-s,0.3,226417,Remember my backpack,detector:central_object(class_mismatch:car),0,I found the object in front of you (the detector labels it 'car'). Should I remember this as your backpack?
+yolox-s,0.3,203294,Remember my backpack,detector:central_object(class_mismatch:bus),0,I found the object in front of you (the detector labels it 'bus'). Should I remember this as your backpack?
+yolox-s,0.3,250619,Remember my backpack,detector:central_object(class_mismatch:umbrella),0,I found the object in front of you (the detector labels it 'umbrella'). Should I remember this as your backpack?
+yolox-s,0.3,490515,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolox-s,0.3,449432,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,192699,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolox-s,0.3,548780,Remember my backpack,detector:central_object(class_mismatch:bench),0,I found the object in front of you (the detector labels it 'bench'). Should I remember this as your backpack?
+yolox-s,0.3,420916,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,52996,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolox-s,0.3,280710,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,190753,Remember my backpack,detector:class_match,0,I see a backpack. Should I remember this as your backpack?
+yolox-s,0.3,236308,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,309964,Remember my backpack,detector:class_match,1,I see a backpack. Should I remember this as your backpack?
+yolox-s,0.3,306139,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,54592,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,114884,Remember my backpack,detector:central_object(class_mismatch:bus),0,I found the object in front of you (the detector labels it 'bus'). Should I remember this as your backpack?
+yolox-s,0.3,132796,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolox-s,0.3,187144,Remember my backpack,detector:central_object(class_mismatch:bus),0,I found the object in front of you (the detector labels it 'bus'). Should I remember this as your backpack?
+yolox-s,0.3,365745,Remember my backpack,detector:central_object(class_mismatch:truck),0,I found the object in front of you (the detector labels it 'truck'). Should I remember this as your backpack?
+yolox-s,0.3,137727,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,179898,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,23034,Remember my backpack,detector:central_object(class_mismatch:horse),0,I found the object in front of you (the detector labels it 'horse'). Should I remember this as your backpack?
+yolox-s,0.3,329456,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.3,326970,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.3,281754,Remember my handbag,detector:class_match,1,I see a handbag. Should I remember this as your handbag?
+yolox-s,0.3,413689,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,365208,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.3,580410,Remember my handbag,detector:class_match,1,I see a handbag. Should I remember this as your handbag?
+yolox-s,0.3,42628,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,158956,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.3,333745,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.3,308394,Remember my handbag,poor_quality,0,Please hold still and try again with better lighting.
+yolox-s,0.3,456303,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,548339,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.3,16451,Remember my handbag,detector:class_match,1,I see a handbag. Should I remember this as your handbag?
+yolox-s,0.3,448076,Remember my handbag,detector:class_match,0,I see a handbag. Should I remember this as your handbag?
+yolox-s,0.3,303863,Remember my handbag,detector:central_object(class_mismatch:train),0,I found the object in front of you (the detector labels it 'train'). Should I remember this as your handbag?
+yolox-s,0.3,377368,Remember my handbag,detector:central_object(class_mismatch:cake),0,I found the object in front of you (the detector labels it 'cake'). Should I remember this as your handbag?
+yolox-s,0.3,1268,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,295713,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,252219,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.3,554579,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.3,559956,Remember my handbag,detector:central_object(class_mismatch:bottle),0,I found the object in front of you (the detector labels it 'bottle'). Should I remember this as your handbag?
+yolox-s,0.3,413404,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,417249,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,492362,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.3,172595,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,380913,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,518770,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,230993,Remember my handbag,detector:class_match,1,I see a handbag. Should I remember this as your handbag?
+yolox-s,0.3,338625,Remember my handbag,detector:central_object(class_mismatch:bus),0,I found the object in front of you (the detector labels it 'bus'). Should I remember this as your handbag?
+yolox-s,0.3,517069,Remember my handbag,detector:central_object(class_mismatch:car),0,I found the object in front of you (the detector labels it 'car'). Should I remember this as your handbag?
+yolox-s,0.3,26941,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.3,361551,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,341469,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.3,370478,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,172617,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.3,440507,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,127660,Remember my suitcase,detector:class_match,0,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.3,579158,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.3,361586,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,308328,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,304545,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.3,337055,Remember my suitcase,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your suitcase?
+yolox-s,0.3,12280,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,47819,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.3,329080,Remember my suitcase,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your suitcase?
+yolox-s,0.3,233370,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,80340,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.3,265108,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,112110,Remember my suitcase,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your suitcase?
+yolox-s,0.3,469246,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,475387,Remember my suitcase,detector:central_object(class_mismatch:train),0,I found the object in front of you (the detector labels it 'train'). Should I remember this as your suitcase?
+yolox-s,0.3,186449,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,170191,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.3,114049,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,400815,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,560911,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.3,485424,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,453860,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,153529,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.3,210388,Remember my suitcase,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your suitcase?
+yolox-s,0.35,97994,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,135561,Remember my bottle,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your bottle?
+yolox-s,0.35,241319,Remember my bottle,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your bottle?
+yolox-s,0.35,113720,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,100238,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,519569,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolox-s,0.35,147415,Remember my bottle,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your bottle?
+yolox-s,0.35,248111,Remember my bottle,detector:class_match,0,I see a bottle. Should I remember this as your bottle?
+yolox-s,0.35,262631,Remember my bottle,detector:central_object(class_mismatch:vase),0,I found the object in front of you (the detector labels it 'vase'). Should I remember this as your bottle?
+yolox-s,0.35,563267,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,191580,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolox-s,0.35,305609,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,187249,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,474167,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolox-s,0.35,463527,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolox-s,0.35,229358,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,45229,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,89670,Remember my bottle,detector:central_object(class_mismatch:sandwich),0,I found the object in front of you (the detector labels it 'sandwich'). Should I remember this as your bottle?
+yolox-s,0.35,388258,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolox-s,0.35,253835,Remember my bottle,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your bottle?
+yolox-s,0.35,35279,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,5193,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolox-s,0.35,300039,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,132329,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,239717,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,151938,Remember my bottle,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your bottle?
+yolox-s,0.35,414034,Remember my bottle,detector:class_match,1,I see a bottle. Should I remember this as your bottle?
+yolox-s,0.35,515828,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,393569,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,523807,Remember my bottle,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,3845,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,110999,Remember my cup,poor_quality,0,Please hold still and try again with better lighting.
+yolox-s,0.35,66771,Remember my cup,detector:class_match,1,I see a cup. Should I remember this as your cup?
+yolox-s,0.35,156643,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,488673,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,25986,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,329219,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,537270,Remember my cup,detector:class_match,1,I see a cup. Should I remember this as your cup?
+yolox-s,0.35,496571,Remember my cup,detector:class_match,1,I see a cup. Should I remember this as your cup?
+yolox-s,0.35,156076,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,372466,Remember my cup,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cup?
+yolox-s,0.35,128476,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,32901,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,276285,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,324927,Remember my cup,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cup?
+yolox-s,0.35,31620,Remember my cup,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cup?
+yolox-s,0.35,322429,Remember my cup,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cup?
+yolox-s,0.35,194875,Remember my cup,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cup?
+yolox-s,0.35,231822,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,93437,Remember my cup,detector:central_object(class_mismatch:potted plant),0,I found the object in front of you (the detector labels it 'potted plant'). Should I remember this as your cup?
+yolox-s,0.35,318114,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,507081,Remember my cup,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cup?
+yolox-s,0.35,356248,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,578922,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,157767,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,226171,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,170670,Remember my cup,detector:class_match,1,I see a cup. Should I remember this as your cup?
+yolox-s,0.35,175364,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,356531,Remember my cup,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,15335,Remember my cup,poor_quality,0,Please hold still and try again with better lighting.
+yolox-s,0.35,166478,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolox-s,0.35,292488,Remember my cell phone,poor_quality,0,Please hold still and try again with better lighting.
+yolox-s,0.35,345356,Remember my cell phone,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,562843,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.35,216277,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.35,226147,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolox-s,0.35,146489,Remember my cell phone,detector:central_object(class_mismatch:bottle),0,I found the object in front of you (the detector labels it 'bottle'). Should I remember this as your cell phone?
+yolox-s,0.35,112997,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.35,334309,Remember my cell phone,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,36660,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.35,389109,Remember my cell phone,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,194716,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.35,176799,Remember my cell phone,detector:central_object(class_mismatch:skateboard),0,I found the object in front of you (the detector labels it 'skateboard'). Should I remember this as your cell phone?
+yolox-s,0.35,384808,Remember my cell phone,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,302452,Remember my cell phone,detector:central_object(class_mismatch:giraffe),0,I found the object in front of you (the detector labels it 'giraffe'). Should I remember this as your cell phone?
+yolox-s,0.35,273420,Remember my cell phone,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,202001,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.35,194724,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.35,22623,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.35,174371,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolox-s,0.35,341828,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.35,288391,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.35,231831,Remember my cell phone,detector:central_object(class_mismatch:cat),0,I found the object in front of you (the detector labels it 'cat'). Should I remember this as your cell phone?
+yolox-s,0.35,59598,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.35,498747,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolox-s,0.35,527427,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolox-s,0.35,414510,Remember my cell phone,detector:central_object(class_mismatch:car),0,I found the object in front of you (the detector labels it 'car'). Should I remember this as your cell phone?
+yolox-s,0.35,506933,Remember my cell phone,detector:class_match,1,I see a cell phone. Should I remember this as your cell phone?
+yolox-s,0.35,445792,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolox-s,0.35,499266,Remember my cell phone,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your cell phone?
+yolox-s,0.35,16439,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.35,111609,Remember my laptop,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your laptop?
+yolox-s,0.35,275749,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.35,176446,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.35,564336,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.35,287347,Remember my laptop,detector:central_object(class_mismatch:pizza),0,I found the object in front of you (the detector labels it 'pizza'). Should I remember this as your laptop?
+yolox-s,0.35,22371,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.35,99428,Remember my laptop,detector:central_object(class_mismatch:cell phone),0,I found the object in front of you (the detector labels it 'cell phone'). Should I remember this as your laptop?
+yolox-s,0.35,433192,Remember my laptop,poor_quality,0,Please hold still and try again with better lighting.
+yolox-s,0.35,358525,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.35,326082,Remember my laptop,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your laptop?
+yolox-s,0.35,547144,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.35,494634,Remember my laptop,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,574315,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.35,383842,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.35,181499,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.35,271728,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.35,26465,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.35,537991,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.35,1503,Remember my laptop,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,182202,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.35,367569,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.35,433103,Remember my laptop,detector:central_object(class_mismatch:book),0,I found the object in front of you (the detector labels it 'book'). Should I remember this as your laptop?
+yolox-s,0.35,60449,Remember my laptop,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,343076,Remember my laptop,detector:central_object(class_mismatch:cat),0,I found the object in front of you (the detector labels it 'cat'). Should I remember this as your laptop?
+yolox-s,0.35,541664,Remember my laptop,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your laptop?
+yolox-s,0.35,492110,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.35,427034,Remember my laptop,detector:class_match,0,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.35,51008,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.35,367095,Remember my laptop,detector:class_match,1,I see a laptop. Should I remember this as your laptop?
+yolox-s,0.35,287649,Remember my keyboard,detector:central_object(class_mismatch:cat),0,I found the object in front of you (the detector labels it 'cat'). Should I remember this as your keyboard?
+yolox-s,0.35,430056,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,301421,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.35,363840,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.35,311789,Remember my keyboard,detector:central_object(class_mismatch:cat),0,I found the object in front of you (the detector labels it 'cat'). Should I remember this as your keyboard?
+yolox-s,0.35,363461,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.35,248314,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.35,491366,Remember my keyboard,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your keyboard?
+yolox-s,0.35,135872,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.35,186282,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.35,364297,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,353096,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.35,178469,Remember my keyboard,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your keyboard?
+yolox-s,0.35,571313,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.35,549674,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.35,3661,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,472678,Remember my keyboard,detector:class_match,0,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.35,246308,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.35,190236,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.35,366884,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,360951,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.35,529148,Remember my keyboard,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your keyboard?
+yolox-s,0.35,435208,Remember my keyboard,detector:class_match,0,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.35,555009,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,160556,Remember my keyboard,detector:class_match,1,I see a keyboard. Should I remember this as your keyboard?
+yolox-s,0.35,198641,Remember my keyboard,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,197004,Remember my keyboard,detector:central_object(class_mismatch:sandwich),0,I found the object in front of you (the detector labels it 'sandwich'). Should I remember this as your keyboard?
+yolox-s,0.35,371677,Remember my keyboard,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your keyboard?
+yolox-s,0.35,333772,Remember my keyboard,detector:central_object(class_mismatch:cat),0,I found the object in front of you (the detector labels it 'cat'). Should I remember this as your keyboard?
+yolox-s,0.35,119365,Remember my keyboard,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your keyboard?
+yolox-s,0.35,409630,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,385719,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,554291,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,524456,Remember my mouse,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your mouse?
+yolox-s,0.35,86582,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,486040,Remember my mouse,detector:class_match,1,I see a mouse. Should I remember this as your mouse?
+yolox-s,0.35,27620,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,195918,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,570782,Remember my mouse,detector:class_match,1,I see a mouse. Should I remember this as your mouse?
+yolox-s,0.35,546717,Remember my mouse,detector:class_match,1,I see a mouse. Should I remember this as your mouse?
+yolox-s,0.35,465718,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,453341,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,232088,Remember my mouse,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your mouse?
+yolox-s,0.35,516916,Remember my mouse,detector:class_match,0,I see a mouse. Should I remember this as your mouse?
+yolox-s,0.35,154705,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,215778,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,149222,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,131138,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,68765,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,9483,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,15497,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,435003,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,387098,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,432085,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,348481,Remember my mouse,detector:class_match,1,I see a mouse. Should I remember this as your mouse?
+yolox-s,0.35,335658,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,507575,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,426241,Remember my mouse,detector:class_match,1,I see a mouse. Should I remember this as your mouse?
+yolox-s,0.35,148620,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,225757,Remember my mouse,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,442323,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,110449,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,532058,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,515077,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,293625,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,371749,Remember my remote,detector:class_match,1,I see a remote. Should I remember this as your remote?
+yolox-s,0.35,302536,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,157046,Remember my remote,detector:class_match,0,I see a remote. Should I remember this as your remote?
+yolox-s,0.35,77396,Remember my remote,detector:central_object(class_mismatch:cat),0,I found the object in front of you (the detector labels it 'cat'). Should I remember this as your remote?
+yolox-s,0.35,489611,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,512657,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,3934,Remember my remote,detector:class_match,1,I see a remote. Should I remember this as your remote?
+yolox-s,0.35,50828,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolox-s,0.35,320642,Remember my remote,detector:class_match,1,I see a remote. Should I remember this as your remote?
+yolox-s,0.35,144984,Remember my remote,detector:class_match,1,I see a remote. Should I remember this as your remote?
+yolox-s,0.35,107339,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,571598,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolox-s,0.35,383838,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolox-s,0.35,344621,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolox-s,0.35,23899,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,411817,Remember my remote,detector:class_match,1,I see a remote. Should I remember this as your remote?
+yolox-s,0.35,556193,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolox-s,0.35,56344,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolox-s,0.35,338901,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,75612,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolox-s,0.35,543581,Remember my remote,detector:central_object(class_mismatch:dog),0,I found the object in front of you (the detector labels it 'dog'). Should I remember this as your remote?
+yolox-s,0.35,396729,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,498032,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolox-s,0.35,455937,Remember my remote,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,201646,Remember my remote,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your remote?
+yolox-s,0.35,423123,Remember my backpack,detector:class_match,1,I see a backpack. Should I remember this as your backpack?
+yolox-s,0.35,465836,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolox-s,0.35,413247,Remember my backpack,detector:central_object(class_mismatch:bottle),0,I found the object in front of you (the detector labels it 'bottle'). Should I remember this as your backpack?
+yolox-s,0.35,534041,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolox-s,0.35,424162,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,146667,Remember my backpack,detector:class_match,0,I see a backpack. Should I remember this as your backpack?
+yolox-s,0.35,441247,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,425221,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolox-s,0.35,226417,Remember my backpack,detector:central_object(class_mismatch:car),0,I found the object in front of you (the detector labels it 'car'). Should I remember this as your backpack?
+yolox-s,0.35,203294,Remember my backpack,detector:central_object(class_mismatch:bus),0,I found the object in front of you (the detector labels it 'bus'). Should I remember this as your backpack?
+yolox-s,0.35,250619,Remember my backpack,detector:central_object(class_mismatch:umbrella),0,I found the object in front of you (the detector labels it 'umbrella'). Should I remember this as your backpack?
+yolox-s,0.35,490515,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolox-s,0.35,449432,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,192699,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolox-s,0.35,548780,Remember my backpack,detector:central_object(class_mismatch:bench),0,I found the object in front of you (the detector labels it 'bench'). Should I remember this as your backpack?
+yolox-s,0.35,420916,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,52996,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolox-s,0.35,280710,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,190753,Remember my backpack,detector:class_match,0,I see a backpack. Should I remember this as your backpack?
+yolox-s,0.35,236308,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,309964,Remember my backpack,detector:class_match,1,I see a backpack. Should I remember this as your backpack?
+yolox-s,0.35,306139,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,54592,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,114884,Remember my backpack,detector:central_object(class_mismatch:bus),0,I found the object in front of you (the detector labels it 'bus'). Should I remember this as your backpack?
+yolox-s,0.35,132796,Remember my backpack,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your backpack?
+yolox-s,0.35,187144,Remember my backpack,detector:central_object(class_mismatch:bus),0,I found the object in front of you (the detector labels it 'bus'). Should I remember this as your backpack?
+yolox-s,0.35,365745,Remember my backpack,detector:central_object(class_mismatch:truck),0,I found the object in front of you (the detector labels it 'truck'). Should I remember this as your backpack?
+yolox-s,0.35,137727,Remember my backpack,detector:central_object(class_mismatch:train),0,I found the object in front of you (the detector labels it 'train'). Should I remember this as your backpack?
+yolox-s,0.35,179898,Remember my backpack,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,23034,Remember my backpack,detector:central_object(class_mismatch:horse),0,I found the object in front of you (the detector labels it 'horse'). Should I remember this as your backpack?
+yolox-s,0.35,329456,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.35,326970,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.35,281754,Remember my handbag,detector:class_match,1,I see a handbag. Should I remember this as your handbag?
+yolox-s,0.35,413689,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,365208,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.35,580410,Remember my handbag,detector:class_match,1,I see a handbag. Should I remember this as your handbag?
+yolox-s,0.35,42628,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.35,158956,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.35,333745,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.35,308394,Remember my handbag,poor_quality,0,Please hold still and try again with better lighting.
+yolox-s,0.35,456303,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,548339,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.35,16451,Remember my handbag,detector:class_match,1,I see a handbag. Should I remember this as your handbag?
+yolox-s,0.35,448076,Remember my handbag,detector:central_object(class_mismatch:potted plant),0,I found the object in front of you (the detector labels it 'potted plant'). Should I remember this as your handbag?
+yolox-s,0.35,303863,Remember my handbag,detector:central_object(class_mismatch:train),0,I found the object in front of you (the detector labels it 'train'). Should I remember this as your handbag?
+yolox-s,0.35,377368,Remember my handbag,detector:central_object(class_mismatch:cake),0,I found the object in front of you (the detector labels it 'cake'). Should I remember this as your handbag?
+yolox-s,0.35,1268,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,295713,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,252219,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.35,554579,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.35,559956,Remember my handbag,detector:central_object(class_mismatch:bottle),0,I found the object in front of you (the detector labels it 'bottle'). Should I remember this as your handbag?
+yolox-s,0.35,413404,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.35,417249,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,492362,Remember my handbag,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your handbag?
+yolox-s,0.35,172595,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,380913,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,518770,Remember my handbag,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,230993,Remember my handbag,detector:class_match,1,I see a handbag. Should I remember this as your handbag?
+yolox-s,0.35,338625,Remember my handbag,detector:central_object(class_mismatch:bus),0,I found the object in front of you (the detector labels it 'bus'). Should I remember this as your handbag?
+yolox-s,0.35,517069,Remember my handbag,detector:central_object(class_mismatch:car),0,I found the object in front of you (the detector labels it 'car'). Should I remember this as your handbag?
+yolox-s,0.35,26941,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.35,361551,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,341469,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.35,370478,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,172617,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.35,440507,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,127660,Remember my suitcase,detector:class_match,0,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.35,579158,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.35,361586,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,308328,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,304545,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.35,337055,Remember my suitcase,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your suitcase?
+yolox-s,0.35,12280,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,47819,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.35,329080,Remember my suitcase,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your suitcase?
+yolox-s,0.35,233370,Remember my suitcase,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your suitcase?
+yolox-s,0.35,80340,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.35,265108,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,112110,Remember my suitcase,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your suitcase?
+yolox-s,0.35,469246,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,475387,Remember my suitcase,detector:central_object(class_mismatch:train),0,I found the object in front of you (the detector labels it 'train'). Should I remember this as your suitcase?
+yolox-s,0.35,186449,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,170191,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.35,114049,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,400815,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,560911,Remember my suitcase,detector:class_match,1,I see a suitcase. Should I remember this as your suitcase?
+yolox-s,0.35,485424,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,453860,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,153529,Remember my suitcase,poor_crop,0,Please centre the object and hold it still.
+yolox-s,0.35,210388,Remember my suitcase,guided_center_crop,0,I see an object in the centre of your view. Should I remember this as your suitcase?

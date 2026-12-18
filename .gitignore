@@ -29,3 +29,7 @@ results/lfm_comparison/*/logs/
 
 models/qwen35/
 .venv/
+
+# Reproducible YOLOX checkpoints and local real-photo benchmark cache
+models/detectors/yolox_*.onnx
+data_cache/coco/val1.parquet
