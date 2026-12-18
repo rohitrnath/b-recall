@@ -21,6 +21,10 @@ from b_recall.vision.tracker import dedup_embeddings
 log = get_logger("b_recall.tools")
 
 TOOL_MODELS = {
+    "save_photo": [],
+    "ask_photo": [],
+    "list_photos": [],
+    "delete_photo": [],
     "remember_parking": ["ocr_det", "ocr_rec", "embedder"],   # embedder = optional scene embedding
     "recall_parking": [],
     "verify_parking": ["ocr_det", "ocr_rec"],
@@ -38,7 +42,7 @@ TOOL_MODELS = {
     "confirm_action": [],
     "cancel_action": [],
 }
-NEEDS_CAMERA = {k for k, v in TOOL_MODELS.items() if v}
+NEEDS_CAMERA = {k for k, v in TOOL_MODELS.items() if v} | {"save_photo"}
 PERCEPTION_MODES = ("baseline", "qwen", "hybrid", "lfm", "lfm-hybrid", "lfm-router")
 # VLM settings section per mode; full-VLM modes also select objects with the VLM (no YOLO / MobileNet / OCR)
 VLM_SECTION = {"qwen": "qwen", "hybrid": "qwen", "lfm": "lfm", "lfm-hybrid": "lfm", "lfm-router": "lfm"}

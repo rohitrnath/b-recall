@@ -20,11 +20,12 @@ def cmd_setup(a):
     from b_recall.setup_models import run_setup
 
     backend = getattr(a, "backend", "baseline")
-    if backend == "router":
+    if backend in ("router", "photo-qa"):
         from b_recall.setup_models import MANIFEST, fetch
-        entry = json.loads(MANIFEST.read_text())["qwen35_router"]
-        result = fetch(entry, load_settings().models_dir / "qwen35")
-        print(f"{result['name']} {result['status']}")
+        manifest = json.loads(MANIFEST.read_text())
+        for key in (["qwen35_router", "qwen35_vision"] if backend == "photo-qa" else ["qwen35_router"]):
+            result = fetch(manifest[key], load_settings().models_dir / "qwen35")
+            print(f"{result['name']} {result['status']}")
         return 0
     if backend in ("baseline", "all"):
         for r in run_setup(with_datasets=not a.models_only):
@@ -179,6 +180,7 @@ def cmd_ask(a):
 
     cam = ReplayCamera(a.frames or [])
     settings = load_settings({"perception": {"mode": a.backend}, "agent": {"intent_parser": a.orchestrator}})
+    settings.set("photos.use_vlm", a.photo_vlm)
     o = Orchestrator(settings, a.db, cam, threads=a.threads, tts=not a.no_tts, asr_mode=a.asr_mode,
                      out_dir=Path(a.out) if a.out else None)
     tr = o.handle_audio(a.wav) if a.wav else o.handle_text(a.text, speak=not a.no_tts)
@@ -197,7 +199,7 @@ def cmd_live(a):
     return run_live(camera_index=a.camera, push_to_talk=a.push_to_talk, threads=a.threads, db=a.db,
                     backend=a.backend, orchestrator=a.orchestrator, asr_mode=a.asr_mode,
                     voice=a.voice, wake=a.wake, no_tts=a.no_tts, headless=a.headless,
-                    vad_threshold=a.vad_threshold, warmup=a.warmup)
+                    vad_threshold=a.vad_threshold, warmup=a.warmup, photo_vlm=a.photo_vlm)
 
 
 def cmd_benchmark(a):
@@ -236,7 +238,7 @@ def main(argv=None) -> int:
         p.add_argument("--asr-mode", default="restricted", choices=["restricted", "unrestricted"])
         p.add_argument("--backend", default="baseline", choices=["baseline", "qwen", "hybrid", "lfm", "lfm-hybrid", "lfm-router"])
     p = sub.add_parser("setup"); p.add_argument("--models-only", action="store_true"); p.add_argument("--optional", action="store_true", help="also download TinyCLIP source + FunctionGemma GGUF"); p.add_argument("--no-samples", action="store_true")
-    p.add_argument("--backend", default="baseline", choices=["baseline", "qwen", "all", "router"],
+    p.add_argument("--backend", default="baseline", choices=["baseline", "qwen", "all", "router", "photo-qa"],
                    help="router fetches Qwen3.5-0.8B only. qwen/all fetch Qwen3-VL and build llama.cpp b13401")
     p.set_defaults(fn=cmd_setup)
     p = sub.add_parser("doctor"); p.add_argument("--backend", default="baseline", choices=["baseline", "qwen", "all"])
@@ -251,6 +253,7 @@ def main(argv=None) -> int:
     p.add_argument("--db", required=True); p.add_argument("--threads", type=int, default=4); p.add_argument("--no-tts", action="store_true")
     p.add_argument("--offline", action="store_true"); p.add_argument("--out")
     routing(p)
+    p.add_argument("--photo-vlm", action="store_true")
     p.set_defaults(fn=cmd_ask)
     p = sub.add_parser("live"); p.add_argument("--camera", type=int, default=0)
     routing(p)
@@ -264,6 +267,7 @@ def main(argv=None) -> int:
     p.add_argument("--headless", action="store_true")
     p.add_argument("--no-tts", action="store_true")
     p.add_argument("--threads", type=int, default=4); p.add_argument("--db", default=None)
+    p.add_argument("--photo-vlm", action="store_true")
     p.set_defaults(fn=cmd_live)
     p = sub.add_parser("benchmark"); p.add_argument("--device", default="cpu", choices=["cpu"])
     p.add_argument("--threads", type=int, default=1); p.add_argument("--warmup", type=int, default=10)

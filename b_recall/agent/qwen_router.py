@@ -101,7 +101,7 @@ class QwenRouter:
     def parse(self, text):
         self.proposal = None
         base = rules.parse(text)
-        if (base.name in PROTECTED or base.rule in {"empty", "unsafe"} or len(text) > 240
+        if (base.name in PROTECTED or base.rule in {"empty", "unsafe", "photo"} or len(text) > 240
                 or (self.rules_first and base.name != "unknown")):
             return base
         try:

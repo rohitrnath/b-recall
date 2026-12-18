@@ -64,6 +64,13 @@ quality:
   max_brightness: 225
   max_frame_age_s: 30       # frames older than this are rejected (stale photo) in every perception mode
 
+photos:
+  max_saved: 10
+  max_bytes: 4194304
+  use_vlm: false         # --photo-vlm enables the loopback Qwen3.5 vision server
+  timeout_s: 45
+  context_s: 90
+
 router:
   port: 18085             # loopback-only llama-server with alias qwen35-router
   timeout_s: 2.0          # per socket operation, rules fallback on error

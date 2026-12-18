@@ -37,7 +37,8 @@ _TEMPLATES = [
     "remember this as my {o}", "have you seen this before", "compare this price",
     "what did i ask you to remember", "do you recognize this", "where did i keep my {o}",
     "remember my {o}", "remember my {o} on the {l}", "remember my {o} on my {l}", "remember my {o} in the {l}",
-    "scan the {l}", "scan this {l}", "where did i leave my {o}", "where is my {o}", "is this my {o}",
+    "scan the room", "scan the shelf now", "scan the office desk", "scan the work desk",
+    "scan the bedroom shelf", "scan this room", "scan the office shelf", "scan the {l}", "scan this {l}", "where did i leave my {o}", "where is my {o}", "is this my {o}",
     "when did you last see my {o}", "forget my {o}", "delete my {o}",
 ]
 
@@ -53,10 +54,12 @@ def grammar_phrases() -> list[str]:
             out += [t.format(l=l) for l in _LOCS]
         else:
             out.append(t)
-    return sorted(set(out)) + VOCABULARY
+    from b_recall.agent.photo_intent import SPOKEN
+    return sorted(set(out + SPOKEN)) + VOCABULARY
 
 
-ACTIONS = ["remember_parking", "recall_parking", "verify_parking", "clear_parking", "register_object",
+ACTIONS = ["save_photo", "ask_photo", "list_photos", "delete_photo", "photo_reference_error",
+           "remember_parking", "recall_parking", "verify_parking", "clear_parking", "register_object",
            "recognize_object", "recall_object", "last_seen_object", "scan_scene", "remember_product_price",
            "compare_product_price", "list_memories", "forget_memory", "confirm", "cancel", "unknown"]
 
@@ -97,14 +100,14 @@ RULES: list[tuple[str, str]] = [
     ("verify_parking", r"\b(?:is this|is that|am i at|this is)\b.*\b(?:where i parked|my (?:parking|car|spot)|where my car)\b"),
     ("remember_parking", r"\b(?:remember|save|note|mark|store)\b.*\b(?:park|parked|parking|my car|spot)\b"),
     ("recall_parking", r"\bwhere\b.*\b(?:park|parked|parking|my car)\b|\b(?:find|locate)\s+my\s+car\b|\bdid i park\b|\bmy car (?:parked|is)\b"),
-    ("compare_product_price", r"\b(?:cheaper|costlier|more expensive|price (?:drop|change)|compare (?:(?:the|this) )?price|than last time|price went)\b"),
-    ("remember_product_price", r"\b(?:remember|save|note|store)\b.*\b(?:price|cost)\b"),
-    ("list_memories", r"\bwhat\b.*\b(?:objects|things|items)\b.*\b(?:remember|know|saved)\b|\blist\b.*\b(?:memories|objects|things)\b|\bwhat do you remember\b|\bwhat did i ask you to remember\b"),
+    ("compare_product_price", r"\b(?:cheaper|costlier|more expensive|price (?:drop|change)|better deal|costs? less|compare (?:(?:the|this) )?price|than last time|price went)\b"),
+    ("remember_product_price", r"\b(?:remember|save|note|store|record)\b.*\b(?:price|cost)\b"),
+    ("list_memories", r"\bshow (?:me )?(?:my |the )?saved (?:items|objects|memories)\b|\bwhat\b.*\b(?:objects|things|items)\b.*\b(?:remember|know|saved)\b|\blist\b.*\b(?:memories|objects|things)\b|\bwhat do you remember\b|\bwhat did i ask you to remember\b"),
     ("last_seen_object", r"\bwhen did you (?:last )?(?:see|saw)\s+(?:my\s+)?(?P<obj>.+)$"),
     ("forget_memory", r"\b(?:forget|delete|remove|erase)\s+(?:about\s+)?(?P<obj>.+)$"),
     ("recall_object", r"\bwhere\b.*?\b(?:did i (?:leave|put|keep)|is|are|'s|was)\s+(?:my\s+)?(?P<obj>.+?)(?:\s+(?:last|now|again))?$|\b(?:find|locate) my (?P<obj2>.+)$|\bwhere's my (?P<obj3>.+)$"),
     ("recognize_object", r"\b(?:is|was) (?:this|that|it) my (?P<obj>.+)$|\bis this the (?P<obj2>.+)$"),
-    ("scan_scene", r"\b(?:scan|look at|check|look around)\b\s*(?P<loc>.*)$"),
+    ("scan_scene", r"\b(?:scan|inspect|look at|check|look around)\b\s*(?P<loc>.*)$"),
     ("register_object", r"\b(?:remember|save|register|memorize|store)\s+(?:my|this|the)\s+(?P<rest>.+)$"),
 ]
 
@@ -118,6 +121,10 @@ def parse(text: str) -> Intent:
         return Intent("cancel", rule="cancel")
     if re.search(r"\b(?:not|never|dont|won't|cannot)\b|\[unk\]", t):
         return Intent("unknown", {}, 0.0, "unsafe")
+    from b_recall.agent.photo_intent import parse_photo
+    photo = parse_photo(t)
+    if photo:
+        return photo
     if re.fullmatch(r"(?:have you seen (?:this|that) before|do you recogni[sz]e (?:this|that))", t):
         return Intent("recognize_object", rule="visual_query")
     if re.fullmatch(r"(?:remind me )?where my (.+?) (?:is|are)", t):

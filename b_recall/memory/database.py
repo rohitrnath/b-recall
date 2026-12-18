@@ -46,6 +46,8 @@ CREATE TABLE IF NOT EXISTS price_history (
   price TEXT NOT NULL, currency TEXT, mrp TEXT, raw_ocr TEXT, confidence REAL,
   captured_at REAL NOT NULL, confirmed_at REAL);
 CREATE INDEX IF NOT EXISTS ix_price_prod ON price_history(product_id, captured_at);
+CREATE TABLE IF NOT EXISTS photos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, label TEXT NOT NULL, captured_at REAL NOT NULL, jpeg BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS confirmations (
   id INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT NOT NULL, payload TEXT, outcome TEXT NOT NULL,
   created_at REAL NOT NULL, resolved_at REAL);

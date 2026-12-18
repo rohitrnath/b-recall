@@ -1,5 +1,12 @@
 {
  "_note": "Model manifest. SHA-256 verified on download (python -m b_recall setup). Versions are the upstream release identifiers.",
+ "qwen35_vision": {
+  "name": "Qwen3.5-0.8B image projector (Unsloth, F16)",
+  "file": "mmproj-F16.gguf",
+  "url": "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/mmproj-F16.gguf",
+  "sha256": "56e4c6cfe73b0c82e3e82bc518d7591997e61d81f723fc41a586f4fa69ea2453",
+  "license": "Apache-2.0"
+ },
  "qwen35_router": {
   "name": "Qwen3.5-0.8B Q4_0 (Unsloth, text routing only)",
   "file": "Qwen3.5-0.8B-Q4_0.gguf",

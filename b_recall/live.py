@@ -125,10 +125,11 @@ def _warmup(o):
 
 def run_live(camera_index=0, push_to_talk=False, threads=4, db=None, *, backend="baseline",
              orchestrator="rules", asr_mode="restricted", voice=False, wake="hey recall",
-             no_tts=False, headless=False, vad_threshold=0.012, warmup=False):
+             no_tts=False, headless=False, vad_threshold=0.012, warmup=False, photo_vlm=False):
     if not 0 < vad_threshold < 1 or (voice and not wake.strip()):
         raise ValueError("Set a non-empty wake prefix and a VAD threshold between 0 and 1")
     s = load_settings({"agent": {"live": True, "intent_parser": orchestrator}, "perception": {"mode": backend}})
+    s.set("photos.use_vlm", photo_vlm)
     s.set("agent.confirmation_timeout_s", s.get("agent.live_confirmation_timeout_s"))
     show = not headless and _display_available()
     stopped, frames, errors = threading.Event(), queue.Queue(maxsize=1), []
@@ -156,7 +157,7 @@ def run_live(camera_index=0, push_to_talk=False, threads=4, db=None, *, backend=
             if warmup:
                 _warmup(o)
             terminal = None if voice else Terminal(stopped)
-            print("[live] Camera opens on demand. Ctrl+C to exit. No raw captures or transcript logs.", flush=True)
+            print("[live] Camera opens on demand. Ctrl+C to exit. Only confirmed photos are stored. No audio or transcript logs.", flush=True)
             display(state="Ready")
             while not stopped.is_set():
                 if mic:

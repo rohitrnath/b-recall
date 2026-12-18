@@ -14,9 +14,14 @@ measured on a desktop x86 CPU; nothing has been run on AR1 hardware (see [docs/A
 - Objects: YOLOv8n target selection, MobileNetV3-small 1024-d embeddings, cosine matching with a calibrated threshold, registration, scene scan, recognition, recall, list, last-seen, forget (confirmed).
 - Prices: PP-OCRv5 reading of name / quantity / price / MRP / currency, Decimal comparison, package-size normalisation (per 100 g), ambiguity disclosure for multiple prices.
 - Memory: SQLite (WAL, transactional) + exact NumPy cosine search; embeddings stored with encoder id, version and dimension.
-- Camera is only opened when a tool needs frames; recall commands use no camera and no vision model.
+- Ordinary location recall uses only the database. Saved-photo questions can run local vision on a confirmed snapshot with the camera off.
 - Replay (headless) camera and live webcam / push-to-talk modes; HUD overlay, annotated images, demo videos, WAV answers, JSONL execution log.
 - The offline flag blocks socket connections for the process.
+
+## Ask about an earlier photo
+
+[Local photo memory, setup, privacy and results](docs/Photo_Agent.md) covers “Capture an image”, “Yes” and “What was the vehicle number in that photo?”.
+The agent can also read text, list objects, select named photos and optionally answer open-ended questions with Qwen3.5-0.8B vision. Confirmed photos persist in the local SQLite database until deleted.
 
 ## Live demo and Qwen3.5-0.8B
 

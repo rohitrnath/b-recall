@@ -1,0 +1,158 @@
+[
+  {
+    "photo": "4/4a/Karnataka_India_registration_plate_KA-19-P-8488.jpg",
+    "question": "What was the vehicle number in the image you captured?",
+    "expected_plate": "KA19P8488",
+    "plate": "KA19P8488",
+    "response": "The plate appears to read K A 1 9 P 8 4 8 8.",
+    "ms": 1190.3,
+    "camera": false,
+    "models": [
+      "ocr"
+    ]
+  },
+  {
+    "photo": "c/ce/Karnataka_India_registration_plate_KA_19_EQ_1316.jpg",
+    "question": "What was the vehicle number in the image you captured?",
+    "expected_plate": "KA19EQ1316",
+    "plate": null,
+    "response": "I couldn't read a reliable plate number. Try a closer view.",
+    "ms": 730.2,
+    "camera": false,
+    "models": [
+      "ocr"
+    ]
+  },
+  {
+    "photo": "8/8b/India_Karnataka_bilingual_license_plate.jpg",
+    "question": "What was the vehicle number in the image you captured?",
+    "expected_plate": "KA04G891",
+    "plate": "KA04G891",
+    "response": "The plate appears to read K A 0 4 G 8 9 1.",
+    "ms": 664.7,
+    "camera": false,
+    "models": [
+      "ocr"
+    ]
+  },
+  {
+    "photo": "e/ec/Indian_registration_1991.jpg",
+    "question": "What was the vehicle number in the image you captured?",
+    "expected_plate": "KA29R8522",
+    "plate": "KA29R8522",
+    "response": "The plate appears to read K A 2 9 R 8 5 2 2.",
+    "ms": 1359.4,
+    "camera": false,
+    "models": [
+      "ocr"
+    ]
+  },
+  {
+    "photo": "bottle_A_view1.jpg",
+    "question": "What was the vehicle number in the image you captured?",
+    "expected_plate": null,
+    "plate": null,
+    "response": "I couldn't read a reliable plate number. Try a closer view.",
+    "ms": 887.7,
+    "camera": false,
+    "models": [
+      "ocr"
+    ]
+  },
+  {
+    "photo": "bottle_A_view1.jpg",
+    "question": "What objects are in the last photo?",
+    "expected_plate": null,
+    "plate": null,
+    "response": "Detected objects in the photo: bottle (1).",
+    "ms": 230.5,
+    "camera": false,
+    "models": [
+      "detector"
+    ]
+  },
+  {
+    "photo": "bottle_A_view1.jpg",
+    "question": "What colour is the bottle in the last photo?",
+    "expected_plate": null,
+    "plate": null,
+    "response": "From the saved photo, green",
+    "ms": 3671.9,
+    "camera": false,
+    "models": [
+      "qwen35-vision"
+    ]
+  },
+  {
+    "photo": "wallet_A_view1.jpg",
+    "question": "What was the vehicle number in the image you captured?",
+    "expected_plate": null,
+    "plate": null,
+    "response": "I couldn't read a reliable plate number. Try a closer view.",
+    "ms": 487.4,
+    "camera": false,
+    "models": [
+      "ocr"
+    ]
+  },
+  {
+    "photo": "wallet_A_view1.jpg",
+    "question": "What objects are in the last photo?",
+    "expected_plate": null,
+    "plate": null,
+    "response": "I couldn't identify objects in the saved photo.",
+    "ms": 211.3,
+    "camera": false,
+    "models": [
+      "detector"
+    ]
+  },
+  {
+    "photo": "wallet_A_view1.jpg",
+    "question": "What surface is the wallet resting on in the saved image?",
+    "expected_plate": null,
+    "plate": null,
+    "response": "From the saved photo, the surface is a wooden table with inlay patterns.",
+    "ms": 7236.8,
+    "camera": false,
+    "models": [
+      "qwen35-vision"
+    ]
+  },
+  {
+    "photo": "backpack_A_view1.jpg",
+    "question": "What was the vehicle number in the image you captured?",
+    "expected_plate": null,
+    "plate": null,
+    "response": "I couldn't read a reliable plate number. Try a closer view.",
+    "ms": 348.0,
+    "camera": false,
+    "models": [
+      "ocr"
+    ]
+  },
+  {
+    "photo": "backpack_A_view1.jpg",
+    "question": "What objects are in the last photo?",
+    "expected_plate": null,
+    "plate": null,
+    "response": "I couldn't identify objects in the saved photo.",
+    "ms": 296.6,
+    "camera": false,
+    "models": [
+      "detector"
+    ]
+  },
+  {
+    "photo": "backpack_A_view1.jpg",
+    "question": "What is in the last photo?",
+    "expected_plate": null,
+    "plate": null,
+    "response": "From the saved photo, The last photo shows a backpack lying on a carpeted floor.",
+    "ms": 6505.9,
+    "camera": false,
+    "models": [
+      "qwen35-vision"
+    ]
+  }
+]

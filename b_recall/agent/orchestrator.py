@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -13,6 +14,7 @@ from b_recall.agent.tools import TOOL_MODELS, AgentTools, ModelHub, NeedsClarifi
 from b_recall.config import load_settings
 from b_recall.memory.database import Database
 from b_recall.memory.retrieval import MemoryRepository
+from b_recall.skills.photo_memory import PhotoMemory
 from b_recall.utils.logger import EventLog, get_logger
 from b_recall.utils.profiler import Profiler
 from b_recall.vision.embedder import encoder_spec
@@ -59,6 +61,7 @@ class Orchestrator:
         self.hub = ModelHub(self.s, threads, self.prof)
         self.camera = camera
         self.tools = AgentTools(self.s, self.repo, self.hub, camera, clock, self.fsm, self.prof)
+        self.photos = PhotoMemory(self.tools)
         self.out_dir = Path(out_dir) if out_dir else None
         self.events = EventLog(event_log)
         self._asr = None
@@ -130,6 +133,12 @@ class Orchestrator:
                 msg = "Okay."
             return "cancel_action", {"response": msg, "outcome": outcome}
         table = {
+            "save_photo": lambda: self.photos.save(**e),
+            "ask_photo": lambda: self.photos.handle(**e),
+            "delete_photo": lambda: self.photos.handle(delete=True, **e),
+            "list_photos": self.photos.list_photos,
+            "photo_reference_error": lambda: {"response": "Specify a photo number, the last photo or the previous photo.",
+                                               "clarification": True},
             "remember_parking": lambda: t.remember_parking(),
             "recall_parking": lambda: t.recall_parking(),
             "verify_parking": lambda: t.verify_parking(),
@@ -169,7 +178,20 @@ class Orchestrator:
         self.tools.turn_qwen_calls = []
         self.tools.last_visual = {}
         with self.prof.stage("agent_decision"):
-            it = self.parser.parse(text)
+            # Bind a short follow-up to the most recently selected photo. Never send
+            # a model's answer back through the action parser.
+            normalized = " ".join(text.lower().strip(" ?.!,").split())
+            if (self.photos.recent() and re.match(r"^(?:what|which|how|was|were|is|are|describe|tell me|where|read)\b",
+                                                   normalized)
+                    and intent_parser.parse(text).rule == "no_rule"
+                    and re.search(r"\b(?:it|its|there|background|colou?r|holding|wearing|made of|surface)\b", normalized)):
+                kind = "text" if normalized.startswith("read ") else "visual"
+                it = intent_parser.Intent("ask_photo", {"kind": kind, "question": text, "referenced": True},
+                                          rule="photo_context")
+            else:
+                it = self.parser.parse(text)
+            if it.name not in {"save_photo", "ask_photo", "delete_photo", "confirm", "cancel"}:
+                self.photos.context = None
             if getattr(it, "rule", "").find("functiongemma") >= 0:
                 self.hub.invoked.add("functiongemma")
             if it.rule.startswith("qwen35") and not it.rule.endswith("unavailable"):
