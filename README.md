@@ -60,16 +60,23 @@ Close the first window before switching profiles. Use `--camera 1` for a second 
 
 For hands-free input replace `--push-to-talk` with `--voice`. Say “hey recall” before **every** turn including confirmations. This mode uses speech endpointing and a transcript prefix. Typing is disabled while hands-free listening is active. Restricted Vosk favours known commands. For new words try `--asr-mode unrestricted` or type. If microphone or speaker initialization fails, the UI falls back to typed input or text output.
 
-### Optional YOLOX detector for real scenes
+### Default object detector
 
-The [YOLOX comparison](docs/YOLOX_Field_Photos.md) covers 600 annotated real photographs and 22 separate Wikimedia photos. On 400 held-out photos YOLOX-S at 0.35 raised recall from 48.9% to 54.8% at similar precision. The four-thread desktop median increased from 87 to 163 ms per frame. YOLOv8n stays the default.
+Both profiles use **YOLOX-S at 0.35 confidence** for object registration and recognition. Lightweight also uses it for object-list questions. Generic scene questions still go directly to Qwen. OCR stays unchanged. The normal setup command above downloads and verifies YOLOX-S. On an existing checkout, run it once after updating.
 
 ~~~bash
-python -m b_recall setup --backend yolox
-python -m b_recall live --gui --pipeline lightweight --offline --warmup --push-to-talk --detector yolox-s --detector-conf 0.35
+python -m b_recall setup --models-only --no-samples
+python -m b_recall doctor
 ~~~
 
-Use the same vision server as above. The optional detector affects lightweight object questions and dedicated object-memory tools. Generic scene questions still go directly to Qwen. OCR stays unchanged. Model choices include `yolov8n`, `yolox-nano`, `yolox-tiny` and `yolox-s`. Both `ask` and `live` accept the detector flags.
+The [real-photo comparison](docs/YOLOX_Field_Photos.md) covers 600 annotated photos and 22 separate Wikimedia images. On the 400 held-out images, YOLOX-S at 0.35 raised recall from 48.9% to 54.8% at similar precision. The four-thread desktop median increased from 87 to 163 ms per frame in the fixed-threshold timing test.
+
+To try another detector, both `ask` and `live` accept `--detector` and `--detector-conf`. YOLOv8n retains its 0.25 threshold. Run `python -m b_recall setup --backend yolox` to install the optional Nano and Tiny variants alongside S.
+
+~~~bash
+python -m b_recall setup --backend yolov8n
+python -m b_recall live --gui --pipeline lightweight --offline --warmup --push-to-talk --detector yolov8n
+~~~
 
 ### Replay without a webcam or run without a GUI
 
@@ -116,7 +123,7 @@ flowchart TD
 
 | Request | `--pipeline lightweight` | `--pipeline generic` |
 |---|---|---|
-| “What can you see?” or “What objects are in photo 1?” | The selected detector (YOLOv8n by default) reports labels and counts. An empty result invokes Qwen vision. | Qwen vision describes the frame directly. |
+| “What can you see?” or “What objects are in photo 1?” | The selected detector (YOLOX-S by default) reports labels and counts. An empty result invokes Qwen vision. | Qwen vision describes the frame directly. |
 | “Describe this scene” or “What color is this bottle?” | Qwen vision | Qwen vision |
 | “Read this text” or “What was the vehicle number in the last photo?” | PP-OCRv5 with confidence checks and a format check for plates | Same OCR path |
 | Parking, object registration, recognition and price comparison | Dedicated OCR, detection, MobileNetV3 embeddings and comparison tools as needed | Same tools |
@@ -126,7 +133,7 @@ Text routing is independent. Both profiles default to rules. Add `--orchestrator
 
 ### Tested examples
 
-The table shows **answer / first audio write** in milliseconds for individual typed GUI turns. Tests used a Linux virtual desktop, the actual baseline models, a four-thread local llama.cpp b13401 CPU server, `--warmup --orchestrator rules-qwen35` and Piper through a virtual PortAudio output. Times start at worker acceptance of the typed command. They exclude speech recognition and hardware playback delay. Each profile started with an empty database for each image.
+The following historical GUI measurements used YOLOv8n. The table shows **answer / first audio write** in milliseconds for individual typed GUI turns. Tests used a Linux virtual desktop, the actual baseline models, a four-thread local llama.cpp b13401 CPU server, `--warmup --orchestrator rules-qwen35` and Piper through a virtual PortAudio output. Times start at worker acceptance of the typed command. They exclude speech recognition and hardware playback delay. Each profile started with an empty database for each image.
 
 | Input in order | Lightweight output and ms | Generic output and ms |
 |---|---|---|
@@ -205,7 +212,7 @@ venv/bin/python -m b_recall compare --backends baseline,qwen,hybrid --device cpu
 venv/bin/python -m b_recall compare --run-id <run_id> --report-only            # rebuild report.md from raw rows
 ~~~
 perception.mode: baseline (default) | qwen (Qwen3-VL for labels and objects; OCR/YOLO/MobileNet calls raise RoutingViolation) |
-hybrid (Qwen3-VL for parking/price labels, YOLOv8n + MobileNetV3 for objects). Results and recommendations:
+hybrid (Qwen3-VL for parking/price labels, configured detector and MobileNetV3 for objects). Results and recommendations:
 [docs/Qwen_Comparison.md](docs/Qwen_Comparison.md); raw data under results/qwen_comparison/<run_id>/.
 
 ## Historical baseline results on a shared x86 CPU
@@ -238,7 +245,7 @@ Parking exact 48/48 baseline vs 46/48 qwen/hybrid; shopping full success 20/26 v
 components on this CPU; keep the baseline, with hybrid as an optional accuracy mode. Details: [docs/Qwen_Comparison.md](docs/Qwen_Comparison.md).
 
 ## Known limitations
-- Alternative detectors (YOLO26n/s, YOLO11n, D-FINE-N, RT-DETRv2-S, RT-DETR-L) are selectable with detector.type; YOLOv8n stays the default (see docs/Detector_Comparison.md; D-FINE-N was most accurate on our samples). YOLO27 is not released yet.
+- Other detector backends are available through `detector.type`. The [earlier detector comparison](docs/Detector_Comparison.md) used YOLOv8n as its baseline.
 - Optional advanced models TinyCLIP and FunctionGemma (spec §10) were evaluated in a follow-up; neither replaced the defaults (see [docs/Model_Comparison.md](docs/Model_Comparison.md)).
 - QNN HTP / Adreno GPU / LiteRT GPU backends are declared but not executed (no Qualcomm hardware here); selecting them raises BackendUnavailable and falls back loudly to CPU.
 - Test audio is Piper TTS (clean or with synthetic noise) — optimistic versus real speech through glasses microphones.

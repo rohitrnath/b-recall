@@ -27,14 +27,11 @@
    "runtime": "vosk 0.3.45 (Kaldi)"
   },
   {
-   "name": "yolov8n",
+   "name": "yolox-s",
    "task": "object-detection",
-   "file": "yolov8n.onnx",
-   "url": "https://huggingface.co/webml/yolov8n/resolve/main/onnx/yolov8n.onnx",
-   "sha256": "190ba5f1e61411a001683e349d6b2cdb0804c0dc67a5e34cd8ff6fd00ee54b4d",
-   "version": "Ultralytics 8.2.66 export, COCO-80, FP32, opset from export",
-   "license": "AGPL-3.0 (Ultralytics)",
-   "runtime": "onnxruntime CPU EP"
+   "file": "detectors/yolox_s.onnx",
+   "url": "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_s.onnx",
+   "sha256": "c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063"
   },
   {
    "name": "mobilenet_v3_small image embedder",
@@ -353,6 +350,18 @@
    "sha256": "b556ac8c99757ffb677208af34bc8c6721572114111a6e0aaf5fa69ff0b8d842"
   }
  ],
+ "yolov8n": [
+  {
+   "name": "yolov8n",
+   "task": "object-detection",
+   "file": "yolov8n.onnx",
+   "url": "https://huggingface.co/webml/yolov8n/resolve/main/onnx/yolov8n.onnx",
+   "sha256": "190ba5f1e61411a001683e349d6b2cdb0804c0dc67a5e34cd8ff6fd00ee54b4d",
+   "version": "Ultralytics 8.2.66 export, COCO-80, FP32, opset from export",
+   "license": "AGPL-3.0 (Ultralytics)",
+   "runtime": "onnxruntime CPU EP"
+  }
+ ],
  "yolox": [
   {
    "name": "YOLOX-nano",
@@ -365,12 +374,6 @@
    "file": "yolox_tiny.onnx",
    "url": "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_tiny.onnx",
    "sha256": "427cc366d34e27ff7a03e2899b5e3671425c262ea2291f88bb942bc1cc70b0f7"
-  },
-  {
-   "name": "YOLOX-s",
-   "file": "yolox_s.onnx",
-   "url": "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_s.onnx",
-   "sha256": "c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063"
   }
  ],
  "optional_detectors": [

@@ -72,3 +72,29 @@ def test_real_mug(name):
     d = make_detector(cfg)
     img = cv2.imread(str(REPO_ROOT / "samples/objects/real/mug_B_view1.jpg"))
     assert any(obj.label == "cup" and obj.score >= .25 for obj in d.detect(img))
+
+
+@pytest.mark.parametrize("pipeline", ["lightweight", "generic"])
+def test_object_tools_use_default_yolox_s(pipeline, tmp_path, monkeypatch):
+    from b_recall.agent.tools import ModelHub
+    from b_recall.utils.profiler import Profiler
+
+    cfg = load_settings({"photos": {"pipeline": pipeline}, "paths": {"models_dir": str(tmp_path)}})
+    monkeypatch.setattr(detector, "YoloXDetector", lambda path, **kwargs: SimpleNamespace(path=path, **kwargs))
+    (tmp_path / "detectors").mkdir()
+    (tmp_path / "detectors/yolox_s.onnx").touch()
+    model = ModelHub(cfg, 1, Profiler()).get("detector")
+    assert model.name == "yolox-s"
+    assert model.path == cfg.models_dir / "detectors/yolox_s.onnx"
+    assert model.conf == .35
+
+
+def test_yolov8_override_preserves_original_threshold(tmp_path, monkeypatch):
+    cfg = load_settings({"paths": {"models_dir": str(tmp_path)}})
+    (tmp_path / "yolov8n.onnx").touch()
+    monkeypatch.setattr(detector, "YoloV8Detector", lambda path, **kwargs: SimpleNamespace(path=path, **kwargs))
+    old = make_detector(cfg, name="yolov8n")
+    assert old.path == tmp_path / "yolov8n.onnx" and old.conf == .25
+    cfg.set("detector.conf_threshold", .4)
+    assert make_detector(cfg, name="yolov8n").conf == .4
+    assert make_detector(cfg, name="yolov8n", conf=.1).conf == .1

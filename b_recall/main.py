@@ -20,12 +20,21 @@ def cmd_setup(a):
     from b_recall.setup_models import run_setup
 
     backend = getattr(a, "backend", "baseline")
-    if backend == "yolox":
+    if backend in ("yolox", "yolov8n", "all"):
         from b_recall.setup_models import MANIFEST, fetch
-        for model in json.loads(MANIFEST.read_text())["yolox"]:
-            result = fetch(model, load_settings().models_dir / "detectors")
+        manifest = json.loads(MANIFEST.read_text())
+        root = load_settings().models_dir
+        if backend == "yolox":
+            # Include the default checkpoint when installing the entire YOLOX family.
+            default = next(m for m in manifest["models"] if m["name"] == "yolox-s")
+            entries = [(default, root)] + [(m, root / "detectors") for m in manifest["yolox"]]
+        else:
+            entries = [(m, root) for m in manifest["yolov8n"]]
+        for model, directory in entries:
+            result = fetch(model, directory)
             print(f"{result['name']} {result['status']}")
-        return 0
+        if backend != "all":
+            return 0
     if backend in ("router", "photo-qa"):
         from b_recall.setup_models import MANIFEST, fetch
         manifest = json.loads(MANIFEST.read_text())
@@ -247,7 +256,7 @@ def main(argv=None) -> int:
     def detector_options(p):
         from b_recall.vision.detector import DETECTORS
         p.add_argument("--detector", choices=sorted(DETECTORS), help="override detector.type for object tools")
-        p.add_argument("--detector-conf", type=float, help="override the detector score threshold (default 0.25)")
+        p.add_argument("--detector-conf", type=float, help="override the detector score threshold (YOLOX-S 0.35, others 0.25)")
 
     def routing(p):
         p.add_argument("--orchestrator", default="rules", choices=["rules", "qwen35", "rules-qwen35"],
@@ -255,7 +264,7 @@ def main(argv=None) -> int:
         p.add_argument("--asr-mode", default="restricted", choices=["restricted", "unrestricted"])
         p.add_argument("--backend", default="baseline", choices=["baseline", "qwen", "hybrid", "lfm", "lfm-hybrid", "lfm-router"])
     p = sub.add_parser("setup"); p.add_argument("--models-only", action="store_true"); p.add_argument("--optional", action="store_true", help="also download TinyCLIP source + FunctionGemma GGUF"); p.add_argument("--no-samples", action="store_true")
-    p.add_argument("--backend", default="baseline", choices=["baseline", "qwen", "all", "router", "photo-qa", "yolox"],
+    p.add_argument("--backend", default="baseline", choices=["baseline", "qwen", "all", "router", "photo-qa", "yolox", "yolov8n"],
                    help="yolox fetches Nano, Tiny and S. router fetches Qwen3.5-0.8B only. qwen/all fetch Qwen3-VL and build llama.cpp b13401")
     p.set_defaults(fn=cmd_setup)
     p = sub.add_parser("doctor"); p.add_argument("--backend", default="baseline", choices=["baseline", "qwen", "all"])

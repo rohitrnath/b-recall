@@ -162,7 +162,7 @@ def timing(out, threads=4):
     sample = [cv2.imread(str(p)) for p in random.Random(21).sample(paths(out)[:600], 55)]
     results = {}
     for name in MODELS:
-        d = make_detector(load_settings(), threads=threads, name=name)
+        d = make_detector(load_settings(), threads=threads, name=name, conf=.25)
         ms = []
         for image in sample:
             t0 = time.perf_counter_ns()

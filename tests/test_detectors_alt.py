@@ -11,8 +11,8 @@ SHELF = REPO_ROOT / "samples/objects/story/scan_kitchen_shelf.jpg"
 GT = [[203, 261, 360, 561], [595, 241, 735, 561], [921, 341, 1127, 561]]
 
 
-def test_default_detector_is_yolov8n():
-    assert (S.get("detector.type") or "yolov8n") == "yolov8n"
+def test_default_detector_is_yolox_s():
+    assert S.get("detector.type") == "yolox-s"
 
 
 @pytest.mark.real_model
@@ -26,7 +26,7 @@ def test_detector_finds_shelf_objects(name):
     assert dets, name
     for x in dets:
         assert 0 <= x.box[0] < x.box[2] <= img.shape[1] and 0 <= x.box[1] < x.box[3] <= img.shape[0]
-        assert x.score >= S.get("detector.conf_threshold")
+        assert x.score >= d.conf
     for b in GT:
         overlap = max(iou(x.box, b) for x in dets)
         if name in {"yolox-nano", "yolox-tiny"} and b == GT[2] and overlap < 0.5:

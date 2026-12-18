@@ -1,6 +1,6 @@
 """Single-model CPU benchmark, run in its OWN subprocess so memory numbers are per model.
 
-python -m b_recall.benchmarks.model_bench --model yolov8n --threads 1 --warmup 10 --runs 100
+python -m b_recall.benchmarks.model_bench --model yolox-s --threads 1 --warmup 10 --runs 100
 Prints one JSON object on stdout."""
 from __future__ import annotations
 
@@ -20,19 +20,12 @@ def _vision_setup(name, threads):
     from b_recall.benchmarks.common import REPO_ROOT, S, gt
 
     g = gt()
-    if name.startswith("det:"):
-        from b_recall.vision.detector import make_detector
+    from b_recall.vision.detector import DETECTORS, make_detector
 
+    detector_name = name.removeprefix("det:")
+    if detector_name in DETECTORS:
         t0 = time.perf_counter_ns()
-        m = make_detector(S, threads=threads, name=name[4:])
-        init = (time.perf_counter_ns() - t0) / 1e6
-        x, _, _ = m.preprocess(cv2.imread(str(REPO_ROOT / g["objects"]["story"]["scan_shelf"])))
-        return m.backend, init, (lambda: m.infer(x)), list(x.shape), "float32"
-    if name == "yolov8n":
-        from b_recall.vision.detector import YoloV8Detector
-
-        t0 = time.perf_counter_ns()
-        m = YoloV8Detector(S.models_dir / "yolov8n.onnx", threads=threads)
+        m = make_detector(S, threads=threads, name=detector_name)
         init = (time.perf_counter_ns() - t0) / 1e6
         x, _, _ = m.preprocess(cv2.imread(str(REPO_ROOT / g["objects"]["story"]["scan_shelf"])))
         return m.backend, init, (lambda: m.infer(x)), list(x.shape), "float32"

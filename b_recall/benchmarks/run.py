@@ -14,14 +14,16 @@ import numpy as np
 
 from b_recall.benchmarks.common import RAW, REPO_ROOT, S, env_info, gt, save
 from b_recall.utils.profiler import latency_stats, peak_rss_mb
+from b_recall.vision.detector import DETECTORS
 
-VISION = ["yolov8n", "mobilenet_v3_small", "ppocrv5_det", "ppocrv5_rec"]
+DETECTOR = S.get("detector.type")
+VISION = [DETECTOR, "mobilenet_v3_small", "ppocrv5_det", "ppocrv5_rec"]
 SPEECH = ["vosk_restricted", "vosk_unrestricted", "piper"]
 
 
 def model_files():
     md = S.models_dir
-    return {"yolov8n": md / "yolov8n.onnx", "mobilenet_v3_small": md / "mobilenet_v3_small.tflite",
+    return {DETECTOR: md / DETECTORS[DETECTOR][0], "mobilenet_v3_small": md / "mobilenet_v3_small.tflite",
             "ppocrv5_det": md / "ch_PP-OCRv5_det_mobile.onnx", "ppocrv5_rec": md / "en_PP-OCRv5_rec_mobile.onnx",
             "piper": md / "en_US-lessac-medium.onnx", "vosk": md / "vosk-model-small-en-in-0.4"}
 
@@ -35,8 +37,7 @@ def complexity_table():
 
     f = model_files()
     rows = {
-        "yolov8n": {"architecture": "YOLOv8n (CSPDarknet-P5 + PAN, anchor-free head)",
-                    **onnx_complexity(f["yolov8n"], {"images": [1, 3, 640, 640]})},
+        DETECTOR: {"architecture": DETECTOR, **onnx_complexity(f[DETECTOR])},
         "mobilenet_v3_small": {"architecture": "MobileNetV3-Small feature extractor (MediaPipe)",
                                **tflite_complexity(f["mobilenet_v3_small"])},
         "ppocrv5_det": {"architecture": "PP-OCRv5 mobile DB text detector (PP-LCNetV3 backbone)",
@@ -84,7 +85,6 @@ def complexity_alt():
 
 def complexity_det():
     from b_recall.benchmarks.complexity import onnx_complexity
-    from b_recall.vision.detector import DETECTORS
 
     rows = {}
     for n, (rel, kind) in DETECTORS.items():
@@ -226,7 +226,6 @@ def run_benchmarks(device="cpu", threads=1, warmup=10, runs=100, e2e_runs=30, on
             save("complexity_alt.json", complexity_alt())
     if "det" in todo:      # alternative detectors (docs/Detector_Comparison.md), isolated subprocess each
         from b_recall.benchmarks.detectors import ALL
-        from b_recall.vision.detector import DETECTORS
 
         res = []
         for n in ALL:

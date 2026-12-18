@@ -17,7 +17,7 @@ import cv2
 import numpy as np
 
 from b_recall.benchmarks.common import REPO_ROOT, RAW, ObjectModels, S, gt, save
-from b_recall.vision.detector import DETECTORS, iou, make_detector
+from b_recall.vision.detector import DETECTORS, coco80, iou, make_detector
 
 COCO_DIR = REPO_ROOT / "data_cache" / "coco"
 PARQUET = COCO_DIR / "val0.parquet"   # huggingface.co/datasets/detection-datasets/coco, data/val-00000-of-00002-*.parquet
@@ -36,7 +36,7 @@ def coco_prepare(n=500):
     t = pq.read_table(PARQUET).to_pylist()
     t = sorted(t, key=lambda r: r["image_id"])[:n]
     out.mkdir(parents=True, exist_ok=True)
-    names = make_detector(S, name="yolov8n").names
+    names = coco80()
     images, anns = [], []
     for r in t:
         fn = f"{r['image_id']:012d}.jpg"

@@ -1,17 +1,17 @@
 # YOLOX for B Recall on real photographs
 
-For object questions on the desktop, try **YOLOX-S at 0.35**. At comparable precision it found 190 more ground-truth objects on the 400 held-out photos. YOLOv8n remains the faster default. Both models use 640 × 640 input. The extra detector latency matters most during multi-frame registration.
+The default detector is **YOLOX-S at 0.35**. At comparable precision it found 190 more ground-truth objects on the 400 held-out photos. YOLOv8n remains a faster optional alternative. Both models use 640 × 640 input. The extra detector latency matters most during multi-frame registration.
 
 ## Try it
 
-With the [desktop environment](../README.md#install-once) active, download the official [Megvii ONNX models](https://github.com/Megvii-BaseDetection/YOLOX/blob/main/demo/ONNXRuntime/README.md) once. Setup verifies each SHA-256. The three files total about 57 MiB.
+With the [desktop environment](../README.md#install-once) active, run normal setup to install the official [Megvii YOLOX-S ONNX model](https://github.com/Megvii-BaseDetection/YOLOX/blob/main/demo/ONNXRuntime/README.md) and verify its SHA-256.
 
 ~~~bash
-python -m b_recall setup --backend yolox
-python -m b_recall live --gui --pipeline lightweight --detector yolox-s --detector-conf 0.35 --offline --push-to-talk --warmup
+python -m b_recall setup --models-only --no-samples
+python -m b_recall live --gui --pipeline lightweight --offline --push-to-talk --warmup
 ~~~
 
-Keep the local Qwen3.5 server running for open questions and empty detector output. The detector itself runs offline without that server. To switch back, omit both detector flags. The other model names are `yolox-tiny` and `yolox-nano`. Both `live` and `ask` accept these options. For a persistent configuration, set `detector.type` and `detector.conf_threshold` in [default.yaml](../b_recall/config/default.yaml).
+Keep the local Qwen3.5 server running for open questions and empty detector output. The detector itself runs offline without that server. For the previous detector, install it with `python -m b_recall setup --backend yolov8n` and add `--detector yolov8n`. The other model names are `yolox-tiny` and `yolox-nano`. Both `live` and `ask` accept these options. For a persistent configuration, set `detector.type` and `detector.conf_threshold` in [default.yaml](../b_recall/config/default.yaml).
 
 In lightweight mode, “What can you see?” uses this detector. In generic mode, Qwen still answers that question directly. Both profiles use the configured detector for ordinary object registration and recognition. Changing detectors does not change OCR, transcription, language routing or the embedding model. When comparing object memories use separate databases, since the detector can change the crop used for an embedding.
 
@@ -85,6 +85,8 @@ Use the same environment with PyArrow. The preparation step needs about 807 MB o
 
 ~~~bash
 python -m pip install pyarrow==26.0.1
+python -m b_recall setup --backend yolov8n
+python -m b_recall setup --backend yolox
 python -m b_recall.benchmarks.real_detectors prepare --fetch
 python -m b_recall.benchmarks.real_detectors infer --workers 7
 python -m b_recall.benchmarks.real_detectors evaluate

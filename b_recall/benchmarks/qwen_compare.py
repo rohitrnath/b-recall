@@ -302,7 +302,7 @@ def _accuracy_objects(a, o, preds, trials):
                           "threads": a.threads, "story": "objects", "case_id": row["case_id"], **qwen_summary([rec])[0]})
             print(f"[{a.backend}] objects {c['id']}: truth={c['truth']} sel={sel} {ms:.0f} ms", flush=True)
         return
-    # baseline + hybrid: the original pipeline (YOLOv8n crop or guided centre crop, MobileNetV3, calibrated decide)
+    # baseline + hybrid: the object pipeline (configured detector crop or guided centre crop, MobileNetV3, calibrated decide)
     from b_recall.benchmarks.common import ObjectModels, owner_scores
     from b_recall.skills.object_memory import decide
 
@@ -563,7 +563,7 @@ def worker_standalone(a, out: Path):
                         thresh=s.get("ocr.det_thresh"), box_thresh=s.get("ocr.box_thresh"),
                         unclip_ratio=s.get("ocr.unclip_ratio"))
         loads["ppocrv5_det+rec"] = (time.perf_counter() - t0) * 1000
-        t0 = time.perf_counter(); det = make_detector(s, threads=a.threads); loads["yolov8n"] = (time.perf_counter() - t0) * 1000
+        t0 = time.perf_counter(); det = make_detector(s, threads=a.threads); loads[det.name] = (time.perf_counter() - t0) * 1000
         t0 = time.perf_counter(); emb = make_embedder(s, threads=a.threads); loads["mobilenet_v3_small"] = (time.perf_counter() - t0) * 1000
         for m, v in loads.items():
             if f"{key0}|{m}|load" not in sink.done:
@@ -572,7 +572,7 @@ def worker_standalone(a, out: Path):
         crop = center_crop(img["object_query"], 0.5)[0]
         series("ppocrv5_det+rec", lambda: {"n_lines": len(ocr.run(img["parking_frame"]))}, a.warmup, a.runs,
                ("ocr_text_detection", "ocr_postprocessing", "ocr_text_recognition"), prof)
-        series("yolov8n", lambda: {"n_dets": len(det.detect(img["object_query"]))}, a.warmup, a.runs)
+        series(det.name, lambda: {"n_dets": len(det.detect(img["object_query"]))}, a.warmup, a.runs)
         series("mobilenet_v3_small", lambda: emb.embed(crop) is None and None, a.warmup, a.runs)
         return
     # VLM prompts (qwen or lfm)
@@ -662,7 +662,7 @@ def environment(out: Path, args) -> dict:
                     "decoding": "temperature 0, top_k 1, seed 42, cache_prompt=false, --cache-ram 0, 1 slot",
                     "gpu_offload": "-ngl 0 --no-mmproj-offload"},
            "lfm": _lfm_env(s, md) if any(b.strip().startswith("lfm") for b in args.backends.split(",")) else None,
-           "baseline_precision": "YOLOv8n FP32 ONNX, MobileNetV3-Small FP32 TFLite, PP-OCRv5 mobile det/rec FP32 ONNX",
+           "baseline_precision": f"{s.get('detector.type')} FP32 ONNX, MobileNetV3-Small FP32 TFLite, PP-OCRv5 mobile det/rec FP32 ONNX",
            "source_frames": {"parking_and_products": "1280x720 JPEG", "objects": "1280x720 JPEG"},
            "args": vars(args), "bench_overrides": bench_overrides(), "bench_stories": sorted(bench_stories())}
     (out / "environment.json").write_text(json.dumps(env, indent=1, default=str))

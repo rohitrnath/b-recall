@@ -32,7 +32,7 @@ The live session keeps raw audio, transient frames, HUD and transcript logs off 
 
 ## Optional local text router
 
-Vision stays on YOLOv8n, MobileNetV3 and PP-OCRv5 by default. The --backend option controls perception independently. The --orchestrator option selects rules, rules-qwen35 (only when rules return unknown), or qwen35 (model first with guards). All modes leave confirmation, cancellation, deletion, persistence and execution in Python. Qwen returns one constrained letter, never executable text or generated arguments. The router uses HTTP on 127.0.0.1:18085, checks the server alias and falls back on an invalid reply or timeout. The default per-operation timeout is 2 s. Warm up before use. Avoid sharing an unauthenticated local model server on a multiuser machine.
+The default object detector is YOLOX-S at 0.35 confidence. MobileNetV3 handles object embeddings and PP-OCRv5 reads text. The --backend option controls perception independently. The --orchestrator option selects rules, rules-qwen35 (only when rules return unknown), or qwen35 (model first with guards). All modes leave confirmation, cancellation, deletion, persistence and execution in Python. Qwen returns one constrained letter, never executable text or generated arguments. The router uses HTTP on 127.0.0.1:18085, checks the server alias and falls back on an invalid reply or timeout. The default per-operation timeout is 2 s. Warm up before use. Avoid sharing an unauthenticated local model server on a multiuser machine.
 
 ~~~bash
 python -m b_recall setup --backend router

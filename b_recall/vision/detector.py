@@ -131,6 +131,7 @@ class YoloV8Detector(_YoloDetector):
 #   ultra_rtdetr : Ultralytics RT-DETR [1, 300, 6] = cx,cy,w,h (normalised, stretched 640 input), score, class; NMS-free
 #   hf_detr      : transformers D-FINE / RT-DETRv2: logits [1, Q, 80] (sigmoid) + pred_boxes [1, Q, 4] cxcywh normalised;
 #                  input = bilinear stretch to 640x640, RGB / 255, no mean/std (RTDetrImageProcessor config); NMS-free
+DEFAULT_DETECTOR = "yolox-s"
 DETECTORS = {
     "yolov8n": ("yolov8n.onnx", "yolo_raw"),
     "yolox-nano": ("detectors/yolox_nano.onnx", "yolox"),
@@ -284,16 +285,22 @@ class NmsFreeDetector:
 
 def make_detector(settings, threads: int = 1, profiler=None, name: str | None = None, conf=None, iou_thr=None,
                   max_det=None):
-    """Detector factory: settings detector.type (default yolov8n) or an explicit name from DETECTORS."""
-    name = name or settings.get("detector.type") or "yolov8n"
+    """Build the configured detector, or an explicitly selected comparison model."""
+    name = name or settings.get("detector.type") or DEFAULT_DETECTOR
     rel, kind = DETECTORS[name]
     if name == "yolov8n":
         rel = settings.get("detector.model") or rel
     path = settings.models_dir / rel
     if not path.exists():
-        hint = "python -m b_recall setup --backend yolox" if kind == "yolox" else "see scripts/export_detectors.py"
+        hint = "see scripts/export_detectors.py"
+        if name == DEFAULT_DETECTOR:
+            hint = "python -m b_recall setup --models-only --no-samples"
+        elif kind == "yolox" or name == "yolov8n":
+            hint = "python -m b_recall setup --backend " + ("yolox" if kind == "yolox" else name)
         raise FileNotFoundError(f"detector weights missing: {path} ({hint})")
     conf = settings.get("detector.conf_threshold") if conf is None else conf
+    if conf is None:
+        conf = settings.get(f"detector.thresholds.{name}", 0.25)
     iou_thr = settings.get("detector.iou_threshold") if iou_thr is None else iou_thr
     max_det = settings.get("detector.max_detections") if max_det is None else max_det
     if kind in ("yolo_raw", "yolox"):

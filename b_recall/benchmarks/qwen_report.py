@@ -464,7 +464,10 @@ def _params_table() -> str:
         import numpy as np
         import onnx
 
-        for name, f in (("YOLOv8n", "yolov8n.onnx"), ("PP-OCRv5 mobile det", s.get("ocr.det_model")),
+        from b_recall.vision.detector import DETECTORS
+
+        detector = s.get("detector.type")
+        for name, f in ((detector, DETECTORS[detector][0]), ("PP-OCRv5 mobile det", s.get("ocr.det_model")),
                         ("PP-OCRv5 mobile rec (en)", s.get("ocr.rec_model"))):
             m = onnx.load(str(md / f))
             n = sum(int(np.prod(t.dims)) for t in m.graph.initializer)

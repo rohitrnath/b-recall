@@ -24,10 +24,12 @@ tts:
   mute_mic_during_playback: true
 
 detector:
-  type: yolov8n     # yolov8n (default) | yolox-nano | yolox-tiny | yolox-s | yolo11n | yolo26n | yolo26s | rtdetr-l | dfine-n | rtdetrv2-s (docs/Detector_Comparison.md)
-  model: yolov8n.onnx
+  type: yolox-s     # Model paths and alternatives are registered in vision/detector.py
+  model: null       # Optional custom YOLOv8n checkpoint for older configurations
   input_size: 640
-  conf_threshold: 0.25
+  conf_threshold: null   # Explicit override for any detector, including --detector-conf
+  thresholds:
+    yolox-s: 0.35   # Other detectors retain their original 0.25 threshold
   iou_threshold: 0.45
   max_detections: 50
   ignore_classes: [person, dining table, chair, bed, couch, tv, laptop, keyboard, refrigerator, oven, sink, toilet]
@@ -94,7 +96,7 @@ privacy:
 
 perception:
   mode: baseline            # baseline (default) | qwen | hybrid | lfm | lfm-hybrid  (docs/PIPELINE_DECISION.md)
-  # baseline: PP-OCRv5 labels + YOLOv8n/guided-crop + MobileNetV3 objects (unchanged)
+  # baseline: PP-OCRv5 labels + YOLOX-S/guided-crop + MobileNetV3 objects
   # qwen:     Qwen3-VL reads labels and selects objects; YOLO / MobileNet / OCR are blocked
   # hybrid:   Qwen3-VL reads labels; objects use the original calibrated embedding pipeline
 
