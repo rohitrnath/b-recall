@@ -10,15 +10,15 @@ from b_recall.skills.text_utils import group_rows
 from b_recall.vision.preprocessing import assess_quality
 
 # Deliberately conservative subset of Indian registrations. No OCR character guessing.
-PLATE = re.compile(r"(?:[A-Z]{2}\d{2}[A-Z]{1,3}\d{3,4}|\d{2}BH\d{4}[A-Z]{1,2})")
+PLATE = re.compile(r"(?:[A-Z]{2}(?:\d{1,2}[A-Z]{1,3}\d{3,4}|\d{6})|\d{2}BH\d{4}[A-Z]{1,2})")
 
 
-def plate_candidates(lines):
+def plate_candidates(lines, *, min_score=.88, min_char=.50):
     def compact(text):
         return re.sub(r"[\s.-]", "", text.upper())
 
-    good = [line for line in lines if line.confidence >= 0.88
-            and min(line.char_probs or [1]) >= 0.50 and compact(line.text) != "IND"]
+    good = [line for line in lines if line.confidence >= min_score
+            and min(line.char_probs or [1]) >= min_char and compact(line.text) != "IND"]
     rows = group_rows(good)
     candidates = {compact(item.text) for item in [*good, *rows]}
     for top, bottom in zip(rows, rows[1:]):
@@ -57,8 +57,12 @@ class PhotoMemory:
         if not best:
             return uncertain("The picture is too dark, bright or blurry. Please try again.", "poor_quality")
         frame = best[1]
-        ok, enc = cv2.imencode(".jpg", frame.image, [cv2.IMWRITE_JPEG_QUALITY, 96])
-        if not ok or enc.nbytes > self.s.get("photos.max_bytes"):
+        # Preserve the field of view and pixel dimensions even for a high-resolution phone.
+        for quality in (96, 90, 82):
+            ok, enc = cv2.imencode(".jpg", frame.image, [cv2.IMWRITE_JPEG_QUALITY, quality])
+            if ok and enc.nbytes <= self.s.get("photos.max_bytes"):
+                break
+        else:
             return uncertain("I couldn't store that image. Try a lower resolution.", "photo_size")
         self.t.last_visual = {"kind": "objects", "frames": [(frame.image, [], None)]}
         jpeg, stamp = enc.tobytes(), frame.captured_at
@@ -130,13 +134,23 @@ class PhotoMemory:
     def _answer(self, image, kind, question, live=False):
         source = "current view" if live else "saved photo"
         if kind in {"plate", "text"}:
-            if self.t.labels_qwen:
-                return uncertain("For saved text or plates use the baseline OCR backend.", "ocr_disabled")
-            lines = self.t.hub.get("ocr").run(image)
+            ocr = self.t.hub.get("ocr")
+            lines = ocr.run(image)
             self.t.last_visual = {"kind": "ocr", "frames": [(image, lines)]}
             if kind == "plate":
                 plates = plate_candidates(lines)
-                if len(plates) > 1:
+                plausible = set(plate_candidates(lines, min_score=.65, min_char=0))
+                if not plates and len(plausible) <= 1 and max(image.shape[:2]) > self.s.get("ocr.det_limit_side"):
+                    # An exact repeat at two scales may support a borderline line. Weak reads
+                    # below .80 can only veto an ambiguous answer, never produce a plate.
+                    first = set(plate_candidates(lines, min_score=.80))
+                    lines = ocr.run(image, limit_side=self.s.get("ocr.plate_retry_side"))
+                    self.t.last_visual = {"kind": "ocr", "frames": [(image, lines)]}
+                    plates = plate_candidates(lines)
+                    if not plates:
+                        plates = sorted(first.intersection(plate_candidates(lines, min_score=.80)))
+                    plausible.update(plate_candidates(lines, min_score=.65, min_char=0))
+                if len(plausible.union(plates)) > 1:
                     return uncertain("I see multiple plate numbers. Save a closer view of one.", "multiple_plates")
                 if not plates:
                     return uncertain("I couldn't read a reliable plate number. Try a closer view.", "unclear_plate")
@@ -158,8 +172,6 @@ class PhotoMemory:
                                               question.lower()):
             return uncertain("That question needs the local vision model. I can list objects or read text.",
                              "vision_disabled")
-        if self.t.objects_qwen:
-            return uncertain("Enable the local photo vision model or use the baseline detector.", "detector_disabled")
         dets = self.t.hub.get("detector").detect(image)
         self.t.last_visual = {"kind": "objects", "frames": [(image, dets, None)]}
         counts = Counter(d.label for d in dets)

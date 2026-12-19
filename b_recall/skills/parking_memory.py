@@ -131,6 +131,10 @@ def extract_frame(rows: list[Row]) -> FrameReading:
     cands = []   # (height, zone_or_None, digits, corrected)
     if not r.bay_raw:
         for row, t in zip(rows, texts):
+            # Combined floor and bay painted on the ground, e.g. 8F166.
+            # Preserve the whole marking when reporting adjacent alternatives.
+            for m in re.finditer(r"\b(\d{1,2}F)[ -]?(\d{2,4})\b", t):
+                cands.append((row.height, m[1], m[2], False))
             for m in re.finditer(r"\b" + KW_BAY + r"\s*[-:.]?\s*(" + TOK + r"{1,4})\b", t):
                 d, c = to_digits(m.group(1))
                 if d:
@@ -157,10 +161,10 @@ def extract_frame(rows: list[Row]) -> FrameReading:
         if z and not r.zone:
             r.zone = z
         if c: r.corrected.append("bay")
-        seen = {int(d)}
+        seen = {(z, int(d))}
         for h2, z2, d2, _ in cands[1:]:
-            if int(d2) not in seen:
-                seen.add(int(d2))
+            if (z2, int(d2)) not in seen:
+                seen.add((z2, int(d2)))
                 r.alternatives.append({"code": f"{z2 + '-' if z2 else ''}{d2}", "prominence": round(h2 / h, 2)})
 
     # ---- landmark (pillar) ----

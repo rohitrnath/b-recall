@@ -1,15 +1,12 @@
-"""YOLOX decoding, real-image smoke checks and the paired benchmark's scoring contract."""
+"""YOLOX-S decoding and pipeline configuration."""
 from types import SimpleNamespace
 
-import cv2
 import numpy as np
 import pytest
 
-from b_recall.benchmarks.real_detectors import match, measure
-from b_recall.config import REPO_ROOT, load_settings
+from b_recall.config import load_settings
 from b_recall.main import main
 from b_recall.vision import detector
-from b_recall.vision.detector import Detection, make_detector
 
 
 @pytest.fixture
@@ -45,33 +42,11 @@ def test_yolox_decode_strides_and_confidence(model):
     assert boxes[0].box == pytest.approx([24, 24, 40, 40])
 
 
-def test_one_to_one_matching_and_wrong_target():
-    gt = [(39, [20, 20, 70, 70], 2500)]
-    cup = Detection((20, 20, 70, 70), .99, 41, "cup")
-    bottle = Detection((20, 20, 70, 70), .75, 39, "bottle")
-    case = dict(image_id=1, group="bottle", height=100, width=100, gt=gt)
-    assert not match(gt, [cup])
-    assert measure(case, [cup], set())["selected"] == 0
-    row = measure(case, [bottle, bottle, cup], set())
-    assert (row["tp"], row["fp"], row["selected"]) == (1, 2, 1)
-
-
 @pytest.mark.parametrize("score", ["0", "1.2", "nan"])
 def test_reject_bad_threshold(score):
     with pytest.raises(SystemExit) as exc:
-        main(["live", "--detector", "yolox-s", "--detector-conf", score])
+        main(["live", "--detector-conf", score])
     assert exc.value.code == 2
-
-
-@pytest.mark.real_model
-@pytest.mark.parametrize("name", ["yolox-nano", "yolox-tiny", "yolox-s"])
-def test_real_mug(name):
-    cfg = load_settings({"detector": {"type": name}})
-    if not (cfg.models_dir / detector.DETECTORS[name][0]).exists():
-        pytest.skip("run python -m b_recall setup --backend yolox")
-    d = make_detector(cfg)
-    img = cv2.imread(str(REPO_ROOT / "samples/objects/real/mug_B_view1.jpg"))
-    assert any(obj.label == "cup" and obj.score >= .25 for obj in d.detect(img))
 
 
 @pytest.mark.parametrize("pipeline", ["lightweight", "generic"])
@@ -87,14 +62,3 @@ def test_object_tools_use_default_yolox_s(pipeline, tmp_path, monkeypatch):
     assert model.name == "yolox-s"
     assert model.path == cfg.models_dir / "detectors/yolox_s.onnx"
     assert model.conf == .35
-
-
-def test_yolov8_override_preserves_original_threshold(tmp_path, monkeypatch):
-    cfg = load_settings({"paths": {"models_dir": str(tmp_path)}})
-    (tmp_path / "yolov8n.onnx").touch()
-    monkeypatch.setattr(detector, "YoloV8Detector", lambda path, **kwargs: SimpleNamespace(path=path, **kwargs))
-    old = make_detector(cfg, name="yolov8n")
-    assert old.path == tmp_path / "yolov8n.onnx" and old.conf == .25
-    cfg.set("detector.conf_threshold", .4)
-    assert make_detector(cfg, name="yolov8n").conf == .4
-    assert make_detector(cfg, name="yolov8n", conf=.1).conf == .1

@@ -4,7 +4,6 @@ paths:
   data_dir: data
   outputs_dir: outputs
   user_db: data/user.db
-  demo_db: data/demo.db
   calibration: b_recall/config/calibration.json
 
 runtime:
@@ -24,36 +23,26 @@ tts:
   mute_mic_during_playback: true
 
 detector:
-  type: yolox-s     # Model paths and alternatives are registered in vision/detector.py
-  model: null       # Optional custom YOLOv8n checkpoint for older configurations
-  input_size: 640
-  conf_threshold: null   # Explicit override for any detector, including --detector-conf
-  thresholds:
-    yolox-s: 0.35   # Other detectors retain their original 0.25 threshold
+  type: yolox-s
+  model: detectors/yolox_s.onnx
+  conf_threshold: 0.35
   iou_threshold: 0.45
   max_detections: 50
   ignore_classes: [person, dining table, chair, bed, couch, tv, laptop, keyboard, refrigerator, oven, sink, toilet]
 
 embedder:
-  type: mobilenet_v3_small   # mobilenet_v3_small (default) | tinyclip (optional, see docs/Model_Comparison.md)
   model: mobilenet_v3_small.tflite
   input_size: 224
   max_references: 3
   distinct_reference_max_cos: 0.97   # a new reference must be less similar than this to existing ones
-  # match thresholds are read from calibration.json (produced by scripts/calibrate.py);
-  # the values below are only fallbacks if calibration has not been run.
   fallback_min_similarity: 0.80
   fallback_margin: 0.04
-
-tinyclip:                   # optional; exported by scripts/export_tinyclip.py
-  vision_model: tinyclip/tinyclip_vision.onnx
-  text_model: tinyclip/tinyclip_text.onnx
-  tokenizer: tinyclip/tokenizer.json
 
 ocr:
   det_model: ch_PP-OCRv5_det_mobile.onnx
   rec_model: en_PP-OCRv5_rec_mobile.onnx
   det_limit_side: 960
+  plate_retry_side: 1600
   det_thresh: 0.3
   box_thresh: 0.5
   unclip_ratio: 1.6
@@ -69,7 +58,8 @@ quality:
 photos:
   max_saved: 10
   max_bytes: 4194304
-  use_vlm: false         # --photo-vlm enables the loopback Qwen3.5 vision server
+  pipeline: lightweight
+  use_vlm: true
   timeout_s: 45
   context_s: 90
 
@@ -78,14 +68,12 @@ router:
   timeout_s: 2.0          # per socket operation, rules fallback on error
 
 agent:
-  live: false             # enabled by live CLI, independent of perception backend
-  retry_min_similarity: 0.80
+  live: false             # enabled by the live and ask commands
   live_min_margin: 0.04
   live_max_age_s: 2.0
   live_confirmation_timeout_s: 15
   confirmation_timeout_s: 10
-  intent_parser: rules      # rules (default) | qwen35 | rules-qwen35 | functiongemma | hybrid (rules first, FunctionGemma when rules return unknown)
-  functiongemma_model: functiongemma/functiongemma-270m-it-q8_0.gguf
+  intent_parser: rules   # rules | rules-qwen35 | qwen35
   parking_frames: 5
   object_frames: 3
   consensus_min_agreement: 0.5
@@ -93,44 +81,3 @@ agent:
 privacy:
   save_raw_images: false
   save_raw_audio: false
-
-perception:
-  mode: baseline            # baseline (default) | qwen | hybrid | lfm | lfm-hybrid  (docs/PIPELINE_DECISION.md)
-  # baseline: PP-OCRv5 labels + YOLOX-S/guided-crop + MobileNetV3 objects
-  # qwen:     Qwen3-VL reads labels and selects objects; YOLO / MobileNet / OCR are blocked
-  # hybrid:   Qwen3-VL reads labels; objects use the original calibrated embedding pipeline
-
-qwen:                       # optional; python -m b_recall setup --backend qwen
-  model: qwen3vl/Qwen3VL-4B-Instruct-Q4_K_M.gguf
-  mmproj: qwen3vl/mmproj-Qwen3VL-4B-Instruct-F16.gguf
-  server_binary: qwen3vl/bin/llama-server      # llama.cpp b13401 (commit e9be3d8), CPU build
-  context: 4096
-  seed: 42
-  request_timeout_s: 120
-  startup_timeout_s: 180
-  label_max_side: 896       # parking / product frames are downscaled to this longest side before encoding
-  scene_max_side: 896       # object scene
-  ref_tile_w: 224           # enrolment views are tiled per candidate at this size
-  ref_tile_h: 126
-  parking_max_frames: 3     # frames read in OpenCV-quality order; stop early when 2 agree
-  keep_reference_images: memory   # memory (default; lost on restart -> re-enrolment) - never written to disk
-
-
-lfm:                        # optional; LiquidAI LFM3-VL-2B (lfm1.0 licence) via the same llama-server build
-  model: lfm_vl/LFM3-VL-2B-Q4_K_M.gguf
-  mmproj: lfm_vl/mmproj-LFM3-VL-2B-F16.gguf
-  revision: 1add221a5ea6c047fcf1eaaf2d247939d7cf8849   # LiquidAI/LFM3-VL-2B-GGUF
-  request_extra:            # LFM3-VL is a reasoning model; thinking off = parity with Qwen3-VL-Instruct and
-    chat_template_kwargs:   # keeps the JSON inside max_tokens (thinking on truncated every smoke request)
-      enable_thinking: false
-  server_binary: qwen3vl/bin/llama-server      # llama.cpp b13401 (>= b12088 required for LFM3-VL)
-  context: 4096
-  seed: 42
-  request_timeout_s: 120
-  startup_timeout_s: 180
-  label_max_side: 896
-  scene_max_side: 896
-  ref_tile_w: 224
-  ref_tile_h: 126
-  parking_max_frames: 3
-  keep_reference_images: memory

@@ -1,35 +1,14 @@
+.venv*/
 venv/
-outputs/
 __pycache__/
-*.pyc
+*.py[cod]
 .pytest_cache/
-data/*.db*
-*.zip
-ref/
-venv-export/
-reports/visual_eval/
-venv*/
 *.db
 *.db-*
-results/qwen_comparison/smoke*/
-results/qwen_comparison/*/logs/
-models/qwen3vl/
-# models/ and data_cache/ are committed (owner request); exceptions:
-# Qwen GGUFs + llama.cpp binaries -> GitHub Release models-v1
-models/qwen3vl/
-models/detectors/rtdetr-l.onnx
-models/functiongemma/*.gguf
-data_cache/coil-100.zip
-data_cache/coco/val0.parquet
+*.sqlite*
+data/
 outputs/
-# LFM3-VL GGUFs (>100 MB) -> GitHub Release assets, like the Qwen GGUFs
-models/lfm_vl
-results/lfm_comparison/smoke*/
-results/lfm_comparison/*/logs/
-
-models/qwen35/
-.venv/
-
-# Reproducible YOLOX checkpoints and local real-photo benchmark cache
-models/detectors/yolox_*.onnx
-data_cache/coco/val1.parquet
+models/
+data_cache/
+samples/
+.env

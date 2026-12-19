@@ -2,9 +2,7 @@
 from __future__ import annotations
 
 import json
-from decimal import Decimal
 
-import numpy as np
 
 from b_recall.memory.database import Database
 from b_recall.memory.vector_store import VectorStore

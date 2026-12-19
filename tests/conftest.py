@@ -1,4 +1,3 @@
-import json
 import sys
 from pathlib import Path
 
@@ -12,24 +11,11 @@ from b_recall.agent.state_machine import SimClock  # noqa: E402
 from b_recall.config import load_settings  # noqa: E402
 from b_recall.vision.camera import ReplayCamera  # noqa: E402
 
-GT = json.loads((REPO / "samples" / "ground_truth.json").read_text())
-MODELS_PRESENT = (REPO / "models").exists() and any((REPO / "models").rglob("*.onnx"))
-needs_models = pytest.mark.skipif(not MODELS_PRESENT, reason="model weights missing: run python -m b_recall setup")
-
-
-def parking_frames(pid):
-    e = {x["id"]: x for x in GT["parking"]}[pid]
-    return [REPO / p for p in e["frames"]]
-
-
-def product_frames(pid):
-    e = {x["id"]: x for x in GT["products"]}[pid]
-    return [REPO / p for p in e["frames"]]
-
-
-def story_paths(key):
-    v = GT["objects"]["story"][key]
-    return [REPO / v] if isinstance(v, str) else [REPO / x for x in v]
+FIELD = REPO / "outputs/field"
+needs_field = pytest.mark.skipif(not (FIELD / "aria-40.png").is_file(),
+                                 reason="optional real frames missing, see docs/Validation.md")
+needs_models = pytest.mark.skipif(not (REPO / "models/detectors/yolox_s.onnx").is_file(),
+                                  reason="run python -m b_recall setup")
 
 
 class Agent:

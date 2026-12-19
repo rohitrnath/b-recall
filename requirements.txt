@@ -1,34 +1,14 @@
-# B Recall - pinned versions actually installed and tested (Python 3.12.16, uv venv)
+# Desktop runtime for Python 3.12
 numpy==2.5.5
 onnxruntime==1.32.0
-opencv-python-headless==5.1.0.95
+opencv-python==5.1.0.95
 ai-edge-litert==2.4.1
 vosk==0.3.45
 piper-tts==1.9.2
-rapidocr==3.10.1          # only for its model download URLs; OCR pre/post-processing is in b_recall.vision.ocr
-pyclipper==1.4.0          # DB text-detection box unclip
-shapely==2.2.0
+pyclipper==1.4.0
 soundfile==0.14.0
 scipy==1.18.1
 psutil==7.2.2
 pyyaml==6.0.5
 pillow==13.0.0
-matplotlib==3.11.2        # charts (scripts/make_charts.py)
-onnx==1.23.2              # parameter / MAC counting (benchmarks/complexity.py)
-tflite==2.18.0            # TFLite flatbuffer inspection (benchmarks/complexity.py)
-pytest==9.2.0
-# optional, live microphone only: sounddevice
-# optional alternative models (docs/Model_Comparison.md):
-tokenizers==0.23.3        # TinyCLIP text tokenizer at runtime (tokenizers 1.0 dropped the .encode API used here)
-llama-cpp-python==0.3.38  # FunctionGemma GGUF; prebuilt CPU wheel: pip install llama-cpp-python==0.3.38 --only-binary=:all: --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
-jinja2==3.1.6             # renders the FunctionGemma chat template stored in the GGUF
-markupsafe==3.0.3
-diskcache==5.6.3
-# export only (venv-export, not needed at runtime): torch 2.16.0+cpu, transformers 5.27.1, onnxscript
-pycocotools==2.0.11      # COCO mAP for the detector comparison (b_recall/benchmarks/detectors.py)
-pyarrow==26.0.1           # reads the COCO val parquet shard
-# detector export only (venv-export): ultralytics 8.4.244 (AGPL-3.0); torchvision removed there because the PyPI wheel did not match torch 2.16 CPU
-# optional Qwen3-VL backend (perception.mode: qwen|hybrid): no extra Python packages (stdlib HTTP client to a
-#   127.0.0.1 llama-server). Native binary: llama.cpp b13401 (e9be3d8f) built by scripts/build_llama_cpp.sh
-#   (CPU, GGML_NATIVE=ON, LLAMA_CURL=OFF, LLAMA_OPENSSL=OFF); GGUFs via: python -m b_recall setup --backend qwen
-#   parameter counting in the comparison report reads GGUF tensors with gguf-py from that llama.cpp checkout.
+sounddevice==0.5.6

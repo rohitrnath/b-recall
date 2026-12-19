@@ -8,7 +8,6 @@ from __future__ import annotations
 import math
 import time
 from dataclasses import dataclass, field
-from pathlib import Path
 
 import cv2
 import numpy as np
@@ -48,9 +47,9 @@ class TextDetector:
         self.limit_side, self.thresh, self.box_thresh = limit_side, thresh, box_thresh
         self.unclip_ratio, self.min_size = unclip_ratio, min_size
 
-    def preprocess(self, img_bgr):
+    def preprocess(self, img_bgr, limit_side=None):
         h, w = img_bgr.shape[:2]
-        r = min(1.0, self.limit_side / max(h, w))
+        r = min(1.0, (limit_side or self.limit_side) / max(h, w))
         nh = max(32, int(round(h * r / 32)) * 32)
         nw = max(32, int(round(w * r / 32)) * 32)
         x = cv2.resize(img_bgr, (nw, nh)).astype(np.float32) / 255.0
@@ -156,9 +155,9 @@ class OcrEngine:
         if self.profiler is not None:
             self.profiler.add(name, (time.perf_counter_ns() - t0) / 1e6)
 
-    def run(self, img_bgr) -> list[OcrLine]:
+    def run(self, img_bgr, *, limit_side=None) -> list[OcrLine]:
         t0 = time.perf_counter_ns()
-        x, scale = self.det.preprocess(img_bgr)
+        x, scale = self.det.preprocess(img_bgr, limit_side)
         prob = self.det.infer(x)
         self._p("ocr_text_detection", t0)
         t0 = time.perf_counter_ns()

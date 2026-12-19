@@ -1,1 +1,1 @@
-"""Optional Qwen3-VL (llama.cpp) perception backend. Not imported unless perception.mode != baseline."""
+"""Local Qwen3.5 visual question answering."""

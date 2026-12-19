@@ -56,9 +56,7 @@ class Settings:
         return {}
 
     def match_thresholds(self) -> tuple[float, float, str]:
-        key = "object_matching" if (self.get("embedder.type") or "mobilenet_v3_small") == "mobilenet_v3_small" \
-            else f"object_matching_{self.get('embedder.type')}"
-        cal = self.calibration().get(key, {})
+        cal = self.calibration().get("object_matching", {})
         if "min_similarity" in cal and "margin" in cal:
             return float(cal["min_similarity"]), float(cal["margin"]), "calibrated"
         return (float(self.get("embedder.fallback_min_similarity")),
@@ -72,3 +70,15 @@ def load_settings(overrides: dict | None = None, yaml_path: str | Path | None = 
     if overrides:
         _deep_update(data, copy.deepcopy(overrides))
     return Settings(data)
+
+
+def pipeline_settings(pipeline="lightweight", orchestrator="rules", detector_conf=None):
+    """Keep CLI, GUI, and full-frame replay on identical routing and quality gates."""
+    if pipeline not in ("lightweight", "generic"):
+        raise ValueError("Choose lightweight or generic")
+    s = load_settings({"agent": {"live": True, "intent_parser": orchestrator},
+                       "photos": {"pipeline": pipeline, "use_vlm": True}})
+    s.set("agent.confirmation_timeout_s", s.get("agent.live_confirmation_timeout_s"))
+    if detector_conf is not None:
+        s.set("detector.conf_threshold", detector_conf)
+    return s

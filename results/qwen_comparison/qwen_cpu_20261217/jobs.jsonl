@@ -1,8 +1,0 @@
-{"phase": "accuracy", "backend": "baseline", "threads": 4, "rc": 0, "wall_s": 47.3, "finished": "2026-12-17T08:15:57.667067+05:30"}
-{"phase": "accuracy", "backend": "qwen", "threads": 4, "rc": 0, "wall_s": 8328.2, "finished": "2026-12-17T10:34:45.834780+05:30"}
-{"phase": "accuracy", "backend": "hybrid", "threads": 4, "rc": 0, "wall_s": 3224.1, "finished": "2026-12-17T11:28:29.943475+05:30"}
-{"phase": "transitions", "backend": "baseline", "threads": 4, "rc": 0, "wall_s": 9.1, "finished": "2026-12-17T11:28:39.025900+05:30"}
-{"phase": "transitions", "backend": "qwen", "threads": 4, "rc": 0, "wall_s": 635.2, "finished": "2026-12-17T11:39:14.259386+05:30"}
-{"phase": "transitions", "backend": "hybrid", "threads": 4, "rc": 0, "wall_s": 491.0, "finished": "2026-12-17T11:47:25.287595+05:30"}
-{"phase": "workflow", "backend": "baseline", "threads": 4, "reps": 30, "rc": 0, "wall_s": 838.0, "finished": "2026-12-17T12:01:23.276398+05:30"}
-{"phase": "workflow", "backend": "qwen", "threads": 4, "reps": 5, "rc": 0, "wall_s": 1411.5, "finished": "2026-12-17T12:24:54.741415+05:30"}

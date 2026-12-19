@@ -15,7 +15,7 @@ clear delete forget reset remove parking location spot
 the price of this product is cheaper than last time compare expensive cost save it
 what objects do you things items list memories
 scan look at check kitchen shelf study desk table drawer bag bedroom living room office counter
-work bottle water wallet keys phone mobile cup mug glasses bag backpack laptop charger umbrella book
+work bottle water wallet keys phone mobile cup mug glasses bag backpack laptop charger umbrella book clock bowl
 blue red black green white brown leather coffee
 leave put left find a an on in at near under inside beside of to
 please update its new as before have you this recall hey bee b kept here
@@ -25,7 +25,7 @@ please update its new as before have you this recall hey bee b kept here
 # Phrase grammar for Vosk restricted mode: supported command templates with object / location slots.
 # Built from the product's command set (NOT from the held-out test phrases), plus single words as fallback.
 _OBJS = ["bottle", "work bottle", "water bottle", "wallet", "keys", "phone", "mug", "cup", "blue mug", "bag",
-         "backpack", "glasses", "laptop", "charger", "umbrella", "book"]
+         "backpack", "glasses", "laptop", "charger", "umbrella", "book", "clock", "bowl"]
 _LOCS = ["kitchen shelf", "study desk", "desk", "table", "shelf", "drawer", "bag", "counter", "bedroom", "office"]
 _TEMPLATES = [
     "remember where i parked", "remember where i parked my car", "remember my parking spot",

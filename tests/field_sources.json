@@ -1,0 +1,93 @@
+{
+  "sample.vrs": {
+    "frames": [
+      12,
+      42,
+      48,
+      72,
+      78,
+      84,
+      90,
+      102
+    ],
+    "rotate_clockwise": true,
+    "url": "https://raw.githubusercontent.com/facebookresearch/projectaria_tools/8db1ea8e0a6b8820a26d949078c9cbfedb7d7c94/data/gen1/mps_sample/sample.vrs",
+    "sha256": "d57f00af3f4fd35241afcf0c604c9e65c4e320d17f28a3ad6a3c09a42bf36821"
+  },
+  "aria.vrs": {
+    "frames": [
+      40,
+      80,
+      120,
+      180,
+      340,
+      380
+    ],
+    "rotate_clockwise": false,
+    "url": "https://www.projectaria.com/async/sample/download/?bucket=core&filename=aria_gen2_sample_data_1.vrs",
+    "sha256": "52e78d73dfc12b1d551292e0598b2babc7851c83297ebaab318686fb372f5c7f"
+  },
+  "road27.jpg": {
+    "plate_sha256": null,
+    "url": "https://huggingface.co/datasets/Dataclusterlabspvtltd/indian-number-plates-dataset/resolve/2bb7cd4e46e58af4f6fa413ce8e205ac69e605a7/images/image_0028.jpg",
+    "sha256": "b98328fb9b4e64bd13206ff74a2911e36f2a5b1f0f3c10b0a7a9d1ad4bd98950"
+  },
+  "road30.jpg": {
+    "plate_sha256": "c1b277a117b07239edb0c07784613404a0c21f4a87958804274bebd2ac25eb9c",
+    "url": "https://huggingface.co/datasets/Dataclusterlabspvtltd/indian-number-plates-dataset/resolve/2bb7cd4e46e58af4f6fa413ce8e205ac69e605a7/images/image_0031.jpg",
+    "sha256": "781b9bca938035f4a978853fafe59adae940ad8c6cc271254cf22f37e433e88b"
+  },
+  "road34.jpg": {
+    "plate_sha256": "9251a71e0ed820132698bd3cffa97a58564fb6175b0e9a35bf286779c27c5295",
+    "url": "https://huggingface.co/datasets/Dataclusterlabspvtltd/indian-number-plates-dataset/resolve/2bb7cd4e46e58af4f6fa413ce8e205ac69e605a7/images/image_0035.jpg",
+    "sha256": "7ffdc0965e37606492aa9b7ef4768af50d4e75124d6d65f8bf6943de6f8d77ca"
+  },
+  "road35.jpg": {
+    "plate_sha256": "0644663cc6aba12534eca0462ff8a884186a048aa1f39130386561e455cb7bf4",
+    "url": "https://huggingface.co/datasets/Dataclusterlabspvtltd/indian-number-plates-dataset/resolve/2bb7cd4e46e58af4f6fa413ce8e205ac69e605a7/images/image_0036.jpg",
+    "sha256": "aaf8623d46e3cdaadee917f4d7ca3fc3bb268b0521d6bf5b07270a0696d76f42"
+  },
+  "road36.jpg": {
+    "plate_sha256": "20843612470e37ec1b34c2c4bd98a592bd8709d0a5d24633a67e1304adb4b985",
+    "url": "https://huggingface.co/datasets/Dataclusterlabspvtltd/indian-number-plates-dataset/resolve/2bb7cd4e46e58af4f6fa413ce8e205ac69e605a7/images/image_0037.jpg",
+    "sha256": "8d47bbfe88ed4d1b9ca6e712453c8c78a71882aed73cc5da7ba4d27e2de11994"
+  },
+  "road37.jpg": {
+    "plate_sha256": "025ca1e829961b1c872d8da9bdae0ae5dccbf9d98ca408e3b6068b34a9520b34",
+    "url": "https://huggingface.co/datasets/Dataclusterlabspvtltd/indian-number-plates-dataset/resolve/2bb7cd4e46e58af4f6fa413ce8e205ac69e605a7/images/image_0038.jpg",
+    "sha256": "fba2ed93cbc06a33e7625028315ec16d0d410000123892b704b6ec2a93f119f4"
+  },
+  "road40.jpg": {
+    "plate_sha256": "48420c00bdf677e997132e98d425ef84522fc3320b3ed2903f543585f40b1d5b",
+    "url": "https://huggingface.co/datasets/Dataclusterlabspvtltd/indian-number-plates-dataset/resolve/2bb7cd4e46e58af4f6fa413ce8e205ac69e605a7/images/image_0041.jpg",
+    "sha256": "70a63dfdfa790a5afae1b2ea935ff754cef11ce21755e1ac3f5f00ac46874385"
+  },
+  "road41.jpg": {
+    "plate_sha256": "bcef9567d57223f30e911d157a242be93f9cc1d4cc510eafad15a59d205d325a",
+    "url": "https://huggingface.co/datasets/Dataclusterlabspvtltd/indian-number-plates-dataset/resolve/2bb7cd4e46e58af4f6fa413ce8e205ac69e605a7/images/image_0042.jpg",
+    "sha256": "341aa0b9803fcc909124809204161eb39ee1e97edb52531f53843e5965b8c6b4"
+  },
+  "road43.jpg": {
+    "plate_sha256": "8c79e6d9af257f2fd8ab9b18ec56ec1769a63eb12b5fb0a3476915be9e34eedc",
+    "url": "https://huggingface.co/datasets/Dataclusterlabspvtltd/indian-number-plates-dataset/resolve/2bb7cd4e46e58af4f6fa413ce8e205ac69e605a7/images/image_0044.jpg",
+    "sha256": "422c58592d8d066376764939aa7de072ddde40ff7c2b032b80c351e7f934a8e4"
+  },
+  "road44.jpg": {
+    "plate_sha256": "57dd27131c5ccd8c8c9ce6151150e3801ce24249acabcb43790896178025ad7a",
+    "url": "https://huggingface.co/datasets/Dataclusterlabspvtltd/indian-number-plates-dataset/resolve/2bb7cd4e46e58af4f6fa413ce8e205ac69e605a7/images/image_0045.jpg",
+    "sha256": "7796d9584f7daeee8f8b4e5febf453b35dbde5b5ff1d4ba97886ad0f5a1cda36"
+  },
+  "road46.jpg": {
+    "plate_sha256": "201631cc3da5d677811c80c28efda1641993fe6a6913eaf2edeb52d048ba8b0e",
+    "url": "https://huggingface.co/datasets/Dataclusterlabspvtltd/indian-number-plates-dataset/resolve/2bb7cd4e46e58af4f6fa413ce8e205ac69e605a7/images/image_0047.jpg",
+    "sha256": "3345e4376df4e578c38ce13d3b71cd8bae38673dc2de0f0297b9a9057a1d99fd"
+  },
+  "park69-3.jpg": {
+    "url": "https://huggingface.co/datasets/shangzx/Underground-Parking-Lot-Empty-Slot-Detection-Dataset/resolve/0a839e6b7c68cc6fea4df6deb79fdac700727b4f/ec7233bdace4c0587200b4819e052e73.jpg",
+    "sha256": "bcbff71105c2ca179db1a2b811ccecd32c4639705a010d998494491fd483959b"
+  },
+  "park69-0.jpg": {
+    "url": "https://huggingface.co/datasets/shangzx/Underground-Parking-Lot-Empty-Slot-Detection-Dataset/resolve/0a839e6b7c68cc6fea4df6deb79fdac700727b4f/66bf2a1d0d67753452212683bb628b74.jpg",
+    "sha256": "2b1e034ffa98b932e39a1b782e33056740165011b547fd54b2c0eeb6bc251a59"
+  }
+}

@@ -1,10 +1,9 @@
-"""Agent tools. Each tool declares the models it needs; models are loaded lazily (ModelHub),
+"""Agent tools load models lazily,
 so e.g. 'Where did I park?' runs no neural network and never activates the camera."""
 from __future__ import annotations
 
 import re
 from decimal import Decimal
-from pathlib import Path
 
 import numpy as np
 
@@ -15,68 +14,10 @@ from b_recall.skills import parking_memory as pm
 from b_recall.skills import product_memory as prm
 from b_recall.skills.text_utils import group_rows
 from b_recall.utils.logger import get_logger
-from b_recall.vision.preprocessing import assess_quality, center_crop, crop_box, object_crop
+from b_recall.vision.preprocessing import assess_quality, center_crop, object_crop
 from b_recall.vision.tracker import dedup_embeddings
 
 log = get_logger("b_recall.tools")
-
-TOOL_MODELS = {
-    "ask_view": [],
-    "save_photo": [],
-    "ask_photo": [],
-    "list_photos": [],
-    "delete_photo": [],
-    "remember_parking": ["ocr_det", "ocr_rec", "embedder"],   # embedder = optional scene embedding
-    "recall_parking": [],
-    "verify_parking": ["ocr_det", "ocr_rec"],
-    "clear_parking": [],
-    "register_object": ["detector", "embedder"],
-    "recognize_object": ["detector", "embedder"],
-    "update_object_location": [],
-    "recall_object": [],
-    "last_seen_object": [],
-    "scan_scene": ["detector", "embedder"],
-    "remember_product_price": ["ocr_det", "ocr_rec", "embedder"],
-    "compare_product_price": ["ocr_det", "ocr_rec", "embedder"],
-    "list_memories": [],
-    "forget_memory": [],
-    "confirm_action": [],
-    "cancel_action": [],
-}
-NEEDS_CAMERA = {k for k, v in TOOL_MODELS.items() if v} | {"save_photo", "ask_view"}
-PERCEPTION_MODES = ("baseline", "qwen", "hybrid", "lfm", "lfm-hybrid", "lfm-router")
-# VLM settings section per mode; full-VLM modes also select objects with the VLM (no YOLO / MobileNet / OCR)
-VLM_SECTION = {"qwen": "qwen", "hybrid": "qwen", "lfm": "lfm", "lfm-hybrid": "lfm", "lfm-router": "lfm"}
-# lfm-router (design variant): parking = baseline OCR, shopping labels = LFM3-VL transcription + rules parser,
-# objects = baseline embeddings
-OCR_PARKING_MODES = {"lfm-router"}
-PARKING_TOOLS = {"remember_parking", "verify_parking"}
-FULL_VLM_MODES = {"qwen", "lfm"}
-VLM_TAG = {"qwen": "qwen3vl", "lfm": "lfm3vl"}
-LABEL_TOOLS = {"remember_parking", "verify_parking", "remember_product_price", "compare_product_price"}
-OBJECT_TOOLS = {"register_object", "recognize_object", "scan_scene"}
-BLOCKED_IN_QWEN = {"detector", "embedder", "ocr", "ocr_det", "ocr_rec"}
-
-
-def tool_models(tool: str, mode: str = "baseline") -> list[str]:
-    """Models a tool may run in a perception mode (documentation + routing tests)."""
-    base = TOOL_MODELS.get(tool, [])
-    if mode == "baseline" or not base:
-        return base
-    if mode in OCR_PARKING_MODES and tool in PARKING_TOOLS:
-        return base
-    tag = VLM_TAG[VLM_SECTION[mode]]
-    full = mode in FULL_VLM_MODES
-    if tool in LABEL_TOOLS:
-        return [tag]
-    if tool in OBJECT_TOOLS:
-        return [] if (full and tool == "register_object") else ([tag] if full else base)
-    return base
-
-
-class RoutingViolation(RuntimeError):
-    """A model that the active perception mode forbids was requested (e.g. OCR in qwen mode)."""
-
 
 class NeedsClarification(Exception):
     """Perception could not produce a trustworthy reading (invalid output, timeout, truncation, conflict).
@@ -95,12 +36,6 @@ class ModelHub:
         self._m: dict = {}
         self.invoked: set[str] = set()
         self.load_ms: dict[str, float] = {}
-        self.mode = settings.get("perception.mode") or "baseline"
-        if self.mode not in PERCEPTION_MODES:
-            raise ValueError(f"perception.mode must be one of {PERCEPTION_MODES}, got {self.mode!r}")
-        self.blocked: list[str] = []          # attempted forbidden model calls (must stay empty)
-        self.vlm_section = VLM_SECTION.get(self.mode)
-        self.vlm_tag = VLM_TAG.get(self.vlm_section)
 
     def _path(self, key):
         return self.s.models_dir / key
@@ -108,12 +43,7 @@ class ModelHub:
     def get(self, name: str):
         import time
 
-        if self.mode in FULL_VLM_MODES and name in BLOCKED_IN_QWEN:
-            self.blocked.append(name)
-            raise RoutingViolation(f"{name} is not allowed in perception mode '{self.mode}'")
-        if name == "qwen" and not self.vlm_section:
-            raise RoutingViolation(f"no VLM in perception mode '{self.mode}'")
-        self.invoked.add(self.vlm_tag if name == "qwen" else name)
+        self.invoked.add(name)
         if name in self._m:
             return self._m[name]
         t0 = time.perf_counter_ns()
@@ -132,13 +62,6 @@ class ModelHub:
                           threads=self.threads, profiler=self.profiler, min_conf=self.s.get("ocr.min_rec_confidence"),
                           limit_side=self.s.get("ocr.det_limit_side"), thresh=self.s.get("ocr.det_thresh"),
                           box_thresh=self.s.get("ocr.box_thresh"), unclip_ratio=self.s.get("ocr.unclip_ratio"))
-        elif name == "qwen":
-            # hub key "qwen" = the active mode's VLM (Qwen3-VL or LFM3-VL), kept for compatibility
-            from b_recall.vlm.qwen_perception import perception_class
-
-            ld = self.s.get(f"{self.vlm_section}.log_dir")
-            m = perception_class(self.vlm_section)(self.s, self.threads, self.profiler,
-                                                   log_dir=Path(ld) if ld else None)
         else:
             raise KeyError(name)
         self.load_ms[name] = (time.perf_counter_ns() - t0) / 1e6
@@ -146,16 +69,10 @@ class ModelHub:
         return m
 
     def loaded(self) -> list[str]:
-        return sorted(k for k, v in self._m.items() if k != "qwen" or v.loaded)
-
-    def qwen_loaded(self) -> bool:
-        q = self._m.get("qwen")
-        return bool(q and q.loaded)
+        return sorted(self._m)
 
     def close(self):
-        q = self._m.pop("qwen", None)
-        if q is not None:
-            q.close()
+        self._m.clear()
 
 
 class AgentTools:
@@ -173,15 +90,6 @@ class AgentTools:
                          min_brightness=settings.get("quality.min_brightness"),
                          max_brightness=settings.get("quality.max_brightness"))
         self.last_visual: dict = {}     # for visualisation / debugging
-        self.mode = hub.mode
-        self.labels_qwen = self.mode in VLM_SECTION
-        self.parking_qwen = self.labels_qwen and self.mode not in OCR_PARKING_MODES
-        self.objects_qwen = self.mode in FULL_VLM_MODES
-        sec = VLM_SECTION.get(self.mode, "qwen")
-        self.qwen_max_frames = int(settings.get(f"{sec}.parking_max_frames") or 3)
-        # qwen mode: enrolment views are kept in process memory only (lost on restart -> re-enrolment)
-        self.qwen_gallery: dict[int, list] = {}
-        self.turn_qwen_calls: list[dict] = []
 
     # ------------------------------------------------------------ helpers
     def _capture(self, n):
@@ -230,54 +138,10 @@ class AgentTools:
         self.last_visual = {"kind": "ocr", "frames": [(f.image, lines) for f, q, lines, rows in out]}
         return out
 
-    def _qwen_call(self, fn, *a):
-        q = self.hub.get("qwen")
-        with self.prof.stage("qwen_inference"):
-            out, rec = fn(q, *a)
-        self.turn_qwen_calls.append(rec)
-        if rec.get("server_load_ms"):
-            self.prof.add("model_loading", rec["server_load_ms"])
-        return out, rec
-
-    def _read_parking_qwen(self, frames):
-        """Qwen3-VL reads frames in OpenCV-quality order (shared quality check), up to
-        qwen.parking_max_frames, stopping early when two frames agree; then the SAME multi-frame
-        consensus as the baseline decides. Any invalid/timeout/truncated answer -> clarification."""
-        with self.prof.stage("image_preprocessing"):
-            qs = [assess_quality(f.image, **self.q_kw) for f in frames]
-        order = sorted(range(len(frames)), key=lambda i: -qs[i].score)
-        readings, quals, res, vis = [], [], [], []
-        for i in order[: self.qwen_max_frames]:
-            fr, rec = self._qwen_call(lambda q, img: q.read_parking_frame(img), frames[i].image)
-            if fr is None:
-                raise NeedsClarification("I couldn't read the sign reliably. Please look directly at the pillar "
-                                         "sign and ask again.", rec.get("error") or "")
-            readings.append(fr); quals.append(qs[i].score); res.append((frames[i], qs[i], [], []))
-            vis.append((frames[i].image, []))
-            ne = [r for r in readings if not r.empty()]
-            if len(ne) >= 2 and all((r.floor, r.zone, r.bay_raw, r.landmark) ==
-                                    (ne[0].floor, ne[0].zone, ne[0].bay_raw, ne[0].landmark) and not r.alternatives
-                                    for r in ne):
-                break
-            if len(readings) >= 2 and not ne:
-                break                                   # two frames with no parking text: stop
-        self.last_visual = {"kind": "ocr", "frames": vis}
-        ne = [r for r in readings if not r.empty()]
-        keys = [(r.floor, r.zone, r.bay_raw, r.landmark) for r in ne]
-        if len(ne) >= 2 and max(keys.count(k) for k in keys) < 2:
-            # Qwen policy: frames that disagree with no two in agreement are a conflict -> ask, write nothing.
-            raise NeedsClarification("The frames I read disagree, so I won't guess. Please look directly at the "
-                                     "pillar sign and ask again.", "conflict:" + ";".join(map(str, keys)))
-        with self.prof.stage("ocr_postprocessing"):
-            reading = pm.consensus(readings, quals, self.s.get("agent.consensus_min_agreement"))
-        return reading, res
-
     def _read_parking(self, n):
         frames = self._capture(n)
         if not frames:
             return None, []
-        if self.parking_qwen:
-            return self._read_parking_qwen(frames)
         res = self._ocr_frames(frames)
         with self.prof.stage("ocr_postprocessing"):
             readings = [pm.extract_frame(rows) for _, _, _, rows in res]
@@ -296,8 +160,6 @@ class AgentTools:
 
     def _object_crops(self, frame, name: str | None, all_objects=False):
         det = self.hub.get("detector")
-        with self.prof.stage("image_preprocessing"):
-            pass
         dets = det.detect(frame.image)
         crops = []
         with self.prof.stage("object_cropping"):
@@ -310,6 +172,16 @@ class AgentTools:
                     c, box = center_crop(frame.image, 0.5)
                     crops.append((c, box, None, "guided_center_crop"))
             else:
+                expected = om.coco_classes_for(name or "")
+                if expected:
+                    matches = [d for d in dets if d.label in expected]
+                    if not matches:
+                        raise NeedsClarification("I couldn't locate that item. Move closer and try again.",
+                                                 "target_missing")
+                    if len(matches) > 1:
+                        self.last_visual = {"kind": "objects", "frames": [(frame.image, dets, None)]}
+                        raise NeedsClarification("I see multiple items of that type. Show just one.",
+                                                 "multiple_targets")
                 target, how = om.select_target(dets, name or "", frame.image.shape, self.ignore)
                 if target is not None:
                     crops.append((object_crop(frame.image, target.box), target.box, target.label, how))
@@ -328,17 +200,16 @@ class AgentTools:
         if reading is None or (reading.bay is None and reading.landmark is None and reading.zone is None):
             return {"response": "I couldn't read a parking sign. Please look directly at the pillar sign and try again.",
                     "reading": reading.to_dict() if reading else None}
-        scene_vec = None
+        if reading.ambiguous:
+            codes = [reading.code()] + [alt["code"] for alt in reading.alternatives]
+            detail = ", ".join(dict.fromkeys(code for code in codes if code))
+            message = f"I can see {detail}. " if reading.alternatives else "The signs disagree. "
+            return {"response": message + "Show just one parking number before saving.",
+                    "clarification": True, "clarification_reason": "ambiguous_parking", "reading": reading.to_dict()}
         good = [f for f, q, _, _ in res if q.acceptable] or [res[0][0]]
-        if self.mode == "baseline":           # optional scene embedding: baseline only (no MobileNet otherwise)
-            with self.prof.stage("scene_embedding"):
-                scene_vec = self._embed_crop(good[0].image)
+        with self.prof.stage("scene_embedding"):
+            scene_vec = self._embed_crop(good[0].image)
         text = pm.describe(reading.floor, reading.zone, reading.bay_raw, reading.landmark) + "."
-        if reading.alternatives:
-            alts = ", ".join(a["code"] for a in reading.alternatives)
-            text += f" I can also see {alts}, so please check the number."
-        elif reading.ambiguous:
-            text += " Some frames disagreed, so please double-check."
         existing = self.repo.active_parking()
         if existing:
             text += " This will replace your previous parking location."
@@ -389,15 +260,13 @@ class AgentTools:
     def register_object(self, name: str, location: str | None):
         if not name:
             return {"response": "What should I call this object?"}
-        if self.objects_qwen:
-            return self._register_object_qwen(name, location)
         frames = self._capture(int(self.s.get("agent.object_frames")))
         vecs, quals, labels, hows = [], [], [], []
         vis = []
         for f in frames:
             dets, crops = self._object_crops(f, name)
             crop, box, label, how = crops[0]
-            if not crop.size:
+            if not crop.size or min(crop.shape[:2]) < 24:
                 continue
             q = assess_quality(crop, **self.q_kw)
             if self.live and not q.acceptable:
@@ -406,7 +275,7 @@ class AgentTools:
             vecs.append(v); quals.append(q.score); labels.append(label); hows.append(how)
             vis.append((f.image, dets, box))
         if not vecs:
-            raise NeedsClarification("Please centre the object and hold it still.", "poor_crop")
+            raise NeedsClarification("Please move closer to the object and hold still.", "poor_crop")
         self.last_visual = {"kind": "objects", "frames": vis}
         order = sorted(range(len(vecs)), key=lambda i: -quals[i])
         keep = [order[i] for i in dedup_embeddings([vecs[i] for i in order], self.ref_max_cos)][: self.max_refs]
@@ -451,131 +320,6 @@ class AgentTools:
         self.fsm.set_pending("register_object", payload, commit, f"Okay, I won't save your {name}.")
         return {"response": text, **payload}
 
-    # ------------------------------------------------------------ qwen object path (no YOLO / MobileNet)
-    def _register_object_qwen(self, name, location):
-        from b_recall.vlm.qwen_perception import reference_crop
-
-        frames = self._capture(int(self.s.get("agent.object_frames")))
-        with self.prof.stage("image_preprocessing"):
-            qs = [assess_quality(f.image, **self.q_kw).score for f in frames]
-        order = sorted(range(len(frames)), key=lambda i: -qs[i])[: self.max_refs]
-        with self.prof.stage("object_cropping"):
-            refs = [reference_crop(frames[i].image) for i in order]       # guided centre crop (OpenCV only)
-        self.last_visual = {"kind": "objects", "frames": [(f.image, [], None) for f in frames]}
-        existing = self.repo.find_object(name)
-        cat = om.category_of(name)
-        captured = frames[0].captured_at if frames else self.clock()
-        payload = {"name": name, "location": location, "refs": len(refs), "crop_method": ["guided_center_crop"] * len(refs),
-                   "reference_storage": "memory"}
-        seen = "I see an object in the centre of your view."
-        loc_txt = f" {location}" if location else ""
-        if existing and existing["name"] == name.lower():
-            text = f"{seen} You already have a {name}. Should I add these views to it" +                    (f" and set its location to {location_noun(location)}?" if location else "?")
-
-            def commit():
-                with self.prof.stage("sqlite_write"):
-                    oid = existing["id"]
-                    self.repo.register_object(name, cat, [], [], location or
-                                              (self.repo.latest_confirmed(oid) or {}).get("location"),
-                                              captured, self.clock(), None)
-                g = self.qwen_gallery.setdefault(oid, [])
-                g.extend(refs[: max(0, self.max_refs - len(g))])
-                return f"Okay, I updated your {name}."
-        else:
-            text = f"{seen} Should I remember this as your {name}{loc_txt.replace(' my ', ' your ')}?"
-
-            def commit():
-                with self.prof.stage("sqlite_write"):
-                    oid = self.repo.register_object(name, cat, [], [], location, captured, self.clock(), None)
-                self.qwen_gallery[oid] = list(refs)
-                return f"Okay, I'll remember your {name}" + (f" {location}." if location else ".")
-
-        self.fsm.set_pending("register_object", payload, commit, f"Okay, I won't save your {name}.")
-        return {"response": text, **payload}
-
-    def _qwen_gallery_live(self):
-        live = {o["id"]: o for o in self.repo.list_objects()}
-        gal = {oid: v for oid, v in self.qwen_gallery.items() if oid in live and v}
-        missing = [live[oid]["name"] for oid in live if oid not in gal]
-        return gal, missing
-
-    @staticmethod
-    def _reenrol_text(names):
-        lst = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
-        return (f"I don't have reference views of your {lst} in this session, so I can't recognise "
-                f"{'it' if len(names) == 1 else 'them'} visually. Please show me your {names[0]} again to re-enrol it.")
-
-    def _qwen_select(self, frame, gallery):
-        sel, rec = self._qwen_call(lambda q, img, g: q.match_objects(img, g), frame.image, gallery)
-        if sel is None:
-            raise NeedsClarification("I couldn't compare this view reliably. Please look at the object again.",
-                                     rec.get("error") or "")
-        return sel
-
-    def _scan_scene_qwen(self, location):
-        gal, missing = self._qwen_gallery_live()
-        if not gal:
-            return {"response": self._reenrol_text(missing), "matches": [], "needs_reenrolment": missing}
-        frames = self._capture(1)
-        if not frames:
-            return {"response": "I couldn't capture the scene."}
-        f = frames[0]
-        sel = self._qwen_select(f, gal)
-        self.last_visual = {"kind": "objects", "frames": [(f.image, [], None)]}
-        if not sel:
-            return {"response": "I don't see any of your remembered objects here.", "matches": []}
-        matches = []
-        for oid in sel:                                   # names resolved only after selection
-            matches.append({"object_id": oid, "name": self._owner_label(oid), "score": None, "margin": None,
-                            "how": f"{self.hub.vlm_tag}_selection"})
-            if not self.live:
-                with self.prof.stage("sqlite_write"):
-                    self.repo.add_observation(oid, location, f.captured_at, None, False, None, "scan")
-        names = " and ".join(f"your {m['name']}" for m in matches)
-        if location:
-            q = f" Should I update {'its' if len(matches) == 1 else 'their'} location to {location_noun(location)}?"
-            captured = f.captured_at
-
-            def commit():
-                with self.prof.stage("sqlite_write"):
-                    for m in matches:
-                        self.repo.add_observation(m["object_id"], location, captured, None, True,
-                                                  self.clock(), "scan_confirmed")
-                return "Okay, I updated the location."
-
-            self.fsm.set_pending("update_object_location", {"matches": matches, "location": location}, commit,
-                                 "Okay, I'll keep the previous location.")
-            return {"response": f"This looks like {names}.{q}", "matches": matches}
-        return {"response": f"This looks like {names}.", "matches": matches}
-
-    def _recognize_object_qwen(self, name):
-        if not self.repo.list_objects():
-            return {"response": "I don't have any remembered objects yet."}
-        target = self.repo.find_object(name) if name else None
-        if name and not target:
-            return {"response": f"I don't remember an object called {name}."}
-        gal, missing = self._qwen_gallery_live()
-        if target and target["id"] not in gal:
-            return {"response": self._reenrol_text([target["name"]]), "needs_reenrolment": [target["name"]]}
-        if not gal:
-            return {"response": self._reenrol_text(missing), "needs_reenrolment": missing}
-        f = self._capture(1)[0]
-        sel = self._qwen_select(f, gal)          # target name is never sent; whole gallery, anonymous IDs
-        self.last_visual = {"kind": "objects", "frames": [(f.image, [], None)]}
-        res = {"decision": "match" if sel else "unknown", "selected": sel, "how": f"{self.hub.vlm_tag}_selection"}
-        if target:
-            if target["id"] in sel:
-                if not self.live:
-                    with self.prof.stage("sqlite_write"):
-                        self.repo.add_observation(target["id"], None, f.captured_at, None, False, None, "recognize")
-                return {"response": f"Yes, this looks like your {target['name']}.", **res}
-            if sel:
-                return {"response": f"No, this looks like your {self._owner_label(sel[0])}, not your {target['name']}.", **res}
-            return {"response": f"I don't think this is your {target['name']}.", **res}
-        if sel:
-            return {"response": f"This looks like your {self._owner_label(sel[0])}.", **res}
-        return {"response": "I don't recognise this object.", **res}
-
     def _match_crops(self, crops):
         results = []
         for crop, box, label, how in crops:
@@ -587,10 +331,6 @@ class AgentTools:
         return results
 
     def scan_scene(self, location: str | None):
-        if self.objects_qwen:
-            if not self.repo.list_objects():
-                return {"response": "I don't have any remembered objects to look for yet."}
-            return self._scan_scene_qwen(location)
         if len(self.repo.objects_index) == 0:
             return {"response": "I don't have any remembered objects to look for yet."}
         frames = self._capture(1)
@@ -648,8 +388,6 @@ class AgentTools:
         return {"response": "Okay, I updated the location."}
 
     def recognize_object(self, name: str | None):
-        if self.objects_qwen:
-            return self._recognize_object_qwen(name)
         if len(self.repo.objects_index) == 0:
             return {"response": "I don't have any remembered objects yet."}
         target = self.repo.find_object(name) if name else None
@@ -659,18 +397,6 @@ class AgentTools:
         f = frames[0]
         dets, crops = self._object_crops(f, name or "")
         r = self._match_crops(crops)[0]
-        # The enrolment may have used the guided crop when YOLO missed the object.
-        # Retry only borderline negatives for a named, class-matched object. Never
-        # override an ambiguous result or a match to a different owner.
-        d = r["decision"]
-        if (self.live and target and r["how"] == "detector:class_match" and d.status == "unknown"
-                and self.min_sim - 0.08 <= r["scores"].get(target["id"], 0.0) < self.min_sim):
-            crop, box = center_crop(f.image, 0.5)
-            alt = self._match_crops([(crop, box, None, "guided_retry")])[0]
-            second = alt["decision"]
-            if (second.status == "match" and second.object_id == target["id"]
-                    and second.best >= max(self.min_sim, float(self.s.get("agent.retry_min_similarity")))):
-                r = alt
         self.last_visual = {"kind": "scan", "frames": [(f.image, dets, r["box"])], "results": [r]}
         d = r["decision"]
         res = {"decision": d.status, "score": round(d.best, 4), "margin": round(d.margin, 4), "how": r["how"]}
@@ -742,7 +468,6 @@ class AgentTools:
             def commit():
                 with self.prof.stage("sqlite_write"):
                     self.repo.forget_object(o["id"], self.clock())
-                self.qwen_gallery.pop(o["id"], None)
                 return f"Okay, I forgot your {o['name']}."
 
             self.fsm.set_pending("forget_memory", {"object_id": o["id"], "name": o["name"]}, commit,
@@ -759,25 +484,10 @@ class AgentTools:
         return {"response": f"I don't remember anything called {name}."}
 
     # ------------------------------------------------------------ product tools
-    def _read_product_qwen(self, frames):
-        f, rd = frames[0], None
-        for k, fr in enumerate(frames[:2]):
-            r, rec = self._qwen_call(lambda q, img: q.read_product(img), fr.image)
-            if r is None:
-                raise NeedsClarification("I couldn't read the label reliably. Please hold it steady and ask again.",
-                                         rec.get("error") or "")
-            f, rd = fr, r
-            if rd.price is not None or rd.ambiguous:      # retry on a second frame only if no price at all
-                break
-        self.last_visual = {"kind": "ocr", "frames": [(f.image, [])]}
-        return f, rd, None                                  # no MobileNet product embedding outside baseline
-
     def _read_product(self):
         frames = self._capture(2)
         if not frames:
             return None, None, None
-        if self.labels_qwen:
-            return self._read_product_qwen(frames)
         best = None
         for f, q, lines, rows in self._ocr_frames(frames[:1]):
             with self.prof.stage("ocr_postprocessing"):

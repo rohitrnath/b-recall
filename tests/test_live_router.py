@@ -13,7 +13,7 @@ from b_recall.audio.speech_recognition import VoskASR
 from b_recall.audio.speech_synthesis import speak_live
 from b_recall.live import strip_wake
 from b_recall.vision.camera import Frame, OpenCVCamera
-from conftest import Agent, REPO, needs_models
+from conftest import Agent, FIELD, needs_field, needs_models
 
 
 def test_command_slots():
@@ -80,9 +80,9 @@ def test_untrusted_outputs(monkeypatch, answer):
     assert it.name == "recall_object" and it.rule.endswith("unavailable")
 
 
-@pytest.mark.parametrize("backend", ["baseline", "qwen", "hybrid", "lfm", "lfm-router"])
-def test_no_camera(tmp_path, backend):
-    a = Agent(tmp_path / "t.db", {"perception": {"mode": backend}})
+@pytest.mark.parametrize("pipeline", ["lightweight", "generic"])
+def test_no_camera(tmp_path, pipeline):
+    a = Agent(tmp_path / "t.db", {"photos": {"pipeline": pipeline}})
     try:
         for text in ("remember my wallet", "remember this price", "remember where I parked"):
             assert a.say(text).extra["clarification_reason"] == "no_frames"
@@ -190,18 +190,18 @@ def test_speaker_gate_and_cleanup(monkeypatch):
 
 
 @needs_models
-def test_real_mug_no_unconfirmed_live_history(tmp_path):
+@needs_field
+def test_real_clock_no_unconfirmed_live_history(tmp_path):
     a = Agent(tmp_path / "t.db", {"agent": {"live": True}})
-    root = REPO / "samples/objects/real"
     try:
-        a.say("remember my mug on the desk", [root / "mug_A_view1.jpg"])
+        a.say("remember my clock on the desk", [FIELD / "sample-90.png"])
         a.say("yes")
-        oid = a.repo.find_object("mug")["id"]
-        assert a.say("is this my mug", [root / "mug_A_view2.jpg"]).extra["decision"] == "match"
-        a.say("scan the shelf", [root / "mug_A_view1.jpg"])
+        oid = a.repo.find_object("clock")["id"]
+        assert a.say("is this my clock", [FIELD / "sample-84.png"]).extra["decision"] == "match"
+        a.say("scan the shelf", [FIELD / "sample-90.png"])
         a.say("no")
         assert len(a.repo.observation_history(oid)) == 1
-        assert "desk" in a.say("where is my mug").response
+        assert "desk" in a.say("where is my clock").response
         assert not a.o.tools.last_visual
     finally:
         a.close()

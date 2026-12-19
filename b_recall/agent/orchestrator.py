@@ -9,8 +9,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from b_recall.agent import intent_parser
-from b_recall.agent.state_machine import AgentStateMachine, State
-from b_recall.agent.tools import TOOL_MODELS, AgentTools, ModelHub, NeedsClarification
+from b_recall.agent.state_machine import AgentStateMachine
+from b_recall.agent.tools import AgentTools, ModelHub, NeedsClarification
 from b_recall.config import load_settings
 from b_recall.memory.database import Database
 from b_recall.memory.retrieval import MemoryRepository
@@ -72,7 +72,7 @@ class Orchestrator:
 
     @property
     def parser(self):
-        """Intent parser: rules (default), functiongemma, or hybrid (agent.intent_parser)."""
+        """Select rules or the local Qwen3.5 text router."""
         if getattr(self, "_parser", None) is None:
             mode = self.s.get("agent.intent_parser") or "rules"
             if mode == "rules":
@@ -82,15 +82,6 @@ class Orchestrator:
 
                 self._parser = QwenRouter(mode == "rules-qwen35", self.s.get("router.port"),
                                           self.s.get("router.timeout_s"))
-            elif mode in ("functiongemma", "hybrid"):
-                from b_recall.agent.llm_parser import FunctionGemmaParser, HybridParser
-
-                path, th = self.s.models_dir / self.s.get("agent.functiongemma_model"), self.threads
-                if mode == "functiongemma":
-                    with self.prof.stage("model_loading"):
-                        self._parser = FunctionGemmaParser(path, threads=th)
-                else:   # hybrid: load FunctionGemma lazily, only when the rules return 'unknown'
-                    self._parser = HybridParser(lambda: FunctionGemmaParser(path, threads=th))
             else:
                 raise ValueError(f"Unknown intent parser {mode}")
         return self._parser
@@ -113,7 +104,7 @@ class Orchestrator:
         return self._tts
 
     def close(self):
-        """Application shutdown: closes SQLite and unloads Qwen (stops the llama-server child)."""
+        """Close the camera, local model handles and SQLite. The shared server runs independently."""
         self.hub.close()
         if self.camera is not None and hasattr(self.camera, "close"):
             self.camera.close()
@@ -176,7 +167,6 @@ class Orchestrator:
         self.turn_no += 1
         cam0 = getattr(self.camera, "activations", 0)
         self.hub.invoked = set()
-        self.tools.turn_qwen_calls = []
         self.tools.last_visual = {}
         with self.prof.stage("agent_decision"):
             # Bind a short follow-up to the most recently selected photo. Never send
@@ -193,8 +183,6 @@ class Orchestrator:
                 it = self.parser.parse(text)
             if it.name not in {"save_photo", "ask_photo", "delete_photo", "confirm", "cancel"}:
                 self.photos.context = None
-            if getattr(it, "rule", "").find("functiongemma") >= 0:
-                self.hub.invoked.add("functiongemma")
             if it.rule.startswith("qwen35") and not it.rule.endswith("unavailable"):
                 self.hub.invoked.add("qwen35-router")
             is_conf = it.name in ("confirm", "cancel")
@@ -220,8 +208,7 @@ class Orchestrator:
                         getattr(self.camera, "activations", 0) > cam0, self.fsm.snapshot(), stages,
                         (first_audio_ns - t0) / 1e6, (t_end - t0) / 1e6, asr_info, tts_info, out_wav,
                         {k: v for k, v in res.items() if k != "response"} | ({"note": note} if note else {})
-                        | {"perception_mode": self.hub.mode, "intent_route": it.rule}
-                        | ({"qwen_calls": self.tools.turn_qwen_calls} if self.tools.turn_qwen_calls else {}))
+                        | {"pipeline": self.s.get("photos.pipeline"), "intent_route": it.rule})
         self.events.write("turn", **{k: v for k, v in tr.to_dict().items() if k != "extra"},
                           extra=json.loads(json.dumps(tr.extra, default=str)))
         return tr

@@ -7,11 +7,10 @@ from b_recall.agent.intent_parser import parse
 from b_recall.agent.qwen_router import QwenRouter
 from b_recall.skills.photo_memory import plate_candidates
 from b_recall.vision.ocr import OcrLine
-from conftest import Agent, REPO
+from conftest import Agent, FIELD, needs_field
 
-ROOT = REPO / "samples/objects/real"
-BOTTLE = ROOT / "bottle_A_view1.jpg"
-MUG = ROOT / "mug_A_view2.jpg"
+BOTTLE = FIELD / "aria-40.png"
+ROOM = FIELD / "sample-90.png"
 
 
 def line(text, y=0, score=.99):
@@ -47,8 +46,9 @@ def save(a, path=BOTTLE, label=""):
     assert a.say("yes").extra["outcome"] == "confirmed"
 
 
+@needs_field
 def test_cancel_expire_delete(agent):
-    assert agent.say("take a picture", [MUG]).state["pending"]
+    assert agent.say("take a picture", [ROOM]).state["pending"]
     assert not agent.o.db.q("SELECT * FROM photos")
     agent.say("no")
     assert not agent.say("list photos").extra["photos"]
@@ -65,11 +65,12 @@ def test_cancel_expire_delete(agent):
     assert not agent.say("delete photo 1").state["pending"]
 
 
+@needs_field
 def test_restart_and_resolution(tmp_path, monkeypatch):
     path = tmp_path / "agent.db"
     a = Agent(path)
     try:
-        save(a, MUG, "desk")
+        save(a, ROOM, "desk")
         save(a, BOTTLE, "shopping")
     finally:
         a.close()
@@ -91,19 +92,22 @@ def test_restart_and_resolution(tmp_path, monkeypatch):
         b.close()
 
 
+@needs_field
 def test_duplicates_capacity(agent):
     agent.o.s.set("photos.max_saved", 2)
     save(agent, label="test")
     save(agent, label="test")
     assert agent.say("delete photo named test").extra["clarification_reason"] == "ambiguous_photo"
-    tr = agent.say("capture an image", [MUG])
+    tr = agent.say("capture an image", [ROOM])
     assert tr.extra["clarification_reason"] == "full" and not tr.camera_activated
     assert not agent.o.fsm.pending
 
 
+@needs_field
 def test_no_guess_or_recapture(agent, monkeypatch):
     assert agent.say("what was the vehicle number").extra["clarification_reason"] == "missing_photo"
     save(agent)
+    agent.o.s.set("photos.use_vlm", False)
     assert agent.say("what colour was it").extra["clarification_reason"] == "vision_disabled"
     mock = SimpleNamespace(run=lambda img: [line("KA01AB1234"), line("KA02ZZ1234", 20)])
     monkeypatch.setattr(agent.o.hub, "get", lambda key: mock)
@@ -125,3 +129,30 @@ def test_new_phrasing():
         ("inspect the kitchen shelf", "scan_scene"),
     ]:
         assert parse(text).name == action
+
+
+def test_compact_legacy_plates_and_no_digit_guessing():
+    assert plate_candidates([line("DL 3 CD 1234")]) == ["DL3CD1234"]
+    assert plate_candidates([line("KL 49.1234")]) == ["KL491234"]
+    assert not plate_candidates([line("KA O9 C 1234")])
+
+
+@needs_field
+def test_weak_second_plate_vetoes_storage_guess(agent, monkeypatch):
+    save(agent)
+    ocr = SimpleNamespace(run=lambda image: [line("KA01AB1234"), line("KA01CD1234", 40, .72)])
+    monkeypatch.setattr(agent.o.hub, "get", lambda key: ocr)
+    answer = agent.say("What was the vehicle number in the last photo?")
+    assert answer.extra["clarification_reason"] == "multiple_plates"
+    assert "plate" not in answer.extra and not answer.camera_activated
+
+
+@needs_field
+@pytest.mark.parametrize("repeat,expected", [(True, "KA01AB1234"), (False, None)])
+def test_plate_retry_requires_agreement(agent, monkeypatch, repeat, expected):
+    save(agent)
+    def recognize(image, limit_side=None):
+        return [line("KA01AB1234" if repeat or not limit_side else "KA01AB1235", score=.84)]
+    monkeypatch.setattr(agent.o.hub, "get", lambda key: SimpleNamespace(run=recognize))
+    answer = agent.say("What was the vehicle number in the last photo?")
+    assert answer.extra.get("plate") == expected and not answer.camera_activated

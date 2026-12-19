@@ -1,540 +1,86 @@
 {
- "_note": "Model manifest. SHA-256 verified on download (python -m b_recall setup). Versions are the upstream release identifiers.",
- "qwen35_vision": {
-  "name": "Qwen3.5-0.8B image projector (Unsloth, F16)",
-  "file": "mmproj-F16.gguf",
-  "url": "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/mmproj-F16.gguf",
-  "sha256": "56e4c6cfe73b0c82e3e82bc518d7591997e61d81f723fc41a586f4fa69ea2453",
-  "license": "Apache-2.0"
- },
- "qwen35_router": {
-  "name": "Qwen3.5-0.8B Q4_0 (Unsloth, text routing only)",
-  "file": "Qwen3.5-0.8B-Q4_0.gguf",
-  "url": "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/Qwen3.5-0.8B-Q4_0.gguf",
-  "sha256": "444406ddd926550c724ec18d5120a9d40ded44908a063b0e66e9a7e5464c652c",
-  "license": "Apache-2.0"
- },
- "models": [
-  {
-   "name": "vosk-model-small-en-in-0.4",
-   "task": "speech-to-text",
-   "file": "vosk-model-small-en-in-0.4.zip",
-   "extract_to": "vosk-model-small-en-in-0.4",
-   "url": "https://alphacephei.com/vosk/models/vosk-model-small-en-in-0.4.zip",
-   "sha256": "20663dcac4d5cb783a579c54d98339344a688e4ec6e1b4a4b059fd1235454cc7",
-   "version": "0.4 (Indian English, small, 8 kHz features)",
-   "license": "Apache-2.0",
-   "runtime": "vosk 0.3.45 (Kaldi)"
-  },
-  {
-   "name": "yolox-s",
-   "task": "object-detection",
-   "file": "detectors/yolox_s.onnx",
-   "url": "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_s.onnx",
-   "sha256": "c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063"
-  },
-  {
-   "name": "mobilenet_v3_small image embedder",
-   "task": "visual-embedding",
-   "file": "mobilenet_v3_small.tflite",
-   "url": "https://storage.googleapis.com/mediapipe-models/image_embedder/mobilenet_v3_small/float32/1/mobilenet_v3_small.tflite",
-   "sha256": "bbbb4c51a55a53905af1daec995ca1aae355046f8839bb8c9f5ce9271394bc40",
-   "version": "MediaPipe image_embedder float32 v1",
-   "license": "Apache-2.0",
-   "runtime": "LiteRT (ai-edge-litert) CPU / XNNPACK"
-  },
-  {
-   "name": "PP-OCRv5_mobile_det",
-   "task": "text-detection",
-   "file": "ch_PP-OCRv5_det_mobile.onnx",
-   "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/det/ch_PP-OCRv5_det_mobile.onnx",
-   "sha256": "4d97c44a20d30a81aad087d6a396b08f786c4635742afc391f6621f5c6ae78ae",
-   "version": "PaddleOCR PP-OCRv5_mobile_det, ONNX conversion by RapidOCR v3.10.0",
-   "license": "Apache-2.0",
-   "runtime": "onnxruntime CPU EP"
-  },
-  {
-   "name": "en_PP-OCRv5_mobile_rec",
-   "task": "text-recognition",
-   "file": "en_PP-OCRv5_rec_mobile.onnx",
-   "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/rec/en_PP-OCRv5_rec_mobile.onnx",
-   "sha256": "c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8",
-   "version": "PaddleOCR en_PP-OCRv5_mobile_rec, ONNX conversion by RapidOCR v3.10.0 (dictionary embedded in metadata)",
-   "license": "Apache-2.0",
-   "runtime": "onnxruntime CPU EP"
-  },
-  {
-   "name": "piper en_US-lessac-medium",
-   "task": "text-to-speech",
-   "file": "en_US-lessac-medium.onnx",
-   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx",
-   "sha256": "5efe09e69902187827af646e1a6e9d269dee769f9877d17b16b1b46eeaaf019f",
-   "version": "piper-voices main, lessac medium (22.05 kHz)",
-   "license": "MIT (piper) / voice dataset: see MODEL_CARD (Blizzard lessac, research)",
-   "runtime": "piper-tts 1.x (onnxruntime CPU)"
-  },
-  {
-   "name": "piper en_US-lessac-medium config",
-   "task": "text-to-speech-config",
-   "file": "en_US-lessac-medium.onnx.json",
-   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json",
-   "sha256": "efe19c417bed055f2d69908248c6ba650fa135bc868b0e6abb3da181dab690a0",
-   "version": "piper-voices main",
-   "license": "MIT",
-   "runtime": "-"
-  }
- ],
- "datasets": [
-  {
-   "name": "COIL-100",
-   "file": "coil-100.zip",
-   "extract_to": "coil-100",
-   "dest": "data_cache",
-   "url": "https://www.cs.columbia.edu/CAVE/databases/SLAM_coil-20_coil-100/coil-100/coil-100.zip",
-   "sha256": "fcb4b8b01c0778f416d8d7a09f45082c4f7075cc74743dcddd5c44307bd4afe7",
-   "license": "Columbia University CAVE - free for research use; cite Nene, Nayar, Murase, Tech. Rep. CUCS-006-96",
-   "release": {
-    "asset": "coil-100.zip"
-   }
-  }
- ],
- "commons_photos": [
-  {
-   "file": "wallet_11.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Carteira-zipper-louis-vuitton-2_%2824939076965%29.jpg/960px-Carteira-zipper-louis-vuitton-2_%2824939076965%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "title": "File:Carteira-zipper-louis-vuitton-2 (24939076965).jpg",
-   "license": "CC BY 2.0",
-   "artist": "Shoichi Iwashita",
-   "page": "https://commons.wikimedia.org/wiki/File:Carteira-zipper-louis-vuitton-2_(24939076965).jpg"
-  },
-  {
-   "file": "wallet_12.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Carteira-zipper-louis-vuitton-1_%2824308491564%29.jpg/960px-Carteira-zipper-louis-vuitton-1_%2824308491564%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "title": "File:Carteira-zipper-louis-vuitton-1 (24308491564).jpg",
-   "license": "CC BY 2.0",
-   "artist": "Shoichi Iwashita",
-   "page": "https://commons.wikimedia.org/wiki/File:Carteira-zipper-louis-vuitton-1_(24308491564).jpg"
-  },
-  {
-   "file": "wallet_13.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Carteira-pequena-prada-toda-couro-1_%2824312250793%29.jpg/960px-Carteira-pequena-prada-toda-couro-1_%2824312250793%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "title": "File:Carteira-pequena-prada-toda-couro-1 (24312250793).jpg",
-   "license": "CC BY 2.0",
-   "artist": "Shoichi Iwashita",
-   "page": "https://commons.wikimedia.org/wiki/File:Carteira-pequena-prada-toda-couro-1_(24312250793).jpg"
-  },
-  {
-   "file": "wallet_14.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Carteira-grande-prada-toda-couro-3_%2824643624540%29.jpg/960px-Carteira-grande-prada-toda-couro-3_%2824643624540%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "title": "File:Carteira-grande-prada-toda-couro-3 (24643624540).jpg",
-   "license": "CC BY 2.0",
-   "artist": "Shoichi Iwashita",
-   "page": "https://commons.wikimedia.org/wiki/File:Carteira-grande-prada-toda-couro-3_(24643624540).jpg"
-  },
-  {
-   "file": "cup_08.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/1842_Preston_Guild_mug%2C_Harris_Museum_%282%29.JPG/960px-1842_Preston_Guild_mug%2C_Harris_Museum_%282%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "title": "File:1842 Preston Guild mug, Harris Museum (2).JPG",
-   "license": "CC BY-SA 3.0",
-   "artist": "Rept0n1x",
-   "page": "https://commons.wikimedia.org/wiki/File:1842_Preston_Guild_mug,_Harris_Museum_(2).JPG"
-  },
-  {
-   "file": "cup_09.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/1842_Preston_Guild_mug%2C_Harris_Museum_%281%29.JPG/960px-1842_Preston_Guild_mug%2C_Harris_Museum_%281%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "title": "File:1842 Preston Guild mug, Harris Museum (1).JPG",
-   "license": "CC BY-SA 3.0",
-   "artist": "Rept0n1x",
-   "page": "https://commons.wikimedia.org/wiki/File:1842_Preston_Guild_mug,_Harris_Museum_(1).JPG"
-  },
-  {
-   "file": "wallet_05.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Burberry_wallet.jpg/960px-Burberry_wallet.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "title": "File:Burberry wallet.jpg",
-   "license": "CC BY-SA 3.0",
-   "artist": "jefflynnjr",
-   "page": "https://commons.wikimedia.org/wiki/File:Burberry_wallet.jpg"
-  },
-  {
-   "file": "wallet_06.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Billetera_hombre_totto.jpeg/960px-Billetera_hombre_totto.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "title": "File:Billetera hombre totto.jpeg",
-   "license": "CC BY-SA 3.0",
-   "artist": "EEIM",
-   "page": "https://commons.wikimedia.org/wiki/File:Billetera_hombre_totto.jpeg"
-  },
-  {
-   "file": "backpack_04.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Backpack1.JPG/960px-Backpack1.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "title": "File:Backpack1.JPG",
-   "license": "CC BY-SA 3.0",
-   "artist": "Trongphu",
-   "page": "https://commons.wikimedia.org/wiki/File:Backpack1.JPG"
-  },
-  {
-   "file": "backpack_07.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Adidas_bag%2C_frong.jpg/960px-Adidas_bag%2C_frong.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "title": "File:Adidas bag, frong.jpg",
-   "license": "CC BY-SA 3.0",
-   "artist": "Juandev",
-   "page": "https://commons.wikimedia.org/wiki/File:Adidas_bag,_frong.jpg"
-  },
-  {
-   "file": "backpack_09.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Backpack_1_2013-08-04.jpg/960px-Backpack_1_2013-08-04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "title": "File:Backpack 1 2013-08-04.jpg",
-   "license": "CC BY-SA 3.0",
-   "artist": "FASTILY",
-   "page": "https://commons.wikimedia.org/wiki/File:Backpack_1_2013-08-04.jpg"
-  },
-  {
-   "file": "handbag_06.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Abendtasche_schwarz.jpg/960px-Abendtasche_schwarz.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "title": "File:Abendtasche schwarz.jpg",
-   "license": "CC BY-SA 3.0",
-   "artist": "Goldi64",
-   "page": "https://commons.wikimedia.org/wiki/File:Abendtasche_schwarz.jpg"
-  },
-  {
-   "file": "handbag_11.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/2%D9%82%D9%81%D8%A9.JPG/960px-2%D9%82%D9%81%D8%A9.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "title": "File:2\u0642\u0641\u0629.JPG",
-   "license": "CC BY-SA 4.0",
-   "artist": "Touzrimounir",
-   "page": "https://commons.wikimedia.org/wiki/File:2%D9%82%D9%81%D8%A9.JPG"
-  },
-  {
-   "file": "phone_03.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Angling_for_teh_interwebs_%289076779524%29.jpg/960px-Angling_for_teh_interwebs_%289076779524%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "title": "File:Angling for teh interwebs (9076779524).jpg",
-   "license": "CC BY-SA 2.0",
-   "artist": "Lisa Risager from Denmark",
-   "page": "https://commons.wikimedia.org/wiki/File:Angling_for_teh_interwebs_(9076779524).jpg"
-  },
-  {
-   "file": "phone_11.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Arc_de_Triomphe_on_a_smartphone_display.jpg/960px-Arc_de_Triomphe_on_a_smartphone_display.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "title": "File:Arc de Triomphe on a smartphone display.jpg",
-   "license": "CC BY 2.0",
-   "artist": "GillyBerlin",
-   "page": "https://commons.wikimedia.org/wiki/File:Arc_de_Triomphe_on_a_smartphone_display.jpg"
-  },
-  {
-   "file": "phone_13.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/2021_-_Registration_DG1_8207_%2851647063228%29.jpg/960px-2021_-_Registration_DG1_8207_%2851647063228%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "title": "File:2021 - Registration DG1 8207 (51647063228).jpg",
-   "license": "CC BY 2.0",
-   "artist": "Web Summit",
-   "page": "https://commons.wikimedia.org/wiki/File:2021_-_Registration_DG1_8207_(51647063228).jpg"
-  },
-  {
-   "file": "bottle_10.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Aachener_Kaiserbrunnen-Flasche-1819.jpg/960px-Aachener_Kaiserbrunnen-Flasche-1819.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "title": "File:Aachener Kaiserbrunnen-Flasche-1819.jpg",
-   "license": "CC BY-SA 4.0",
-   "artist": "Raimond Spekking",
-   "page": "https://commons.wikimedia.org/wiki/File:Aachener_Kaiserbrunnen-Flasche-1819.jpg"
-  },
-  {
-   "file": "bottle_11.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Aachener_Kaiserbrunnen-Flasche-1827.jpg/960px-Aachener_Kaiserbrunnen-Flasche-1827.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "title": "File:Aachener Kaiserbrunnen-Flasche-1827.jpg",
-   "license": "CC BY-SA 4.0",
-   "artist": "Raimond Spekking",
-   "page": "https://commons.wikimedia.org/wiki/File:Aachener_Kaiserbrunnen-Flasche-1827.jpg"
-  },
-  {
-   "file": "bottle_12.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Ampolla_aigua.jpg/960px-Ampolla_aigua.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "title": "File:Ampolla aigua.jpg",
-   "license": "CC BY-SA 2.0",
-   "artist": "Flickr user Consell Comarcal del Baix Empord\u00e0",
-   "page": "https://commons.wikimedia.org/wiki/File:Ampolla_aigua.jpg"
-  },
-  {
-   "file": "cup_03.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Children%27s_art_about_the_MDGs.JPG/960px-Children%27s_art_about_the_MDGs.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "title": "File:Children's art about the MDGs.JPG",
-   "license": "CC BY-SA 3.0",
-   "artist": "Development education",
-   "page": "https://commons.wikimedia.org/wiki/File:Children%27s_art_about_the_MDGs.JPG"
-  },
-  {
-   "file": "cup_14.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Aliis_Sinisalu_2016-03-03_%28Unsplash%29.jpg/960px-Aliis_Sinisalu_2016-03-03_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "title": "File:Aliis Sinisalu 2016-03-03 (Unsplash).jpg",
-   "license": "CC0",
-   "artist": "Aliis Sinisalu aliissinisalu",
-   "page": "https://commons.wikimedia.org/wiki/File:Aliis_Sinisalu_2016-03-03_(Unsplash).jpg"
-  },
-  {
-   "file": "cup_15.jpg",
-   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Aliis_Sinisalu_2016-03-03_%28Unsplash_5S8G5_N_RpQ%29.jpg/960px-Aliis_Sinisalu_2016-03-03_%28Unsplash_5S8G5_N_RpQ%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "title": "File:Aliis Sinisalu 2016-03-03 (Unsplash 5S8G5 N RpQ).jpg",
-   "license": "CC0",
-   "artist": "Aliis Sinisalu aliissinisalu",
-   "page": "https://commons.wikimedia.org/wiki/File:Aliis_Sinisalu_2016-03-03_(Unsplash_5S8G5_N_RpQ).jpg"
-  }
- ],
- "optional_models": [
-  {
-   "name": "TinyCLIP-ViT-8M-16 source config.json",
-   "task": "optional visual/text embedding (source for ONNX export)",
-   "file": "config.json",
-   "subdir": "tinyclip_src",
-   "url": "https://huggingface.co/wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M/resolve/main/config.json",
-   "sha256": "c586d856dbd5589b67525db9e791ee0917402405672c7773aead373efb7d7bca",
-   "version": "wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M",
-   "license": "MIT",
-   "runtime": "export only (venv-export: torch + transformers); exported ONNX in models/tinyclip/ runs on onnxruntime CPU"
-  },
-  {
-   "name": "TinyCLIP-ViT-8M-16 source model.safetensors",
-   "task": "optional visual/text embedding (source for ONNX export)",
-   "file": "model.safetensors",
-   "subdir": "tinyclip_src",
-   "url": "https://huggingface.co/wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M/resolve/main/model.safetensors",
-   "sha256": "9339ee3d736344d0ddcaa6c03edc9f89688f08caaea5401220885233da726fcc",
-   "version": "wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M",
-   "license": "MIT",
-   "runtime": "export only (venv-export: torch + transformers); exported ONNX in models/tinyclip/ runs on onnxruntime CPU"
-  },
-  {
-   "name": "TinyCLIP-ViT-8M-16 source preprocessor_config.json",
-   "task": "optional visual/text embedding (source for ONNX export)",
-   "file": "preprocessor_config.json",
-   "subdir": "tinyclip_src",
-   "url": "https://huggingface.co/wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M/resolve/main/preprocessor_config.json",
-   "sha256": "910e70b3956ac9879ebc90b22fb3bc8a75b6a0677814500101a4c072bd7857bd",
-   "version": "wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M",
-   "license": "MIT",
-   "runtime": "export only (venv-export: torch + transformers); exported ONNX in models/tinyclip/ runs on onnxruntime CPU"
-  },
-  {
-   "name": "TinyCLIP-ViT-8M-16 source tokenizer.json",
-   "task": "optional visual/text embedding (source for ONNX export)",
-   "file": "tokenizer.json",
-   "subdir": "tinyclip_src",
-   "url": "https://huggingface.co/wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M/resolve/main/tokenizer.json",
-   "sha256": "b556ac8c99757ffb677208af34bc8c6721572114111a6e0aaf5fa69ff0b8d842",
-   "version": "wkcn/TinyCLIP-ViT-8M-16-Text-3M-YFCC15M",
-   "license": "MIT",
-   "runtime": "export only (venv-export: torch + transformers); exported ONNX in models/tinyclip/ runs on onnxruntime CPU"
-  },
-  {
-   "name": "FunctionGemma 270M IT Q8_0 GGUF",
-   "task": "optional intent / tool-call parsing",
-   "file": "functiongemma-270m-it-q8_0.gguf",
-   "subdir": "functiongemma",
-   "url": "https://huggingface.co/ggml-org/functiongemma-270m-it-GGUF/resolve/main/functiongemma-270m-it-q8_0.gguf",
-   "sha256": "83940d4dd9676710856f43523bed096164a595a96f6b34771610a03937de5270",
-   "version": "ungated GGUF mirror of gated google/functiongemma-270m-it",
-   "license": "Gemma Terms of Use",
-   "runtime": "llama-cpp-python 0.3.38 CPU"
-  }
- ],
- "optional_exported": [
-  {
-   "name": "TinyCLIP vision ONNX",
-   "file": "tinyclip/tinyclip_vision.onnx",
-   "sha256": "1c9c1e003fcaa46500d4fb383f3455c14c3f59ba0f81b8591aad4d95d3a93c35"
-  },
-  {
-   "name": "TinyCLIP text ONNX",
-   "file": "tinyclip/tinyclip_text.onnx",
-   "sha256": "01d95f91a466e4794483492223c2f69324b3ca74eeeba0f7c664b045841c53b9"
-  },
-  {
-   "name": "TinyCLIP tokenizer",
-   "file": "tinyclip/tokenizer.json",
-   "sha256": "b556ac8c99757ffb677208af34bc8c6721572114111a6e0aaf5fa69ff0b8d842"
-  }
- ],
- "yolov8n": [
-  {
-   "name": "yolov8n",
-   "task": "object-detection",
-   "file": "yolov8n.onnx",
-   "url": "https://huggingface.co/webml/yolov8n/resolve/main/onnx/yolov8n.onnx",
-   "sha256": "190ba5f1e61411a001683e349d6b2cdb0804c0dc67a5e34cd8ff6fd00ee54b4d",
-   "version": "Ultralytics 8.2.66 export, COCO-80, FP32, opset from export",
-   "license": "AGPL-3.0 (Ultralytics)",
-   "runtime": "onnxruntime CPU EP"
-  }
- ],
- "yolox": [
-  {
-   "name": "YOLOX-nano",
-   "file": "yolox_nano.onnx",
-   "url": "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_nano.onnx",
-   "sha256": "c789161ed43c8269fcd4e67c67eeeb4e80c622da2eb296a20bc6007bd18a0b7d"
-  },
-  {
-   "name": "YOLOX-tiny",
-   "file": "yolox_tiny.onnx",
-   "url": "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_tiny.onnx",
-   "sha256": "427cc366d34e27ff7a03e2899b5e3671425c262ea2291f88bb942bc1cc70b0f7"
-  }
- ],
- "optional_detectors": [
-  {
-   "name": "yolo11n",
-   "source": "Ultralytics 8.4.244 asset yolo11n.pt (github.com/ultralytics/assets releases)",
-   "license": "AGPL-3.0 (Ultralytics; commercial licence needed for closed-source use)",
-   "weights_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
-   "onnx": "detectors/yolo11n.onnx",
-   "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo11n.pt",
-   "export": "venv-export/bin/python scripts/export_detectors.py yolo11n"
-  },
-  {
-   "name": "yolo26n",
-   "source": "Ultralytics 8.4.244 asset yolo26n.pt (github.com/ultralytics/assets releases)",
-   "license": "AGPL-3.0 (Ultralytics; commercial licence needed for closed-source use)",
-   "weights_sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef",
-   "onnx": "detectors/yolo26n.onnx",
-   "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n.pt",
-   "export": "venv-export/bin/python scripts/export_detectors.py yolo26n"
-  },
-  {
-   "name": "yolo26s",
-   "source": "Ultralytics 8.4.244 asset yolo26s.pt (github.com/ultralytics/assets releases)",
-   "license": "AGPL-3.0 (Ultralytics; commercial licence needed for closed-source use)",
-   "weights_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
-   "onnx": "detectors/yolo26s.onnx",
-   "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26s.pt",
-   "export": "venv-export/bin/python scripts/export_detectors.py yolo26s"
-  },
-  {
-   "name": "rtdetr-l",
-   "source": "Ultralytics 8.4.244 asset rtdetr-l.pt (github.com/ultralytics/assets releases)",
-   "license": "AGPL-3.0 (Ultralytics; commercial licence needed for closed-source use)",
-   "weights_sha256": "6de60b10d4bc566f00cda0f5b4d64afe4b66d48dc9695d2171effb7859d8e73f",
-   "onnx": "detectors/rtdetr-l.onnx",
-   "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/rtdetr-l.pt",
-   "export": "venv-export/bin/python scripts/export_detectors.py rtdetr-l"
-  },
-  {
-   "name": "dfine-n",
-   "source": "huggingface.co/ustc-community/dfine-nano-coco (transformers 5.27.1)",
-   "license": "Apache-2.0",
-   "weights_sha256": null,
-   "onnx": "detectors/dfine-n.onnx",
-   "url": "https://huggingface.co/ustc-community/dfine-nano-coco",
-   "export": "venv-export/bin/python scripts/export_detectors.py dfine-n"
-  },
-  {
-   "name": "rtdetrv2-s",
-   "source": "huggingface.co/PekingU/rtdetr_v2_r18vd (transformers 5.27.1)",
-   "license": "Apache-2.0",
-   "weights_sha256": null,
-   "onnx": "detectors/rtdetrv2-s.onnx",
-   "url": "https://huggingface.co/PekingU/rtdetr_v2_r18vd",
-   "export": "venv-export/bin/python scripts/export_detectors.py rtdetrv2-s"
-  }
- ],
- "qwen_models": [
-  {
-   "name": "Qwen3-VL-4B-Instruct LLM (Q4_K_M)",
-   "task": "vision-language (language model)",
-   "subdir": "qwen3vl",
-   "file": "Qwen3VL-4B-Instruct-Q4_K_M.gguf",
-   "url": "https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF/resolve/1cd86afb9a95c410a6038ab3b40d8b578c892266/Qwen3VL-4B-Instruct-Q4_K_M.gguf",
-   "sha256": "66358cb18bb6b3b1b6675aa412c7a88ef01d228f481184d13668e5201c730a0a",
-   "bytes": 2497281664,
-   "version": "Qwen/Qwen3-VL-4B-Instruct-GGUF@1cd86afb9a95c410a6038ab3b40d8b578c892266",
-   "license": "Apache-2.0",
-   "runtime": "llama.cpp b13401 CPU (-ngl 0)",
-   "release": {
-    "parts": [
-     "Qwen3VL-4B-Instruct-Q4_K_M.gguf.part00",
-     "Qwen3VL-4B-Instruct-Q4_K_M.gguf.part01"
-    ]
-   }
-  },
-  {
-   "name": "Qwen3-VL-4B-Instruct vision projector (F16)",
-   "task": "vision-language (vision encoder + projector)",
-   "subdir": "qwen3vl",
-   "file": "mmproj-Qwen3VL-4B-Instruct-F16.gguf",
-   "url": "https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF/resolve/1cd86afb9a95c410a6038ab3b40d8b578c892266/mmproj-Qwen3VL-4B-Instruct-F16.gguf",
-   "sha256": "256f3a43bd4205ffef48d6b92715e1e70b5b0e9aef06522584967513a9985331",
-   "bytes": 836180256,
-   "version": "Qwen/Qwen3-VL-4B-Instruct-GGUF@1cd86afb9a95c410a6038ab3b40d8b578c892266",
-   "license": "Apache-2.0",
-   "runtime": "llama.cpp mtmd CPU (--no-mmproj-offload)",
-   "release": {
-    "asset": "mmproj-Qwen3VL-4B-Instruct-F16.gguf"
-   }
-  }
- ],
- "qwen_runtime": {
-  "name": "llama.cpp llama-server",
-  "tag": "b13401",
-  "commit": "e9be3d8f6701ee7ef1989ebaa337639817f68d2d",
-  "build": "scripts/build_llama_cpp.sh (CPU only, LLAMA_CURL=OFF, LLAMA_OPENSSL=OFF)",
-  "binary": "qwen3vl/bin/llama-server",
-  "license": "MIT",
-  "release": {
-   "asset": "llamacpp-b13401-cpu-x86_64-linux.tar.gz",
-   "sha256": "1fad77c0b350458cf1d1f66910c0e4bd2f65f36d07275c8da6d324c8a30b7e7c",
-   "platform": "x86-64 Linux, glibc >= 2.34 (built on Debian 13)"
-  }
- },
- "release_assets": {
-  "repo": "rohitrnath/b-recall (private)",
-  "tag": "models-v1",
-  "note": "Files over GitHub's 100 MB git limit, plus the Qwen backend. Download with: gh release download models-v1 -R rohitrnath/b-recall. The Q4_K_M GGUF (2,497,281,664 bytes) exceeds the 2 GB per-asset limit and is split into .part00/.part01; rejoin with: cat Qwen3VL-4B-Instruct-Q4_K_M.gguf.part* > models/qwen3vl/Qwen3VL-4B-Instruct-Q4_K_M.gguf . setup --backend qwen does this automatically.",
-  "assets": [
-   {
-    "asset": "Qwen3VL-4B-Instruct-Q4_K_M.gguf.part00",
-    "sha256": "9627cd25efe288087003e1bb95503d778f0c6bc0d3776c41aaa16f6c93b65d78",
-    "install_to": "models/qwen3vl/ (part of Qwen3VL-4B-Instruct-Q4_K_M.gguf)"
-   },
-   {
-    "asset": "Qwen3VL-4B-Instruct-Q4_K_M.gguf.part01",
-    "sha256": "3658dc39ec221417aa437ac805de9aebf24382d3e24baa234f797498a4d585c6",
-    "install_to": "models/qwen3vl/ (part of Qwen3VL-4B-Instruct-Q4_K_M.gguf)"
-   },
-   {
-    "asset": "(rejoined) Qwen3VL-4B-Instruct-Q4_K_M.gguf",
-    "sha256": "66358cb18bb6b3b1b6675aa412c7a88ef01d228f481184d13668e5201c730a0a",
-    "install_to": "models/qwen3vl/"
-   },
-   {
-    "asset": "mmproj-Qwen3VL-4B-Instruct-F16.gguf",
-    "sha256": "256f3a43bd4205ffef48d6b92715e1e70b5b0e9aef06522584967513a9985331",
-    "install_to": "models/qwen3vl/"
-   },
-   {
-    "asset": "llamacpp-b13401-cpu-x86_64-linux.tar.gz",
-    "sha256": "1fad77c0b350458cf1d1f66910c0e4bd2f65f36d07275c8da6d324c8a30b7e7c",
-    "install_to": "models/ (contains qwen3vl/bin/llama-server, qwen3vl/bin/llama-mtmd-cli)"
-   },
-   {
-    "asset": "rtdetr-l.onnx",
-    "sha256": "d848b6b8984bf37ab0d507652d78747d6d8935651f473c7778f356e1a9cfe711",
-    "install_to": "models/detectors/"
-   },
-   {
-    "asset": "functiongemma-270m-it-q8_0.gguf",
-    "sha256": "83940d4dd9676710856f43523bed096164a595a96f6b34771610a03937de5270",
-    "install_to": "models/functiongemma/"
-   },
-   {
-    "asset": "coil-100.zip",
-    "sha256": "fcb4b8b01c0778f416d8d7a09f45082c4f7075cc74743dcddd5c44307bd4afe7",
-    "install_to": "data_cache/ (extracted copy already committed)"
-   },
-   {
-    "asset": "val0.parquet",
-    "sha256": "dc7a465827eab75e825eb38c9993e6b04fcf918fc2f034504d5760aedfa71d7c",
-    "install_to": "data_cache/coco/"
-   },
-   {
-    "asset": "b-recall-visual-eval.zip",
-    "sha256": "a6ed86505d320722ddf31418ba1dff7abf70239b17ff4c7159a6fb198648203d",
-    "install_to": "reports/visual_eval/ (unzip)"
-   }
+  "models": [
+    {
+      "name": "vosk-model-small-en-in-0.4",
+      "task": "speech-to-text",
+      "file": "vosk-model-small-en-in-0.4.zip",
+      "extract_to": "vosk-model-small-en-in-0.4",
+      "url": "https://alphacephei.com/vosk/models/vosk-model-small-en-in-0.4.zip",
+      "sha256": "20663dcac4d5cb783a579c54d98339344a688e4ec6e1b4a4b059fd1235454cc7",
+      "version": "0.4 (Indian English, small, 8 kHz features)",
+      "license": "Apache-2.0",
+      "runtime": "vosk 0.3.45 (Kaldi)"
+    },
+    {
+      "name": "yolox-s",
+      "task": "object-detection",
+      "file": "detectors/yolox_s.onnx",
+      "url": "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_s.onnx",
+      "sha256": "c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063"
+    },
+    {
+      "name": "mobilenet_v3_small image embedder",
+      "task": "visual-embedding",
+      "file": "mobilenet_v3_small.tflite",
+      "url": "https://storage.googleapis.com/mediapipe-models/image_embedder/mobilenet_v3_small/float32/1/mobilenet_v3_small.tflite",
+      "sha256": "bbbb4c51a55a53905af1daec995ca1aae355046f8839bb8c9f5ce9271394bc40",
+      "version": "MediaPipe image_embedder float32 v1",
+      "license": "Apache-2.0",
+      "runtime": "LiteRT (ai-edge-litert) CPU / XNNPACK"
+    },
+    {
+      "name": "PP-OCRv5_mobile_det",
+      "task": "text-detection",
+      "file": "ch_PP-OCRv5_det_mobile.onnx",
+      "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/det/ch_PP-OCRv5_det_mobile.onnx",
+      "sha256": "4d97c44a20d30a81aad087d6a396b08f786c4635742afc391f6621f5c6ae78ae",
+      "version": "PaddleOCR PP-OCRv5_mobile_det, ONNX conversion by RapidOCR v3.10.0",
+      "license": "Apache-2.0",
+      "runtime": "onnxruntime CPU EP"
+    },
+    {
+      "name": "en_PP-OCRv5_mobile_rec",
+      "task": "text-recognition",
+      "file": "en_PP-OCRv5_rec_mobile.onnx",
+      "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/rec/en_PP-OCRv5_rec_mobile.onnx",
+      "sha256": "c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8",
+      "version": "PaddleOCR en_PP-OCRv5_mobile_rec, ONNX conversion by RapidOCR v3.10.0 (dictionary embedded in metadata)",
+      "license": "Apache-2.0",
+      "runtime": "onnxruntime CPU EP"
+    },
+    {
+      "name": "piper en_US-lessac-medium",
+      "task": "text-to-speech",
+      "file": "en_US-lessac-medium.onnx",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx",
+      "sha256": "5efe09e69902187827af646e1a6e9d269dee769f9877d17b16b1b46eeaaf019f",
+      "version": "piper-voices main, lessac medium (22.05 kHz)",
+      "license": "MIT (piper) / voice dataset: see MODEL_CARD (Blizzard lessac, research)",
+      "runtime": "piper-tts 1.x (onnxruntime CPU)"
+    },
+    {
+      "name": "piper en_US-lessac-medium config",
+      "task": "text-to-speech-config",
+      "file": "en_US-lessac-medium.onnx.json",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json",
+      "sha256": "efe19c417bed055f2d69908248c6ba650fa135bc868b0e6abb3da181dab690a0",
+      "version": "piper-voices main",
+      "license": "MIT",
+      "runtime": "-"
+    },
+    {
+      "name": "Qwen3.5-0.8B Q4_0 (Unsloth)",
+      "file": "qwen35/Qwen3.5-0.8B-Q4_0.gguf",
+      "url": "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/Qwen3.5-0.8B-Q4_0.gguf",
+      "sha256": "444406ddd926550c724ec18d5120a9d40ded44908a063b0e66e9a7e5464c652c",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "Qwen3.5-0.8B image projector (Unsloth, F16)",
+      "file": "qwen35/mmproj-F16.gguf",
+      "url": "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/mmproj-F16.gguf",
+      "sha256": "56e4c6cfe73b0c82e3e82bc518d7591997e61d81f723fc41a586f4fa69ea2453",
+      "license": "Apache-2.0"
+    }
   ]
- }
 }

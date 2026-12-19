@@ -10,14 +10,14 @@ import pytest
 from b_recall.agent.intent_parser import parse
 from b_recall.main import main
 from b_recall.vision.preview import PreviewCamera
-from conftest import Agent, REPO
+from conftest import Agent, FIELD, needs_field
 
-BOTTLE = REPO / "samples/objects/real/bottle_A_view1.jpg"
+BOTTLE = FIELD / "aria-40.png"
 
 
 @pytest.mark.parametrize("args", [
     ["--gui", "--headless"], ["--preview-file", "example.jpg"],
-    ["--pipeline", "generic", "--backend", "qwen"],
+    ["--pipeline", "unknown"],
 ])
 def test_invalid_preview_flags(args):
     with pytest.raises(SystemExit) as exc:
@@ -47,6 +47,7 @@ def test_view_intents(text, name, kind):
     ("generic", True, ["vision"]), ("lightweight", True, ["detector"]),
     ("lightweight", False, ["detector", "vision"]),
 ])
+@needs_field
 def test_selective_perception(tmp_path, monkeypatch, pipeline, detected, expected):
     a = Agent(tmp_path / "test.db", {"agent": {"live": True},
                                      "photos": {"pipeline": pipeline, "use_vlm": True}})
@@ -84,6 +85,7 @@ def test_selective_perception(tmp_path, monkeypatch, pipeline, detected, expecte
         a.close()
 
 
+@needs_field
 def test_still_preview_is_one_observation():
     cam = PreviewCamera(file=BOTTLE)
     cam.start()
@@ -96,6 +98,7 @@ def test_still_preview_is_one_observation():
     assert cam.latest()[1] is None and not cam.capture()
 
 
+@needs_field
 def test_camera_reconnect_and_shutdown(monkeypatch):
     opens, releases = [], []
     image = cv2.imread(str(BOTTLE))
@@ -140,6 +143,7 @@ def test_camera_shutdown_unblocks_pending_snapshot():
 
 @pytest.mark.skipif(os.getenv("B_RECALL_GUI_TEST") != "1", reason="requires a Tk display or xvfb-run")
 @pytest.mark.parametrize("pipeline", ["generic", "lightweight"])
+@needs_field
 def test_window_during_speech(tmp_path, monkeypatch, pipeline):
     """Exercise real Tk widgets, camera buffering and turn ordering with simulated speech I/O."""
     from b_recall import live

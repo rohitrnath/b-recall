@@ -1,3 +1,0 @@
-{"phase": "accuracy", "backend": "lfm-router", "threads": 4, "rc": 0, "wall_s": 211.8, "finished": "2026-12-17T19:06:43.637095+05:30"}
-{"phase": "transitions", "backend": "lfm-router", "threads": 4, "rc": 0, "wall_s": 71.5, "finished": "2026-12-17T19:07:55.164840+05:30"}
-{"phase": "workflow", "backend": "lfm-router", "threads": 4, "reps": 5, "rc": 0, "wall_s": 257.0, "finished": "2026-12-17T19:12:12.149701+05:30"}

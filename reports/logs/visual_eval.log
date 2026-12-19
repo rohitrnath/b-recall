@@ -1,6 +1,0 @@
-INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
-parking: 260 overlays, 20 FAIL, 240 PASS, 0 info/ref
-objects: 345 overlays, 63 FAIL, 207 PASS, 75 info/ref
-products: 42 overlays, 7 FAIL, 35 PASS, 0 info/ref
-videos: 6 overlays, 0 FAIL, 6 PASS, 0 info/ref
-demos: 25 overlays, 0 FAIL, 25 PASS, 0 info/ref

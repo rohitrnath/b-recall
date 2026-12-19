@@ -1,22 +1,10 @@
-"""Image preprocessing: letterbox, quality assessment, perspective correction, crops."""
+"""Image preprocessing: quality assessment, perspective correction, crops."""
 from __future__ import annotations
 
 from dataclasses import dataclass
 
 import cv2
 import numpy as np
-
-
-def letterbox(img: np.ndarray, size: int = 640, color: int = 114):
-    """Resize keeping aspect ratio and pad to size x size. Returns (img, ratio, (dx, dy))."""
-    h, w = img.shape[:2]
-    r = min(size / h, size / w)
-    nw, nh = int(round(w * r)), int(round(h * r))
-    resized = cv2.resize(img, (nw, nh), interpolation=cv2.INTER_LINEAR) if (nw, nh) != (w, h) else img
-    dx, dy = (size - nw) // 2, (size - nh) // 2
-    out = np.full((size, size, 3), color, dtype=np.uint8)
-    out[dy:dy + nh, dx:dx + nw] = resized
-    return out, r, (dx, dy)
 
 
 @dataclass
@@ -32,8 +20,9 @@ class Quality:
 def assess_quality(img_bgr: np.ndarray, min_sharpness: float = 60.0, min_brightness: float = 40,
                    max_brightness: float = 225) -> Quality:
     g = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
-    if g.shape[1] != 640:
-        g = cv2.resize(g, (640, int(round(g.shape[0] * 640 / g.shape[1]))), interpolation=cv2.INTER_AREA)
+    # Upscaling a small detection first smooths its edges and rejects sharp, distant objects.
+    if g.shape[1] > 640:
+        g = cv2.resize(g, (640, max(1, int(round(g.shape[0] * 640 / g.shape[1])))), interpolation=cv2.INTER_AREA)
     sharp = float(cv2.Laplacian(g, cv2.CV_64F).var())
     bright = float(g.mean())
     contrast = float(g.std())
@@ -92,8 +81,7 @@ def crop_box(img: np.ndarray, box, pad: float = 0.08) -> np.ndarray:
 
 def object_crop(img: np.ndarray, box) -> np.ndarray:
     """Crop used for embedding: the detector box shrunk inwards (12 % sides, 8 % top, 4 % bottom) so the
-    crop is dominated by the object rather than the surrounding background (measured on the story samples:
-    target-vs-distractor separation improved vs. the padded box)."""
+    crop is dominated by the object rather than the surrounding background."""
     h, w = img.shape[:2]
     x1, y1, x2, y2 = [float(v) for v in box]
     bw, bh = x2 - x1, y2 - y1
